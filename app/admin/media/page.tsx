@@ -67,13 +67,36 @@ export default function MediaAdminPage() {
     return (bytes / 1048576).toFixed(1) + " MB";
   };
 
+  const handleBackup = async () => {
+    try {
+      const res = await fetch("/api/admin/backup", { headers: authHeader() });
+      if (!res.ok) throw new Error("Backup failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lighthouse-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert("Backup failed: " + (err instanceof Error ? err.message : String(err)));
+    }
+  };
+
   if (loading) return <AdminLayout isAdmin={true} onLogout={() => {}}><div style={{ textAlign: "center", padding: "4rem", color: "#6b7280" }}>Loading...</div></AdminLayout>;
 
   return (
     <AdminLayout isAdmin={true} onLogout={() => {}}>
       <div style={styles.headerActions}>
         <h2 style={styles.sectionTitle}>Media Library</h2>
-        <button onClick={handleUpload} disabled={uploading} style={styles.addBtn}>{uploading ? "Uploading..." : "Upload Files"}</button>
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <button onClick={handleBackup} style={styles.backupBtn} title="Download full JSON backup">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+          </button>
+          <button onClick={handleUpload} disabled={uploading} style={styles.addBtn}>{uploading ? "Uploading..." : "Upload Files"}</button>
+        </div>
       </div>
 
       {selectedAsset && (
@@ -115,6 +138,7 @@ const styles: Record<string, React.CSSProperties> = {
   headerActions: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" },
   sectionTitle: { margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "#111827" },
   addBtn: { padding: "0.75rem 1.5rem", background: "#0B192C", color: "#fff", border: "none", borderRadius: "10px", fontWeight: 600, cursor: "pointer" },
+  backupBtn: { padding: "0.5rem", background: "#f3f4f6", color: "#374151", border: "1px solid #e5e7eb", borderRadius: "8px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background 0.2s" },
   closeBtn: { width: "28px", height: "28px", borderRadius: "50%", border: "1px solid #e5e7eb", background: "#fff", cursor: "pointer" },
   previewPanel: { background: "#fff", borderRadius: "12px", border: "1px solid #e5e7eb", padding: "1.25rem", marginBottom: "1.5rem" },
   emptyState: { textAlign: "center", padding: "4rem 2rem", color: "#6b7280" },

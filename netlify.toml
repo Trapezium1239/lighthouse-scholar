@@ -62,3 +62,8 @@
   from = "/api/reviews"
   to = "/.netlify/functions/reviews"
   status = 200
+
+[[redirects]]
+  from = "/api/admin/backup"
+  to = "/.netlify/functions/backup"
+  status = 200
