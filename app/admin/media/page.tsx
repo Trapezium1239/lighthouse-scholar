@@ -1,0 +1,122 @@
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import AdminLayout from "@/components/AdminLayout";
+
+interface CloudinaryAsset {
+  public_id: string;
+  secure_url: string;
+  format: string;
+  width: number;
+  height: number;
+  bytes: number;
+  created_at: string;
+}
+
+export default function MediaAdminPage() {
+  const [assets, setAssets] = useState<CloudinaryAsset[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [selectedAsset, setSelectedAsset] = useState<CloudinaryAsset | null>(null);
+
+  const authHeader = (): Record<string, string> => {
+    const secret = localStorage.getItem("adminSecret");
+    return secret ? { Authorization: `Bearer ${secret}` } : {};
+  };
+
+  const fetchAssets = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/media", { headers: authHeader() });
+      if (res.ok) { const data = await res.json(); setAssets(data.assets || []); }
+    } catch (err) { console.error(err); } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { fetchAssets(); }, [fetchAssets]);
+
+  const handleUpload = async () => {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*"; input.multiple = true;
+    input.onchange = async (e) => {
+      const files = (e.target as HTMLInputElement).files;
+      if (!files) return;
+      setUploading(true);
+      for (const file of Array.from(files)) {
+        const fd = new FormData(); fd.append("file", file); fd.append("folder", "lighthouse-scholar/media");
+        await fetch("/api/admin/upload", { method: "POST", headers: authHeader(), body: fd });
+      }
+      setUploading(false);
+      fetchAssets();
+    };
+    input.click();
+  };
+
+  const handleDelete = async (publicId: string) => {
+    if (!window.confirm("Delete permanently?")) return;
+    await fetch("/api/admin/media", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", ...authHeader() },
+      body: JSON.stringify({ public_id: publicId }),
+    });
+    setAssets(prev => prev.filter(a => a.public_id !== publicId));
+    if (selectedAsset?.public_id === publicId) setSelectedAsset(null);
+  };
+
+  const formatBytes = (bytes: number) => {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1048576).toFixed(1) + " MB";
+  };
+
+  if (loading) return <AdminLayout isAdmin={true} onLogout={() => {}}><div style={{ textAlign: "center", padding: "4rem", color: "#6b7280" }}>Loading...</div></AdminLayout>;
+
+  return (
+    <AdminLayout isAdmin={true} onLogout={() => {}}>
+      <div style={styles.headerActions}>
+        <h2 style={styles.sectionTitle}>Media Library</h2>
+        <button onClick={handleUpload} disabled={uploading} style={styles.addBtn}>{uploading ? "Uploading..." : "Upload Files"}</button>
+      </div>
+
+      {selectedAsset && (
+        <div style={styles.previewPanel}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+            <h3 style={{ margin: 0, fontSize: "1rem" }}>Preview</h3>
+            <button onClick={() => setSelectedAsset(null)} style={styles.closeBtn}>X</button>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+            <img src={selectedAsset.secure_url} alt="" style={{ width: "100%", borderRadius: "8px", maxHeight: "400px", objectFit: "contain", background: "#f9fafb" }} />
+            <div>
+              <p style={{ margin: "0 0 0.5rem", fontSize: "0.9rem" }}><strong>ID:</strong> {selectedAsset.public_id}</p>
+              <p style={{ margin: "0 0 0.5rem", fontSize: "0.9rem" }}><strong>Size:</strong> {selectedAsset.width}x{selectedAsset.height}px - {formatBytes(selectedAsset.bytes)}</p>
+              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }}>
+                <button onClick={() => navigator.clipboard.writeText(selectedAsset.secure_url)} style={styles.actionBtn}>Copy URL</button>
+                <button onClick={() => handleDelete(selectedAsset.public_id)} style={{ ...styles.actionBtn, color: "#991b1b", background: "#fef2f2" }}>Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {assets.length === 0 ? (
+        <div style={styles.emptyState}><p>No images yet</p></div>
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "1rem" }}>
+          {assets.map(asset => (
+            <div key={asset.public_id} style={{ position: "relative", borderRadius: "10px", overflow: "hidden", aspectRatio: "1", cursor: "pointer", border: "1px solid #e5e7eb" }} onClick={() => setSelectedAsset(asset)}>
+              <img src={asset.secure_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" />
+            </div>
+          ))}
+        </div>
+      )}
+    </AdminLayout>
+  );
+}
+
+const styles: Record<string, React.CSSProperties> = {
+  headerActions: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" },
+  sectionTitle: { margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "#111827" },
+  addBtn: { padding: "0.75rem 1.5rem", background: "#0B192C", color: "#fff", border: "none", borderRadius: "10px", fontWeight: 600, cursor: "pointer" },
+  closeBtn: { width: "28px", height: "28px", borderRadius: "50%", border: "1px solid #e5e7eb", background: "#fff", cursor: "pointer" },
+  previewPanel: { background: "#fff", borderRadius: "12px", border: "1px solid #e5e7eb", padding: "1.25rem", marginBottom: "1.5rem" },
+  emptyState: { textAlign: "center", padding: "4rem 2rem", color: "#6b7280" },
+  actionBtn: { padding: "0.5rem 1rem", background: "#f3f4f6", border: "1px solid #e5e7eb", borderRadius: "8px", cursor: "pointer", fontSize: "0.85rem", fontWeight: 500 },
+};
