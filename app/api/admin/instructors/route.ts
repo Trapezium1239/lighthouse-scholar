@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 
+export const dynamic = "force-dynamic";
+
 function checkAuth(request: NextRequest): boolean {
   const auth = request.headers.get("Authorization") || "";
   return auth === `Bearer ${process.env.ADMIN_SECRET}`;

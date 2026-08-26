@@ -1,5 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const data = (await kv.get("courses")) as any[] | null;
