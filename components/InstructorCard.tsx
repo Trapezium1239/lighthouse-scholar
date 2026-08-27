@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Instructor } from "@/types";
 import { getResponsiveUrls } from "@/lib/cloudinary";
-import { Button, Badge, Card } from "./ui";
+import { Button, Badge, Card, Modal } from "./ui";
 
 interface InstructorCardProps {
   instructor: Instructor;
@@ -97,6 +97,8 @@ export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }:
   // Combine the primary photo with any gallery photos for a swipeable set.
   const images = [instructor.photo, ...(instructor.gallery || [])].filter(Boolean);
 
+  const [bioOpen, setBioOpen] = useState(false);
+
   return (
     <Card className="relative flex flex-col h-full group hover:shadow-[0_8px_30px_rgba(11,25,44,0.12)] hover:-translate-y-1 transition-all duration-300">
       <div className="relative aspect-[3/4] overflow-hidden rounded-t-xl bg-gray-100">
@@ -130,7 +132,15 @@ export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }:
       <div className="flex-1 flex flex-col p-5 text-center">
         <h3 className="text-lg font-semibold text-gray-900 mb-1">{instructor.name}</h3>
         <p className="text-accent text-sm font-medium mb-2">{instructor.title}</p>
-        <p className="text-gray-600 text-sm mb-4 line-clamp-2 flex-1">{instructor.bio}</p>
+        <p className="text-gray-700 text-sm mb-3 line-clamp-2 flex-1">{instructor.bio}</p>
+        <button
+          type="button"
+          onClick={() => setBioOpen(true)}
+          className="inline-flex items-center gap-1 justify-center text-sm font-semibold text-accent hover:text-accent-dark hover:underline mb-4"
+        >
+          Read Full Bio
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+        </button>
 
         {instructor.specialties.length > 0 && (
           <div className="flex flex-wrap justify-center gap-1.5 mb-4">
@@ -172,6 +182,36 @@ export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }:
           </Button>
         </div>
       )}
+
+      <Modal isOpen={bioOpen} onClose={() => setBioOpen(false)} title={instructor.name} size="lg">
+        <div className="flex flex-col sm:flex-row gap-5">
+          {images.length > 0 ? (
+            <img
+              src={images[0]}
+              alt={instructor.name}
+              className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl object-cover flex-shrink-0 mx-auto sm:mx-0"
+            />
+          ) : (
+            <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center flex-shrink-0 mx-auto sm:mx-0">
+              <span className="text-2xl font-bold text-accent">{initials || "?"}</span>
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-accent text-sm font-semibold mb-3">{instructor.title}</p>
+            {instructor.specialties.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                {instructor.specialties.map((s) => (
+                  <Badge key={s} variant="info" className="text-xs">{s}</Badge>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <div>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">About</h4>
+          <p className="text-gray-700 leading-relaxed whitespace-pre-line">{instructor.bio}</p>
+        </div>
+      </Modal>
     </Card>
   );
 }

@@ -312,7 +312,7 @@ export default function TeamPage() {
                     </div>
                     <h3 className="font-bold text-lg mb-1">{member.name}</h3>
                     <p className="text-accent text-sm font-medium mb-3">{member.role}</p>
-                    <p className="text-gray-300 text-sm leading-relaxed">{member.description}</p>
+                    <p className="text-slate-100 text-sm leading-relaxed">{member.description}</p>
                   </div>
                 ))}
               </div>
