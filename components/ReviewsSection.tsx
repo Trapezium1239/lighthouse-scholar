@@ -70,8 +70,11 @@ export function ReviewsSection() {
   const [name, setName] = useState("");
   const [course, setCourse] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [rating, setRating] = useState(5);
   const [formError, setFormError] = useState("");
+
+  const SUBMIT_COOLDOWN_MS = 30 * 1000;
 
   const [myTokens, setMyTokens] = useState<Record<string, string>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -112,12 +115,19 @@ export function ReviewsSection() {
     setFormError("");
     if (!name.trim()) return setFormError("Please enter your name.");
     if (!message.trim()) return setFormError("Please write a short review.");
+
+    const lastSubmit = Number(localStorage.getItem("lastReviewSubmitAt") || 0);
+    const remaining = SUBMIT_COOLDOWN_MS - (Date.now() - lastSubmit);
+    if (remaining > 0) {
+      return setFormError(`Please wait ${Math.ceil(remaining / 1000)}s before submitting another review.`);
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/public/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, course, message, rating }),
+        body: JSON.stringify({ name, course, message, rating, website }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -127,9 +137,11 @@ export function ReviewsSection() {
       const { review, editToken } = await res.json();
       const next = { ...myTokens, [review.id]: editToken };
       saveTokens(next);
+      localStorage.setItem("lastReviewSubmitAt", String(Date.now()));
       setName("");
       setCourse("");
       setMessage("");
+      setWebsite("");
       setRating(5);
       setFormError("");
       await refresh();
@@ -286,6 +298,18 @@ export function ReviewsSection() {
               <h3 className="text-xl font-bold text-gray-900 mb-2">Leave a Review</h3>
               <p className="text-gray-500 text-sm mb-5">Rate your experience out of 5 stars and tell us what you think.</p>
               <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="website">Leave this field empty</label>
+                  <input
+                    id="website"
+                    name="website"
+                    type="text"
+                    autoComplete="off"
+                    tabIndex={-1}
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Your rating</label>
                   <Stars value={rating} onChange={setRating} size="w-7 h-7" />

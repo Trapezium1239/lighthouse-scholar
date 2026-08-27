@@ -15,7 +15,7 @@ const faqs = [
   },
   {
     q: "What are the available programmes?",
-    a: "We offer three tracks: Basic Class (8 weeks, ₦15,000), Master Class (12 weeks, ₦20,000), and Professional Class (16 weeks, ₦30,000).",
+    a: "We offer three tracks: Basic Class (12 weeks, ₦15,000), Master Class (12 weeks, ₦20,000), and Professional Class (12 weeks, ₦30,000).",
   },
   {
     q: "Do I need any prior experience?",

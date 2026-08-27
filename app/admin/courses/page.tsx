@@ -337,7 +337,7 @@ export default function CoursesAdminPage() {
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.label}>Duration</label>
-                  <input value={form.duration} onChange={e => setForm({ ...form, duration: e.target.value })} style={styles.input} placeholder="e.g. 8 weeks" />
+                  <input value={form.duration} onChange={e => setForm({ ...form, duration: e.target.value })} style={styles.input} placeholder="e.g. 12 Weeks" />
                 </div>
               </div>
               <div style={styles.formGroup}>

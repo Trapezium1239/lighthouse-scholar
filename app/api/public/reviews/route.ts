@@ -18,8 +18,39 @@ export async function GET() {
   return NextResponse.json(publicReviews);
 }
 
+// Honeypot fields: real users never see/fill these. Bots filling them are silently trapped.
+function isBot(body: Record<string, unknown>): boolean {
+  return Boolean(body.website) || Boolean(body.confirm_email);
+}
+
+const RATE_WINDOW_SEC = 60;
+const RATE_MAX = 3;
+
+async function rateLimited(request: NextRequest): Promise<boolean> {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    "unknown";
+  const key = `rl:reviews:${ip}`;
+  const count = await kv.incr(key);
+  if (count === 1) await kv.expire(key, RATE_WINDOW_SEC);
+  return count > RATE_MAX;
+}
+
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
+
+  if (isBot(body)) {
+    return NextResponse.json({ ok: true, review: null }, { status: 201 });
+  }
+
+  if (await rateLimited(request)) {
+    return NextResponse.json(
+      { error: "Too many reviews. Please wait a moment and try again." },
+      { status: 429 }
+    );
+  }
+
   const authorName = sanitize(body.name || body.authorName, 80);
   const authorEmail = sanitize(body.email || body.authorEmail, 120);
   const content = sanitize(body.content || body.message, 1000);
