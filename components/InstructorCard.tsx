@@ -19,6 +19,7 @@ function SwipeablePhoto({ images, name }: { images: string[]; name: string }) {
   const current = images[index % images.length];
   const { src, srcSet } = getResponsiveUrls(current, [300, 600, 900, 1200]);
   const multiple = images.length > 1;
+  const safeSrc = src || current;
 
   const goTo = (i: number) => setIndex((i + images.length) % images.length);
 
@@ -37,9 +38,9 @@ function SwipeablePhoto({ images, name }: { images: string[]; name: string }) {
       onTouchEnd={multiple ? onTouchEnd : undefined}
     >
       <picture className={multiple ? "block transition-transform duration-300" : "block"}>
-        <source srcSet={srcSet} type="image/webp" />
+        {srcSet && <source srcSet={srcSet} type="image/webp" />}
         <img
-          src={src}
+          src={safeSrc}
           alt={`${name}${multiple ? ` — photo ${index + 1} of ${images.length}` : ""}`}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           loading="lazy"

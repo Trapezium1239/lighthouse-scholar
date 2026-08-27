@@ -13,18 +13,18 @@ interface CourseCardProps {
 }
 
 export function CourseCard({ course, isAdmin, onEdit, onDelete, onAdd }: CourseCardProps) {
-  const { src, srcSet } = getResponsiveUrls(course.heroImage);
+  const { src, srcSet, cloudinary } = getResponsiveUrls(course.heroImage);
 
   return (
     <Card className="relative flex flex-col h-full group">
       <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl">
         {course.heroImage ? (
           <picture>
-            <source srcSet={srcSet} type="image/webp" />
+            {srcSet && <source srcSet={srcSet} type="image/webp" />}
             <img
-              src={src}
+              src={src || course.heroImage}
               alt={course.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              className={`w-full h-full object-cover ${cloudinary ? "group-hover:scale-105" : ""} transition-transform duration-300`}
               loading="lazy"
             />
           </picture>

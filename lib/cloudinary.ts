@@ -42,12 +42,19 @@ export function getOptimizedUrl(
 export function getResponsiveUrls(
   url: string,
   breakpoints: number[] = [400, 800, 1200, 1600]
-): { src: string; srcSet: string } {
+): { src: string; srcSet: string; cloudinary: boolean } {
+  if (!url) return { src: "", srcSet: "", cloudinary: false };
+
+  // Only build webp/transformed srcSets for real Cloudinary assets.
+  // Local (public/…) files must be served as-is, otherwise a srcSet of the
+  // same .png URL declared as type="image/webp" breaks rendering.
+  if (!isCloudinaryUrl(url)) return { src: url, srcSet: "", cloudinary: false };
+
   const src = getOptimizedUrl(url, { width: breakpoints[1] });
   const srcSet = breakpoints
     .map((w) => `${getOptimizedUrl(url, { width: w })} ${w}w`)
     .join(", ");
-  return { src, srcSet };
+  return { src, srcSet, cloudinary: true };
 }
 
 export function getCloudinaryPublicId(url: string): string | null {
