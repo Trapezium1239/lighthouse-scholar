@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Instructor } from "@/types";
 import { getResponsiveUrls } from "@/lib/cloudinary";
 import { Button, Badge, Card } from "./ui";
@@ -12,9 +13,79 @@ interface InstructorCardProps {
   onAdd?: () => void;
 }
 
-export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }: InstructorCardProps) {
-  const { src, srcSet } = getResponsiveUrls(instructor.photo, [300, 600, 900, 1200]);
+function SwipeablePhoto({ images, name }: { images: string[]; name: string }) {
+  const [index, setIndex] = useState(0);
+  const [touchStartX, setTouchStartX] = useState(0);
+  const current = images[index % images.length];
+  const { src, srcSet } = getResponsiveUrls(current, [300, 600, 900, 1200]);
+  const multiple = images.length > 1;
 
+  const goTo = (i: number) => setIndex((i + images.length) % images.length);
+
+  const onTouchStart = (e: React.TouchEvent) => setTouchStartX(e.touches[0].clientX);
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const swipeThreshold = 40;
+    if (dx > swipeThreshold) goTo(index - 1); // swipe right -> previous
+    else if (dx < -swipeThreshold) goTo(index + 1); // swipe left -> next
+  };
+
+  return (
+    <div
+      className="w-full h-full relative"
+      onTouchStart={multiple ? onTouchStart : undefined}
+      onTouchEnd={multiple ? onTouchEnd : undefined}
+    >
+      <picture className={multiple ? "block transition-transform duration-300" : "block"}>
+        <source srcSet={srcSet} type="image/webp" />
+        <img
+          src={src}
+          alt={`${name}${multiple ? ` — photo ${index + 1} of ${images.length}` : ""}`}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          loading="lazy"
+          draggable={false}
+        />
+      </picture>
+
+      {multiple && (
+        <>
+          <button
+            type="button"
+            onClick={() => goTo(index - 1)}
+            aria-label="Previous photo"
+            className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60 transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <button
+            type="button"
+            onClick={() => goTo(index + 1)}
+            aria-label="Next photo"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60 transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
+            {images.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={`Go to photo ${i + 1}`}
+                className={`h-2 rounded-full transition-all ${i === index ? "w-4 bg-accent" : "w-2 bg-white/70 hover:bg-white"}`}
+              />
+            ))}
+          </div>
+          <span className="absolute top-3 left-3 w-8 h-8 rounded-full bg-black/50 text-white text-xs font-bold flex items-center justify-center">
+            {index + 1}/{images.length}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }: InstructorCardProps) {
   const initials = instructor.name
     .split(" ")
     .map((n) => n[0])
@@ -23,19 +94,14 @@ export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }:
     .join("")
     .toUpperCase();
 
+  // Combine the primary photo with any gallery photos for a swipeable set.
+  const images = [instructor.photo, ...(instructor.gallery || [])].filter(Boolean);
+
   return (
     <Card className="relative flex flex-col h-full group hover:shadow-[0_8px_30px_rgba(11,25,44,0.12)] hover:-translate-y-1 transition-all duration-300">
       <div className="relative aspect-[3/4] overflow-hidden rounded-t-xl bg-gray-100">
-        {instructor.photo ? (
-          <picture>
-            <source srcSet={srcSet} type="image/webp" />
-            <img
-              src={src}
-              alt={instructor.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-            />
-          </picture>
+        {images.length > 0 ? (
+          <SwipeablePhoto images={images} name={instructor.name} />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center">
             <div className="w-24 h-24 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center">

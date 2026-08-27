@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { kv } from "@/lib/kv";
 import { Instructor } from "@/types";
 
@@ -7,6 +8,12 @@ export const dynamic = "force-dynamic";
 function checkAuth(request: NextRequest): boolean {
   const auth = request.headers.get("Authorization") || "";
   return auth === `Bearer ${process.env.ADMIN_SECRET}`;
+}
+
+function revalidate() {
+  revalidatePath("/team");
+  revalidatePath("/about");
+  revalidatePath("/courses");
 }
 
 export async function GET(request: NextRequest) {
@@ -28,6 +35,7 @@ export async function POST(request: NextRequest) {
   };
   existing.push(newInstructor);
   await kv.set("instructors", existing);
+  revalidate();
   return NextResponse.json(newInstructor, { status: 201 });
 }
 
@@ -46,6 +54,7 @@ export async function PUT(request: NextRequest) {
       })
       .filter((inst): inst is Instructor => Boolean(inst));
     await kv.set("instructors", reordered);
+    revalidate();
     return NextResponse.json(reordered);
   }
 
@@ -53,6 +62,7 @@ export async function PUT(request: NextRequest) {
   if (idx === -1) return NextResponse.json({ error: "Not found" }, { status: 404 });
   instructors[idx] = { ...instructors[idx], ...body, updatedAt: new Date().toISOString() };
   await kv.set("instructors", instructors);
+  revalidate();
   return NextResponse.json(instructors[idx]);
 }
 
@@ -62,6 +72,7 @@ export async function DELETE(request: NextRequest) {
   const instructors = (await kv.get<Instructor[]>("instructors")) || [];
   const filtered = instructors.filter((inst: Instructor) => inst.id !== id);
   await kv.set("instructors", filtered);
+  revalidate();
   return NextResponse.json({ ok: true });
 }
 

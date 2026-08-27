@@ -93,73 +93,19 @@ const courses = [
   },
 ];
 
-const reviews = [
-  {
-    id: "review-1",
-    authorName: "Adaeze O.",
-    authorEmail: "",
-    rating: 5,
-    content: "Lighthouse gave me the skills to land my first web development role. The hands-on approach made all the difference. I went from knowing nothing about code to building real websites.",
-    courseId: "professional-class",
-    instructorId: "",
-    editToken: "rev_edit_adaeze",
-    isPublished: true,
-    createdAt: "2026-07-15T10:00:00Z",
-    updatedAt: "2026-07-15T10:00:00Z",
-  },
-  {
-    id: "review-2",
-    authorName: "Tunde M.",
-    authorEmail: "",
-    rating: 5,
-    content: "I started freelancing within weeks of completing the Master Class. The AI tools module was a game-changer. I now earn from graphic design and video editing projects.",
-    courseId: "master-class",
-    instructorId: "",
-    editToken: "rev_edit_tunde",
-    isPublished: true,
-    createdAt: "2026-06-20T10:00:00Z",
-    updatedAt: "2026-06-20T10:00:00Z",
-  },
-  {
-    id: "review-3",
-    authorName: "Blessing A.",
-    authorEmail: "",
-    rating: 5,
-    content: "I went from barely using a computer to confidently managing office documents. Thank you, Lighthouse! The instructors are patient and really know their stuff.",
-    courseId: "basic-class",
-    instructorId: "",
-    editToken: "rev_edit_blessing",
-    isPublished: true,
-    createdAt: "2026-05-10T10:00:00Z",
-    updatedAt: "2026-05-10T10:00:00Z",
-  },
-  {
-    id: "review-4",
-    authorName: "Kehinde F.",
-    authorEmail: "",
-    rating: 4,
-    content: "The Professional Class is worth every naira. I learned web development and data analysis in one programme. Now I'm working at a tech company in Lagos.",
-    courseId: "professional-class",
-    instructorId: "",
-    editToken: "rev_edit_kehinde",
-    isPublished: true,
-    createdAt: "2026-04-05T10:00:00Z",
-    updatedAt: "2026-04-05T10:00:00Z",
-  },
-  {
-    id: "review-5",
-    authorName: "Chidinma E.",
-    authorEmail: "",
-    rating: 5,
-    content: "The community here is amazing. I made connections that led to my first freelance client. The AI prompt engineering module alone was worth the entire fee.",
-    courseId: "master-class",
-    instructorId: "",
-    editToken: "rev_edit_chidinma",
-    isPublished: true,
-    createdAt: "2026-03-18T10:00:00Z",
-    updatedAt: "2026-03-18T10:00:00Z",
-  },
-];
+const reviews: {
+  id: string;
+  authorName: string;
+  authorEmail: string;
+  rating: number;
+  content: string;
+  courseId: string;
+  instructorId: string;
+  editToken: string;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}[] = [];
 
 async function seed() {
   console.log("Seeding courses...");

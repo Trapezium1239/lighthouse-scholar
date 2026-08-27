@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: "What payment methods do you accept?",
-    a: "We accept bank transfers and OPay payments. Account details: 8125472584 (OPay), Name: Lighthouse Intel Academy.",
+    a: "We accept bank transfers and OPay payments. Account details: 8162079136 (OPay), Name: Henry Daniel Elected. Payment secures your registration. Note the course fee is separate from the ₦2,500 registration fee.",
   },
   {
     q: "Are there installment payment plans?",
@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     q: "How do I contact you?",
-    a: "Call us at +234 816 207 9136, email lighthouseintelacademy@gmail.com, or chat with us on WhatsApp.",
+    a: "Call us at +234 816 207 9136, email lighthouseintelacademy@gmail.com, or chat with us on WhatsApp. Follow our WhatsApp Channel for updates: https://whatsapp.com/channel/0029Vb98ToiDJ6H7DbFYFJ3j. You can also find us on Facebook (lighthouseintelacademy) and Instagram (@lighthouse_intel_academy).",
   },
 ];
 

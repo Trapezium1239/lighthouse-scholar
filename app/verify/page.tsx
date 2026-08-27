@@ -124,6 +124,14 @@ export default function VerifyPage() {
               >
                 WhatsApp Support
               </a>
+              <a
+                href="https://whatsapp.com/channel/0029Vb98ToiDJ6H7DbFYFJ3j"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-green-700 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors"
+              >
+                Follow Our Channel
+              </a>
             </div>
           </div>
         </section>

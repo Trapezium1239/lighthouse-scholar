@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ReviewsSection } from "@/components/ReviewsSection";
 
 const tracks = [
   {
@@ -280,35 +281,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Testimonials */}
-        <section className="py-16 bg-gray-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Alumni Stories</h2>
-            <p className="text-gray-600 mb-10 max-w-2xl mx-auto">Hear from graduates who have transformed their careers.</p>
-            <div className="grid gap-6 md:grid-cols-3">
-              {[
-                { name: "Adaeze O.", track: "Professional Class", quote: "Lighthouse gave me the skills to land my first web development role. The hands-on approach made all the difference." },
-                { name: "Tunde M.", track: "Master Class", quote: "I started freelancing within weeks of completing the Master Class. The AI tools module was a game-changer." },
-                { name: "Blessing A.", track: "Basic Class", quote: "I went from barely using a computer to confidently managing office documents. Thank you, Lighthouse!" },
-              ].map((review, i) => (
-                <div key={i} className="bg-white p-6 rounded-2xl border border-gray-200 text-left">
-                  <div className="flex gap-1 mb-3">
-                    {[...Array(5)].map((_, j) => (
-                      <svg key={j} className="w-4 h-4 text-accent" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                  <p className="text-gray-700 mb-4 italic">&ldquo;{review.quote}&rdquo;</p>
-                  <div>
-                    <p className="font-bold text-gray-900">{review.name}</p>
-                    <p className="text-sm text-gray-500">{review.track}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* Reviews */}
+        <ReviewsSection />
 
         {/* News */}
         <section className="py-16 bg-white">
@@ -318,7 +292,7 @@ export default function HomePage() {
               <div className="bg-gray-50 p-6 rounded-2xl border border-gray-200">
                 <p className="text-sm text-accent font-semibold mb-2">September 2026</p>
                 <h3 className="font-bold text-gray-900 mb-2">New Session Begins — Registration Open</h3>
-                <p className="text-gray-600 text-sm">Classes start Saturday, 5th September. Reserve your seat now with the ₦2,500 registration fee.</p>
+                <p className="text-gray-600 text-sm">Classes start Saturday, 5th September. Secure your seat with the ₦2,500 registration fee (separate from your course fee). Payment secures your registration.</p>
               </div>
               <div className="bg-gray-50 p-6 rounded-2xl border border-gray-200">
                 <p className="text-sm text-accent font-semibold mb-2">August 2026</p>
@@ -364,8 +338,30 @@ export default function HomePage() {
 
                 <div className="mt-6 bg-gray-50 p-4 rounded-xl">
                   <h4 className="font-bold text-gray-900 text-sm mb-2">Payment Details (OPay)</h4>
-                  <p className="text-sm text-gray-600">Account: <span className="font-mono">8125472584</span></p>
-                  <p className="text-sm text-gray-600">Name: Lighthouse Intel Academy</p>
+                  <p className="text-sm text-gray-600">Account: <span className="font-mono">8162079136</span></p>
+                  <p className="text-sm text-gray-600">Name: Henry Daniel Elected</p>
+                  <p className="text-xs text-gray-500 mt-2">Payment of the fees below secures your registration.</p>
+                </div>
+
+                <div className="mt-6 bg-gray-50 p-4 rounded-xl">
+                  <h4 className="font-bold text-gray-900 text-sm mb-3">Follow &amp; Join Us</h4>
+                  <div className="flex flex-wrap gap-3">
+                    <a href="https://whatsapp.com/channel/0029Vb98ToiDJ6H7DbFYFJ3j" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel" title="Follow our WhatsApp Channel" className="w-10 h-10 rounded-full flex items-center justify-center bg-green-600 text-white hover:bg-green-500 transition-colors">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.182.288-.448.396-.739.099-.297.099-.574-.058-.834-.149-.247-.394-.59-.728-.895-.333-.305-.688-.628-.94-.965-.25-.336-.47-.537-.67-.74-.199-.2-.401-.42-.607-.642-.206-.22-.418-.44-.63-.652-.21-.213-.422-.42-.636-.626-.214-.205-.425-.407-.637-.61-.212-.203-.423-.404-.636-.607-.213-.204-.424-.404-.636-.607-.213-.204-.424-.404-.636-.607-.213-.204-.424-.404-.636-.607l-.003-.003c-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444z"/></svg>
+                    </a>
+                    <a href="https://www.facebook.com/lighthouseintelacademy" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Follow us on Facebook" className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-600 text-white hover:bg-blue-500 transition-colors">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.89h-2.33v6.99A10 10 0 0022 12z"/></svg>
+                    </a>
+                    <a href="https://www.instagram.com/lighthouse_intel_academy/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Follow us on Instagram" className="w-10 h-10 rounded-full flex items-center justify-center bg-pink-600 text-white hover:bg-pink-500 transition-colors">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 01-1.38-.9 3.72 3.72 0 01-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.13 1.38A5.9 5.9 0 00.63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13a5.9 5.9 0 002.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 002.13-1.38 5.9 5.9 0 001.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 00-1.38-2.13A5.9 5.9 0 0019.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84A6.16 6.16 0 105.84 12 6.16 6.16 0 0012 5.84zm0 10.16A4 4 0 1116 12a4 4 0 01-4 4zm6.41-11.85a1.44 1.44 0 11-1.44-1.44 1.44 1.44 0 011.44 1.44z"/></svg>
+                    </a>
+                    <a href="https://wa.me/2348162079136" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat with us on WhatsApp" className="w-10 h-10 rounded-full flex items-center justify-center bg-green-700 text-white hover:bg-green-600 transition-colors">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.182.288-.448.396-.739.099-.297.099-.574-.058-.834-.149-.247-.394-.59-.728-.895-.333-.305-.688-.628-.94-.965-.25-.336-.47-.537-.67-.74-.199-.2-.401-.42-.607-.642-.206-.22-.418-.44-.63-.652-.21-.213-.422-.42-.636-.626-.214-.205-.425-.407-.637-.61-.212-.203-.423-.404-.636-.607-.213-.204-.424-.404-.636-.607-.213-.204-.424-.404-.636-.607-.213-.204-.424-.404-.636-.607l-.003-.003c-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444-.148-.148-.296-.296-.444-.444z"/></svg>
+                    </a>
+                  </div>
+                  <a href="https://whatsapp.com/channel/0029Vb98ToiDJ6H7DbFYFJ3j" target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm font-medium text-green-700 hover:text-green-800 transition-colors">
+                    Subscribe to our WhatsApp Channel →
+                  </a>
                 </div>
               </div>
               <div className="rounded-2xl overflow-hidden border border-gray-200 h-80 bg-gray-200">

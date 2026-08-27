@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { kv } from "@/lib/kv";
 import { PageContent } from "@/types";
 
@@ -7,6 +8,12 @@ export const dynamic = "force-dynamic";
 function checkAuth(request: NextRequest): boolean {
   const auth = request.headers.get("Authorization") || "";
   return auth === `Bearer ${process.env.ADMIN_SECRET}`;
+}
+
+function revalidate() {
+  revalidatePath("/");
+  revalidatePath("/about");
+  revalidatePath("/courses");
 }
 
 export async function GET(request: NextRequest) {
@@ -26,6 +33,7 @@ export async function POST(request: NextRequest) {
   };
   existing.push(newPage);
   await kv.set("pages", existing);
+  revalidate();
   return NextResponse.json(newPage, { status: 201 });
 }
 
@@ -38,6 +46,7 @@ export async function PUT(request: NextRequest) {
   if (idx === -1) return NextResponse.json({ error: "Not found" }, { status: 404 });
   pages[idx] = { ...pages[idx], ...body, updatedAt: new Date().toISOString() };
   await kv.set("pages", pages);
+  revalidate();
   return NextResponse.json(pages[idx]);
 }
 
@@ -47,6 +56,7 @@ export async function DELETE(request: NextRequest) {
   const pages = (await kv.get<PageContent[]>("pages")) || [];
   const filtered = pages.filter((p: PageContent) => p.id !== id);
   await kv.set("pages", filtered);
+  revalidate();
   return NextResponse.json({ ok: true });
 }
 

@@ -186,15 +186,28 @@ export default function AboutPage() {
         <section className="py-16 bg-primary text-white text-center">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-3xl font-bold mb-4">Ready to Start Your Journey?</h2>
-            <p className="text-xl text-gray-200 mb-8">
-              Join hundreds of students who have transformed their careers through Lighthouse Intel Academy.
+            <p className="text-xl text-gray-200 mb-4">
+              Take the next step and transform your career through Lighthouse Intel Academy.
             </p>
-            <Link
-              href="/register/"
-              className="inline-block bg-accent text-primary px-8 py-3 rounded-lg font-semibold hover:bg-accent-dark transition-colors"
-            >
-              Register Now — ₦2,500
-            </Link>
+            <p className="text-gray-200 mb-8">
+              One-time <strong className="text-accent">₦2,500 registration fee</strong> (separate from your course fee: Basic ₦15,000 · Master ₦20,000 · Professional ₦30,000). Payment secures your registration.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <Link
+                href="/register/"
+                className="inline-block bg-accent text-primary px-8 py-3 rounded-lg font-semibold hover:bg-accent-dark transition-colors"
+              >
+                Register Now — ₦2,500
+              </Link>
+              <a
+                href="https://whatsapp.com/channel/0029Vb98ToiDJ6H7DbFYFJ3j"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-500 transition-colors"
+              >
+                Follow Our WhatsApp Channel
+              </a>
+            </div>
           </div>
         </section>
       </main>

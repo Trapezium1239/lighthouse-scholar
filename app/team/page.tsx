@@ -248,17 +248,50 @@ export default function TeamPage() {
                   action={<Button onClick={startAdd}>Add First Instructor</Button>}
                 />
               ) : (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {instructors.map((instructor) => (
-                    <InstructorCard
-                      key={instructor.id}
-                      instructor={instructor}
-                      isAdmin={isAdmin}
-                      onEdit={startEdit}
-                      onDelete={handleDelete}
-                    />
-                  ))}
-                </div>
+                <>
+                  {(() => {
+                    const leadership = instructors.filter((i) => i.order === 1 || i.order === 2);
+                    const rest = instructors.filter((i) => i.order !== 1 && i.order !== 2);
+                    return (
+                      <>
+                        {leadership.length > 0 && (
+                          <div className="mb-14">
+                            <h3 className="text-xl font-bold text-gray-900 mb-2">Leadership</h3>
+                            <p className="text-gray-500 mb-6">The vision and the engine room working side by side.</p>
+                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
+                              {leadership.map((instructor) => (
+                                <InstructorCard
+                                  key={instructor.id}
+                                  instructor={instructor}
+                                  isAdmin={isAdmin}
+                                  onEdit={startEdit}
+                                  onDelete={handleDelete}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {rest.length > 0 && (
+                          <div>
+                            <h3 className="text-xl font-bold text-gray-900 mb-2">Instructors & Team</h3>
+                            <p className="text-gray-500 mb-6">The skilled mentors guiding students across every class level.</p>
+                            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                              {rest.map((instructor) => (
+                                <InstructorCard
+                                  key={instructor.id}
+                                  instructor={instructor}
+                                  isAdmin={isAdmin}
+                                  onEdit={startEdit}
+                                  onDelete={handleDelete}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+                </>
               )}
             </div>
           </section>

@@ -227,9 +227,8 @@ export default function CoursesPage() {
 
           <section className="py-6 bg-white border-b border-gray-100">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <p className="text-center text-gray-600 max-w-2xl mx-auto">
-                Only payment guarantees your seat. Pay the ₦2,500 registration fee to reserve your spot —
-                this is not the tuition fee. Class fees (from ₦15,000) are settled separately.
+              <p className="text-center text-gray-600 max-w-3xl mx-auto">
+                Only <strong>payment secures your registration</strong>. The one-time <strong>₦2,500 registration fee</strong> reserves your spot — this is separate from your course fee. Class fees: <strong>Basic ₦15,000</strong> · <strong>Master ₦20,000</strong> · <strong>Professional ₦30,000</strong>.
               </p>
             </div>
           </section>

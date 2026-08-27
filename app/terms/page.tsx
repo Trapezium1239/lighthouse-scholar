@@ -16,7 +16,7 @@ export default function TermsPage() {
             <ul className="list-disc pl-6 space-y-2">
               <li>A non-refundable registration fee of ₦2,500 is required to secure your spot.</li>
               <li>Course fees must be paid in full before or during the first week of classes, unless an installment plan has been arranged.</li>
-              <li>Payment can be made via OPay or bank transfer to: Account 8125472584, Name: Lighthouse Intel Academy.</li>
+              <li>Payment can be made via OPay or bank transfer to: Account 8162079136, Name: Henry Daniel Elected. Payment secures your registration.</li>
             </ul>
 
             <h2 className="text-xl font-bold text-gray-900 mt-8">Attendance &amp; Conduct</h2>
