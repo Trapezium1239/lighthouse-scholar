@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
+import { Course } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -10,17 +11,17 @@ function checkAuth(request: NextRequest): boolean {
 
 export async function GET(request: NextRequest) {
   if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const data = await kv.get("courses");
+  const data = await kv.get<Course[]>("courses");
   return NextResponse.json(data || []);
 }
 
 export async function POST(request: NextRequest) {
   if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const existing: any[] = ((await kv.get("courses")) as any[]) || [];
-  const body = await request.json();
-  const newCourse = {
+  const existing = (await kv.get<Course[]>("courses")) || [];
+  const body = (await request.json()) as Omit<Partial<Course>, "id" | "createdAt" | "updatedAt" | "order">;
+  const newCourse: Course = {
+    ...(body as Course),
     id: Date.now().toString(36) + Math.random().toString(36).substring(2, 8),
-    ...body,
     order: existing.length + 1,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -33,20 +34,22 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const id = request.nextUrl.searchParams.get("id");
-  const courses: any[] = ((await kv.get("courses")) as any[]) || [];
-  const body = await request.json();
+  const courses = (await kv.get<Course[]>("courses")) || [];
+  const body = (await request.json()) as Partial<Course> & { reorder?: string[] };
 
   if (body.reorder) {
-    const reordered = body.reorder.map((rid: string, i: number) => {
-      const found = courses.find((c: any) => c.id === rid);
-      if (found) found.order = i + 1;
-      return found;
-    }).filter(Boolean);
+    const reordered = body.reorder
+      .map((rid: string, i: number) => {
+        const found = courses.find((c: Course) => c.id === rid);
+        if (found) found.order = i + 1;
+        return found;
+      })
+      .filter((c): c is Course => Boolean(c));
     await kv.set("courses", reordered);
     return NextResponse.json(reordered);
   }
 
-  const idx = courses.findIndex((c: any) => c.id === id);
+  const idx = courses.findIndex((c: Course) => c.id === id);
   if (idx === -1) return NextResponse.json({ error: "Not found" }, { status: 404 });
   courses[idx] = { ...courses[idx], ...body, updatedAt: new Date().toISOString() };
   await kv.set("courses", courses);
@@ -56,8 +59,8 @@ export async function PUT(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const id = request.nextUrl.searchParams.get("id");
-  const courses: any[] = ((await kv.get("courses")) as any[]) || [];
-  const filtered = courses.filter((c: any) => c.id !== id);
+  const courses = (await kv.get<Course[]>("courses")) || [];
+  const filtered = courses.filter((c: Course) => c.id !== id);
   await kv.set("courses", filtered);
   return NextResponse.json({ ok: true });
 }

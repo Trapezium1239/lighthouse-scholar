@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
+import { Instructor } from "@/types";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_INSTRUCTORS = [
+const DEFAULT_INSTRUCTORS: Instructor[] = [
   {
     id: "seed-similoluwa-001",
     name: "Daramola Similoluwa Samuel",
@@ -21,13 +22,13 @@ const DEFAULT_INSTRUCTORS = [
 ];
 
 export async function GET() {
-  const data = (await kv.get("instructors")) as any[] | null;
-  let instructors = (data || []).filter((i: any) => i.isActive !== false);
+  const data = await kv.get<Instructor[]>("instructors");
+  let instructors = (data || []).filter((i: Instructor) => i.isActive !== false);
 
   if (instructors.length === 0) {
     instructors = DEFAULT_INSTRUCTORS;
   }
 
-  instructors.sort((a: any, b: any) => (a.order || 0) - (b.order || 0));
+  instructors.sort((a: Instructor, b: Instructor) => (a.order || 0) - (b.order || 0));
   return NextResponse.json(instructors);
 }

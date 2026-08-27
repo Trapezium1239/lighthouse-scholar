@@ -1,7 +1,7 @@
 "use client";
 
 import { Instructor } from "@/types";
-import { getOptimizedUrl, getResponsiveUrls } from "@/lib/cloudinary";
+import { getResponsiveUrls } from "@/lib/cloudinary";
 import { Button, Badge, Card } from "./ui";
 
 interface InstructorCardProps {
@@ -13,11 +13,19 @@ interface InstructorCardProps {
 }
 
 export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }: InstructorCardProps) {
-  const { src, srcSet } = getResponsiveUrls(instructor.photo);
+  const { src, srcSet } = getResponsiveUrls(instructor.photo, [300, 600, 900, 1200]);
+
+  const initials = instructor.name
+    .split(" ")
+    .map((n) => n[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   return (
-    <Card className="relative flex flex-col h-full group">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-t-xl">
+    <Card className="relative flex flex-col h-full group hover:shadow-[0_8px_30px_rgba(11,25,44,0.12)] hover:-translate-y-1 transition-all duration-300">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-t-xl bg-gray-100">
         {instructor.photo ? (
           <picture>
             <source srcSet={srcSet} type="image/webp" />
@@ -29,12 +37,13 @@ export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }:
             />
           </picture>
         ) : (
-          <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400">
-            <svg className="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
+          <div className="w-full h-full bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center">
+            <div className="w-24 h-24 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center">
+              <span className="text-2xl font-bold text-accent">{initials || "?"}</span>
+            </div>
           </div>
         )}
+        <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent pointer-events-none" />
         <div className="absolute top-3 right-3">
           <Badge variant={instructor.isActive ? "success" : "warning"}>
             {instructor.isActive ? "Active" : "Inactive"}

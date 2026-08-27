@@ -9,3 +9,5 @@ out/
 
 .vercel
 .env*
+node_modules/
+tsconfig.tsbuildinfo

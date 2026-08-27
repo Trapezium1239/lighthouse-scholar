@@ -7,6 +7,14 @@ function checkAuth(request: NextRequest): boolean {
   return auth === `Bearer ${process.env.ADMIN_SECRET}`;
 }
 
+interface CloudinaryUploadResponse {
+  secure_url?: string;
+  public_id?: string;
+  width?: number;
+  height?: number;
+  error?: { message?: string };
+}
+
 export async function POST(request: NextRequest) {
   if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -15,7 +23,7 @@ export async function POST(request: NextRequest) {
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
   const authHeader = "Basic " + Buffer.from(`${apiKey}:${apiSecret}`).toString("base64");
 
-  const { file, folder } = await request.json();
+  const { file, folder } = (await request.json()) as { file: string; folder?: string };
   const uploadFolder = folder || "lighthouse-scholar/uploads";
 
   const formData = new URLSearchParams();
@@ -34,7 +42,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: err }, { status: 500 });
   }
 
-  const result: any = await r.json();
+  const result = (await r.json()) as CloudinaryUploadResponse;
   return NextResponse.json({
     url: result.secure_url,
     public_id: result.public_id,
@@ -42,3 +50,6 @@ export async function POST(request: NextRequest) {
     height: result.height,
   });
 }
+
+export const runtime = "nodejs";
+export const maxDuration = 10;

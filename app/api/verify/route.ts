@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Certificate } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +12,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const { kv } = await import("@/lib/kv");
-    const certificates = ((await kv.get("certificates")) as any[]) || [];
+    const certificates = (await kv.get<Certificate[]>("certificates")) || [];
     const cert = certificates.find(
-      (c: any) => c.id?.toLowerCase() === certId.toLowerCase() || c.certId?.toLowerCase() === certId.toLowerCase()
+      (c: Certificate) => c.id?.toLowerCase() === certId.toLowerCase() || c.certId?.toLowerCase() === certId.toLowerCase()
     );
 
     if (cert) {

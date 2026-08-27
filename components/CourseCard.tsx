@@ -1,7 +1,7 @@
 "use client";
 
 import { Course } from "@/types";
-import { getOptimizedUrl, getResponsiveUrls } from "@/lib/cloudinary";
+import { getResponsiveUrls } from "@/lib/cloudinary";
 import { Button, Badge, Card } from "./ui";
 
 interface CourseCardProps {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
+import { Review } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -13,17 +14,17 @@ function generateEditToken(): string {
 }
 
 export async function GET() {
-  const data = (await kv.get("reviews")) as any[] | null;
-  const reviews = (data || []).filter((r: any) => r.isPublished !== false);
-  reviews.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const data = await kv.get<Review[]>("reviews");
+  const reviews = (data || []).filter((r: Review) => r.isPublished !== false);
+  reviews.sort((a: Review, b: Review) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   return NextResponse.json(reviews);
 }
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const existing: any[] = ((await kv.get("reviews")) as any[]) || [];
+  const body = (await request.json()) as Partial<Review>;
+  const existing = (await kv.get<Review[]>("reviews")) || [];
   const editToken = generateEditToken();
-  const newReview = {
+  const newReview: Review = {
     id: Date.now().toString(36) + Math.random().toString(36).substring(2, 10),
     authorName: body.authorName || "Anonymous",
     authorEmail: body.authorEmail || "",
@@ -43,9 +44,9 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   const editToken = request.headers.get("x-edit-token") || "";
-  const body = await request.json();
-  const reviews: any[] = ((await kv.get("reviews")) as any[]) || [];
-  const idx = reviews.findIndex((r: any) => r.editToken === editToken);
+  const body = (await request.json()) as Partial<Review>;
+  const reviews = (await kv.get<Review[]>("reviews")) || [];
+  const idx = reviews.findIndex((r: Review) => r.editToken === editToken);
   if (idx === -1) return NextResponse.json({ error: "Invalid or missing edit token" }, { status: 403 });
   reviews[idx] = {
     ...reviews[idx],
@@ -61,13 +62,16 @@ export async function DELETE(request: NextRequest) {
   const isAdmin = checkAuth(request);
   const id = request.nextUrl.searchParams.get("id");
   const editToken = request.headers.get("x-edit-token") || "";
-  const reviews: any[] = ((await kv.get("reviews")) as any[]) || [];
-  const idx = reviews.findIndex((r: any) => r.id === id);
+  const reviews = (await kv.get<Review[]>("reviews")) || [];
+  const idx = reviews.findIndex((r: Review) => r.id === id);
   if (idx === -1) return NextResponse.json({ error: "Review not found" }, { status: 404 });
   if (!isAdmin && reviews[idx].editToken !== editToken) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
-  const filtered = reviews.filter((r: any) => r.id !== id);
+  const filtered = reviews.filter((r: Review) => r.id !== id);
   await kv.set("reviews", filtered);
   return NextResponse.json({ ok: true });
 }
+
+export const runtime = "nodejs";
+export const maxDuration = 10;

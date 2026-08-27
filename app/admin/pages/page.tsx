@@ -27,7 +27,7 @@ interface PageContent {
   updatedAt: string;
 }
 
-const SECTION_TYPES = [
+const SECTION_TYPES: Array<{ type: PageSection["type"]; label: string; icon: string }> = [
   { type: "hero", label: "Hero Banner", icon: "H" },
   { type: "richtext", label: "Rich Text", icon: "T" },
   { type: "grid", label: "Feature Grid", icon: "G" },
@@ -62,9 +62,9 @@ export default function PagesAdminPage() {
 
   const generateSlug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").substring(0, 60);
 
-  const addSection = (type: string) => {
+  const addSection = (type: PageSection["type"]) => {
     const s: PageSection = {
-      id: Date.now().toString(36), type: type as any, order: sections.length + 1, title: type.toUpperCase(),
+      id: Date.now().toString(36), type, order: sections.length + 1, title: type.toUpperCase(),
     };
     setSections(prev => [...prev, s]);
   };

@@ -124,3 +124,22 @@ export interface NetlifyBlobStore {
   delete(key: string): Promise<void>;
   list(): Promise<{ blobs: Array<{ key: string; size: number }> }>;
 }
+
+export interface Certificate {
+  id: string;
+  certId?: string;
+  studentName?: string;
+  name?: string;
+  course?: string;
+  completionDate?: string;
+  date?: string;
+}
+
+export interface ContactSubmission {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+}

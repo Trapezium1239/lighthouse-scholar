@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Course, CourseLevel } from "@/types";
+import { Course, CourseLevel, Instructor } from "@/types";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CourseCard } from "@/components/CourseCard";
@@ -64,7 +64,7 @@ export default function CoursesPage() {
   useEffect(() => {
     fetch("/api/public/instructors")
       .then((r) => r.json())
-      .then((data) => setInstructors(data.map((i: any) => ({ id: i.id, name: i.name }))))
+      .then((data: Instructor[]) => setInstructors(data.map((i) => ({ id: i.id, name: i.name }))))
       .catch(console.error);
   }, []);
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
+import { PageContent } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -10,18 +11,17 @@ function checkAuth(request: NextRequest): boolean {
 
 export async function GET(request: NextRequest) {
   if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const data = await kv.get("pages");
+  const data = await kv.get<PageContent[]>("pages");
   return NextResponse.json(data || []);
 }
 
 export async function POST(request: NextRequest) {
   if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const existing: any[] = ((await kv.get("pages")) as any[]) || [];
-  const body = await request.json();
-  const newPage = {
+  const existing = (await kv.get<PageContent[]>("pages")) || [];
+  const body = (await request.json()) as Omit<Partial<PageContent>, "id" | "updatedAt">;
+  const newPage: PageContent = {
+    ...(body as PageContent),
     id: Date.now().toString(36) + Math.random().toString(36).substring(2, 8),
-    ...body,
-    createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
   existing.push(newPage);
@@ -32,9 +32,9 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const id = request.nextUrl.searchParams.get("id");
-  const pages: any[] = ((await kv.get("pages")) as any[]) || [];
-  const body = await request.json();
-  const idx = pages.findIndex((p: any) => p.id === id);
+  const pages = (await kv.get<PageContent[]>("pages")) || [];
+  const body = (await request.json()) as Partial<PageContent>;
+  const idx = pages.findIndex((p: PageContent) => p.id === id);
   if (idx === -1) return NextResponse.json({ error: "Not found" }, { status: 404 });
   pages[idx] = { ...pages[idx], ...body, updatedAt: new Date().toISOString() };
   await kv.set("pages", pages);
@@ -44,8 +44,11 @@ export async function PUT(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const id = request.nextUrl.searchParams.get("id");
-  const pages: any[] = ((await kv.get("pages")) as any[]) || [];
-  const filtered = pages.filter((p: any) => p.id !== id);
+  const pages = (await kv.get<PageContent[]>("pages")) || [];
+  const filtered = pages.filter((p: PageContent) => p.id !== id);
   await kv.set("pages", filtered);
   return NextResponse.json({ ok: true });
 }
+
+export const runtime = "nodejs";
+export const maxDuration = 10;

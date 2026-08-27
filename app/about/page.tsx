@@ -4,6 +4,33 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
+const TEAM_HIGHLIGHTS = [
+  {
+    name: "Academy Leadership",
+    title: "Chief Vision & Direction",
+    initials: "AL",
+    description: "Sets the strategic vision and ensures every programme aligns with our mission of practical, job-ready training.",
+  },
+  {
+    name: "Tech Training Leads",
+    title: "Curriculum & Instruction",
+    initials: "TL",
+    description: "Industry-experienced instructors who build our hands-on, project-based curriculum across all three tracks.",
+  },
+  {
+    name: "IT Administrators",
+    title: "Facilities & Systems",
+    initials: "IT",
+    description: "Keep our labs, networks, and systems running so every student has a seamless learning experience.",
+  },
+  {
+    name: "Student Success Team",
+    title: "Admissions & Support",
+    initials: "SS",
+    description: "From registration and payments to portfolio reviews and graduation, we support students at every step.",
+  },
+];
+
 export default function AboutPage() {
   return (
     <>
@@ -121,6 +148,37 @@ export default function AboutPage() {
                   <p className="text-gray-600">Verified certificates you can share with employers and on LinkedIn.</p>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-3">The Team Behind the Light</h2>
+              <p className="text-gray-600 max-w-2xl mx-auto">
+                A dedicated crew of leaders, instructors, administrators, and support staff work together to make Lighthouse Intel Academy shine.
+              </p>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {TEAM_HIGHLIGHTS.map((member) => (
+                <div key={member.name} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-lg transition-shadow text-center">
+                  <div className="w-16 h-16 mx-auto rounded-full bg-primary flex items-center justify-center mb-4 border-2 border-accent">
+                    <span className="text-accent font-bold">{member.initials}</span>
+                  </div>
+                  <h3 className="font-bold text-gray-900 mb-1">{member.name}</h3>
+                  <p className="text-accent text-sm font-medium mb-3">{member.title}</p>
+                  <p className="text-gray-600 text-sm">{member.description}</p>
+                </div>
+              ))}
+            </div>
+            <div className="text-center mt-10">
+              <Link
+                href="/team/"
+                className="inline-flex items-center gap-2 text-accent font-semibold hover:underline"
+              >
+                Meet our instructors & full team →
+              </Link>
             </div>
           </div>
         </section>

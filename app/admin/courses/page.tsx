@@ -14,7 +14,7 @@ interface Course {
   price: number;
   currency: string;
   duration: string;
-  level: "Beginner" | "Intermediate" | "Advanced";
+  level: "Basic" | "Master" | "Professional";
   outcomes: string[];
   instructorIds: string[];
   schedule: string;
@@ -39,7 +39,7 @@ interface FormData {
   price: number;
   currency: string;
   duration: string;
-  level: "Beginner" | "Intermediate" | "Advanced";
+  level: "Basic" | "Master" | "Professional";
   outcomes: string;
   instructorIds: string[];
   schedule: string;
@@ -54,9 +54,9 @@ const emptyForm: FormData = {
   heroImage: "",
   gallery: [],
   price: 0,
-  currency: "USD",
+  currency: "NGN",
   duration: "",
-  level: "Beginner",
+  level: "Basic",
   outcomes: "",
   instructorIds: [],
   schedule: "",
@@ -97,8 +97,8 @@ export default function CoursesAdminPage() {
     try {
       const res = await fetch("/api/public/instructors");
       if (res.ok) {
-        const data = await res.json();
-        setInstructors(data.map((i: any) => ({ id: i.id, name: i.name })));
+        const data: Array<{ id: string; name: string; title: string; bio: string; photo: string }> = await res.json();
+        setInstructors(data.map((i) => ({ id: i.id, name: i.name })));
       }
     } catch (err) {
       console.error("Failed to fetch instructors:", err);
@@ -329,10 +329,10 @@ export default function CoursesAdminPage() {
                 </div>
                 <div style={styles.formGroup}>
                   <label style={styles.label}>Level</label>
-                  <select value={form.level} onChange={e => setForm({ ...form, level: e.target.value as any })} style={styles.select}>
-                    <option value="Beginner">Beginner</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Advanced">Advanced</option>
+                  <select value={form.level} onChange={e => setForm({ ...form, level: e.target.value as Course["level"] })} style={styles.select}>
+                    <option value="Basic">Basic</option>
+                    <option value="Master">Master</option>
+                    <option value="Professional">Professional</option>
                   </select>
                 </div>
                 <div style={styles.formGroup}>
