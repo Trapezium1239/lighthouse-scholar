@@ -7,7 +7,7 @@ const organizationSchema = {
   url: "https://lighthouseintelacademy.com",
   telephone: "+2348162079136",
   email: "lighthouseintelacademy@gmail.com",
-  image: "https://lighthouseintelacademy.com/icons/icon-512.png",
+  image: "https://lighthouseintelacademy.com/Logo.png",
   description:
     "Practical ICT, computer, graphic design, video editing, AI tools, web development and data analysis (SPSS) training academy in Ibadan, Nigeria.",
   slogan: "Transforming the World, One Byte at a Time",
@@ -35,7 +35,7 @@ const organizationSchema = {
       {
         "@type": "Offer",
         name: "Basic Class",
-        description: "Computer fundamentals, typing, MS Word, PowerPoint, Excel and file management in 8 weeks.",
+        description: "Computer fundamentals, typing, MS Word, PowerPoint, Excel and file management in 12 weeks.",
         price: "15000",
         priceCurrency: "NGN",
       },
@@ -49,7 +49,7 @@ const organizationSchema = {
       {
         "@type": "Offer",
         name: "Professional Class",
-        description: "Web development, advanced video editing, research methods, SPSS and data analysis in 16 weeks.",
+        description: "Web development, advanced video editing, research methods, SPSS and data analysis in 12 weeks.",
         price: "30000",
         priceCurrency: "NGN",
       },

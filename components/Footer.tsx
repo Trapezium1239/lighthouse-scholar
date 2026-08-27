@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export function Footer() {
   return (
@@ -7,10 +8,13 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-4" aria-label="Lighthouse Intel Academy Home">
-              <svg className="w-8 h-8 text-accent" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
-              </svg>
-              <span className="text-xl font-bold text-white">Lighthouse Intel Academy</span>
+              <Image
+                src="/Logo.png"
+                alt="Lighthouse Intel Academy"
+                width={180}
+                height={98}
+                className="h-12 w-auto object-contain"
+              />
             </Link>
             <p className="text-gray-400 max-w-xs mb-4">
               Transforming the World, One Byte at a Time. Practical ICT, design, AI and data skills training at Ibadan's top hands-on tech academy.

@@ -14,7 +14,7 @@ const TRACKS: Record<
   Basic: {
     label: "Basic Class",
     fee: 15000,
-    duration: "8 Weeks",
+    duration: "12 Weeks",
     description: "Computer Fundamentals, Typing, MS Office, File Management",
   },
   Master: {
@@ -26,7 +26,7 @@ const TRACKS: Record<
   Professional: {
     label: "Professional Class",
     fee: 30000,
-    duration: "16 Weeks",
+    duration: "12 Weeks",
     description: "Web Dev, Video Pro, Research Methods, SPSS, Advanced Excel",
   },
 };

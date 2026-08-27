@@ -17,11 +17,10 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [
+      { url: "/Logo.png", type: "image/png" },
       { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/icons/apple-touch-icon.png",
+    apple: "/Logo.png",
   },
   appleWebApp: {
     capable: true,
@@ -50,19 +49,19 @@ export const metadata: Metadata = {
       "Hands-on ICT, design, AI and data skills training at Ibadan's top tech academy. Basic, Master and Professional tracks for students and career changers.",
     images: [
       {
-        url: "/icons/icon-512.png",
-        width: 512,
-        height: 512,
+        url: "/Logo.png",
+        width: 1080,
+        height: 589,
         alt: "Lighthouse Intel Academy",
       },
     ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Lighthouse Intel Academy — Practical Tech Training in Ibadan",
     description:
       "Hands-on ICT, design, AI and data skills training at Ibadan's top tech academy.",
-    images: ["/icons/icon-512.png"],
+    images: ["/Logo.png"],
   },
   robots: {
     index: true,

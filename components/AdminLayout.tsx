@@ -65,7 +65,13 @@ export default function AdminLayout({ children, isAdmin, onLogout }: AdminLayout
     <div style={styles.layout}>
       <aside style={{ ...styles.sidebar, width: sidebarOpen ? "260px" : "60px" }}>
         <div style={styles.sidebarHeader}>
-          {sidebarOpen && <span style={styles.logo}>Lighthouse Intel</span>}
+          {sidebarOpen && (
+            <img
+              src="/Logo.png"
+              alt="Lighthouse Intel Academy"
+              style={{ height: "32px", width: "auto", maxWidth: "150px", objectFit: "contain" }}
+            />
+          )}
           <button onClick={() => setSidebarOpen(!sidebarOpen)} style={styles.toggleBtn}>
             {sidebarOpen ? "◀" : "▶"}
           </button>
@@ -151,7 +157,6 @@ const styles: Record<string, React.CSSProperties> = {
     padding: "1.25rem 1rem",
     borderBottom: "1px solid rgba(255,255,255,0.1)",
   },
-  logo: { fontWeight: 700, fontSize: "1rem", whiteSpace: "nowrap" },
   toggleBtn: {
     background: "none",
     border: "none",

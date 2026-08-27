@@ -321,7 +321,7 @@ export default function CoursesPage() {
                 <option value="Master">Master</option>
                 <option value="Professional">Professional</option>
               </Select>
-              <Input label="Duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} placeholder="e.g. 8 Weeks" />
+              <Input label="Duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} placeholder="e.g. 12 Weeks" />
             </div>
 
             <Textarea label="Short Description *" value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} rows={3} error={errors.shortDescription} placeholder="Brief summary for course cards" required />

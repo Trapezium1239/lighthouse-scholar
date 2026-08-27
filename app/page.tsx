@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ReviewsSection } from "@/components/ReviewsSection";
@@ -10,20 +11,24 @@ const tracks = [
   {
     id: "basic",
     name: "Basic Class",
-    duration: "8 Weeks",
+    duration: "12 Weeks",
     price: "₦15,000",
     color: "bg-blue-50 border-blue-200",
     badge: "bg-blue-100 text-blue-800",
     skills: ["Computer Fundamentals", "Typing Skills", "MS Word", "PowerPoint", "Excel", "File Management"],
     weeks: [
       "Week 1: Computer Fundamentals & Operating System Basics",
-      "Week 2: Keyboard Typing & Speed Building",
-      "Week 3: Microsoft Word — Document Creation & Formatting",
-      "Week 4: Microsoft Word — Advanced Features (Tables, Mail Merge)",
-      "Week 5: Microsoft PowerPoint — Presentations & Design",
-      "Week 6: Microsoft Excel — Formulas, Charts & Formatting",
-      "Week 7: Microsoft Excel — Advanced (Pivot Tables, VLOOKUP)",
-      "Week 8: File Management, Internet Basics & Final Project",
+      "Week 2: File Management & Folder Organisation",
+      "Week 3: Keyboard Typing & Speed Building",
+      "Week 4: Internet Basics, Email & Online Safety",
+      "Week 5: Microsoft Word — Document Creation & Formatting",
+      "Week 6: Microsoft Word — Advanced Features (Tables, Mail Merge)",
+      "Week 7: Microsoft PowerPoint — Presentations & Design",
+      "Week 8: Microsoft PowerPoint — Transitions, Animation & Delivery",
+      "Week 9: Microsoft Excel — Formulas, Charts & Formatting",
+      "Week 10: Microsoft Excel — Advanced (Pivot Tables, VLOOKUP)",
+      "Week 11: Integrated Project — Documents, Slides & Spreadsheets",
+      "Week 12: Portfolio Review, Career Guidance & Graduation",
     ],
   },
   {
@@ -52,7 +57,7 @@ const tracks = [
   {
     id: "professional",
     name: "Professional Class",
-    duration: "16 Weeks",
+    duration: "12 Weeks",
     price: "₦30,000",
     color: "bg-green-50 border-green-200",
     badge: "bg-green-100 text-green-800",
@@ -60,20 +65,16 @@ const tracks = [
     weeks: [
       "Week 1: HTML & CSS Fundamentals",
       "Week 2: JavaScript Essentials",
-      "Week 3: Responsive Design & CSS Frameworks",
-      "Week 4: Building Your First Website",
-      "Week 5: Video Editing — Advanced Techniques",
-      "Week 6: Motion Graphics & Visual Effects",
-      "Week 7: Research Methods — Principles & Ethics",
-      "Week 8: Research Design — Quantitative & Qualitative",
-      "Week 9: Data Collection & Survey Design",
-      "Week 10: Introduction to SPSS",
-      "Week 11: SPSS — Statistical Analysis",
-      "Week 12: Advanced Excel — Macros & VBA",
-      "Week 13: Data Visualization with Excel & Google Data Studio",
-      "Week 14: Dashboard Creation & Reporting",
-      "Week 15: Final Project — Research Report with Data Analysis",
-      "Week 16: Portfolio Review, Career Guidance & Graduation",
+      "Week 3: Responsive Design & CSS Frameworks + Building Your First Website",
+      "Week 4: Video Editing — Advanced Techniques",
+      "Week 5: Motion Graphics & Visual Effects",
+      "Week 6: Research Methods — Principles & Ethics",
+      "Week 7: Research Design — Quantitative & Qualitative",
+      "Week 8: Data Collection & Survey Design + Introduction to SPSS",
+      "Week 9: SPSS — Statistical Analysis",
+      "Week 10: Advanced Excel — Macros & VBA",
+      "Week 11: Data Visualization & Dashboard Creation with Excel & Google Data Studio",
+      "Week 12: Final Project (Research Report with Data Analysis), Portfolio Review & Graduation",
     ],
   },
 ];
@@ -138,15 +139,23 @@ export default function HomePage() {
         </div>
 
         {/* Hero */}
-        <section className="bg-primary text-white py-20 sm:py-32">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">
-              Lighthouse Intel Academy
+        <section className="bg-primary text-white py-16 sm:py-24">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <Image
+              src="/Logo.png"
+              alt="Lighthouse Intel Academy"
+              width={560}
+              height={306}
+              priority
+              className="w-64 sm:w-80 mx-auto mb-8 object-contain drop-shadow-lg"
+            />
+            <h1 className="text-3xl sm:text-5xl font-extrabold mb-4 leading-tight">
+              Practical Tech Skills for Real-World Success
             </h1>
             <p className="text-xl sm:text-2xl text-accent font-semibold mb-4">
               Transforming the World, One Byte at a Time
             </p>
-            <p className="text-lg text-gray-300 max-w-3xl mx-auto mb-8">
+            <p className="text-lg text-gray-100 max-w-3xl mx-auto mb-8">
               Practical ICT, design, AI and data skills training at Ibadan&apos;s top hands-on tech academy. Grounded in Matthew 5:14.
             </p>
             <Link
@@ -163,9 +172,9 @@ export default function HomePage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid gap-6 sm:grid-cols-4">
               {[
-                { label: "Basic Class", price: "₦15,000", duration: "8 Weeks", icon: "📘" },
+                { label: "Basic Class", price: "₦15,000", duration: "12 Weeks", icon: "📘" },
                 { label: "Master Class", price: "₦20,000", duration: "12 Weeks", icon: "🎨" },
-                { label: "Professional Class", price: "₦30,000", duration: "16 Weeks", icon: "💻" },
+                { label: "Professional Class", price: "₦30,000", duration: "12 Weeks", icon: "💻" },
                 { label: "Registration Fee", price: "₦2,500", duration: "One-time", icon: "📋" },
               ].map((item) => (
                 <div key={item.label} className="bg-gray-50 p-6 rounded-2xl border border-gray-200 text-center hover:shadow-md transition-shadow">

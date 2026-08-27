@@ -10,6 +10,14 @@ function checkAuth(request: NextRequest): boolean {
   return auth === `Bearer ${process.env.ADMIN_SECRET}`;
 }
 
+const EDIT_WINDOW_MS = 15 * 60 * 1000;
+
+function isWithinEditWindow(review: Review): boolean {
+  const created = new Date(review.createdAt).getTime();
+  if (Number.isNaN(created)) return false;
+  return Date.now() - created <= EDIT_WINDOW_MS;
+}
+
 function revalidate() {
   revalidatePath("/");
   revalidatePath("/reviews");
@@ -46,6 +54,9 @@ export async function PUT(request: NextRequest) {
     if (!editToken || review.editToken !== editToken) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (!isWithinEditWindow(review)) {
+      return NextResponse.json({ error: "The 15-minute edit window has expired." }, { status: 403 });
+    }
     if (typeof body.rating === "number") review.rating = Math.min(5, Math.max(1, Math.round(body.rating)));
     if (typeof body.content === "string") review.content = body.content;
   }
@@ -66,8 +77,13 @@ export async function DELETE(request: NextRequest) {
   const found = reviews.find((r: Review) => r.id === id);
   if (!found) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  if (!isAdmin && !(editToken && found.editToken === editToken)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isAdmin) {
+    if (!(editToken && found.editToken === editToken)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (!isWithinEditWindow(found)) {
+      return NextResponse.json({ error: "The 15-minute delete window has expired." }, { status: 403 });
+    }
   }
 
   const filtered = reviews.filter((r: Review) => r.id !== id);

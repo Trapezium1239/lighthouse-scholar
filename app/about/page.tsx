@@ -1,37 +1,22 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-
-const TEAM_HIGHLIGHTS = [
-  {
-    name: "Academy Leadership",
-    title: "Chief Vision & Direction",
-    initials: "AL",
-    description: "Sets the strategic vision and ensures every programme aligns with our mission of practical, job-ready training.",
-  },
-  {
-    name: "Tech Training Leads",
-    title: "Curriculum & Instruction",
-    initials: "TL",
-    description: "Industry-experienced instructors who build our hands-on, project-based curriculum across all three tracks.",
-  },
-  {
-    name: "IT Administrators",
-    title: "Facilities & Systems",
-    initials: "IT",
-    description: "Keep our labs, networks, and systems running so every student has a seamless learning experience.",
-  },
-  {
-    name: "Student Success Team",
-    title: "Admissions & Support",
-    initials: "SS",
-    description: "From registration and payments to portfolio reviews and graduation, we support students at every step.",
-  },
-];
+import { InstructorCard } from "@/components/InstructorCard";
+import { Instructor } from "@/types";
 
 export default function AboutPage() {
+  const [instructors, setInstructors] = useState<Instructor[]>([]);
+
+  useEffect(() => {
+    fetch("/api/public/instructors")
+      .then((r) => r.json())
+      .then(setInstructors)
+      .catch(() => setInstructors([]));
+  }, []);
+
   return (
     <>
       <Header />
@@ -160,18 +145,26 @@ export default function AboutPage() {
                 A dedicated crew of leaders, instructors, administrators, and support staff work together to make Lighthouse Intel Academy shine.
               </p>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {TEAM_HIGHLIGHTS.map((member) => (
-                <div key={member.name} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-lg transition-shadow text-center">
-                  <div className="w-16 h-16 mx-auto rounded-full bg-primary flex items-center justify-center mb-4 border-2 border-accent">
-                    <span className="text-accent font-bold">{member.initials}</span>
+            {instructors.length > 0 ? (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {instructors.map((instructor) => (
+                  <InstructorCard key={instructor.id} instructor={instructor} />
+                ))}
+              </div>
+            ) : (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="animate-pulse bg-white rounded-2xl overflow-hidden border border-gray-100">
+                    <div className="aspect-[3/4] bg-gray-200" />
+                    <div className="p-5 space-y-3">
+                      <div className="h-4 bg-gray-200 rounded w-3/4" />
+                      <div className="h-3 bg-gray-200 rounded w-1/2" />
+                      <div className="h-3 bg-gray-200 rounded w-full" />
+                    </div>
                   </div>
-                  <h3 className="font-bold text-gray-900 mb-1">{member.name}</h3>
-                  <p className="text-accent text-sm font-medium mb-3">{member.title}</p>
-                  <p className="text-gray-600 text-sm">{member.description}</p>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
             <div className="text-center mt-10">
               <Link
                 href="/team/"

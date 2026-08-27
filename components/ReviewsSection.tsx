@@ -13,6 +13,21 @@ interface PublicReview {
   createdAt: string;
 }
 
+const EDIT_WINDOW_MS = 15 * 60 * 1000;
+
+function reviewExpired(review: PublicReview): boolean {
+  const created = new Date(review.createdAt).getTime();
+  if (Number.isNaN(created)) return true;
+  return Date.now() - created > EDIT_WINDOW_MS;
+}
+
+function minsLeft(review: PublicReview): number {
+  const created = new Date(review.createdAt).getTime();
+  if (Number.isNaN(created)) return 0;
+  const left = EDIT_WINDOW_MS - (Date.now() - created);
+  return Math.max(0, Math.ceil(left / 60000));
+}
+
 function formatDate(iso: string) {
   try {
     return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
@@ -199,6 +214,8 @@ export function ReviewsSection() {
               <div className="space-y-4">
                 {reviews.map((review) => {
                   const mine = Boolean(myTokens[review.id]);
+                  const expired = !isAdmin && mine && reviewExpired(review);
+                  const left = !isAdmin && mine ? minsLeft(review) : 0;
                   return (
                     <div key={review.id} className="bg-white p-6 rounded-2xl border border-gray-200">
                       <div className="flex items-start justify-between gap-4 mb-3">
@@ -231,8 +248,8 @@ export function ReviewsSection() {
                         <p className="text-gray-700 leading-relaxed">&ldquo;{review.content}&rdquo;</p>
                       )}
 
-                      {(mine || isAdmin) && editingId !== review.id && (
-                        <div className="flex gap-3 mt-4 pt-3 border-t border-gray-100">
+                      {((mine && !expired) || isAdmin) && editingId !== review.id && (
+                        <div className="flex items-center gap-3 mt-4 pt-3 border-t border-gray-100">
                           <button
                             onClick={() => { setEditingId(review.id); setEditText(review.content); }}
                             className="text-sm text-accent hover:underline"
@@ -245,7 +262,17 @@ export function ReviewsSection() {
                           >
                             Delete
                           </button>
+                          {mine && !isAdmin && left > 0 && (
+                            <span className="text-xs text-gray-400 ml-auto">
+                              {left} min{left !== 1 ? "s" : ""} left to edit
+                            </span>
+                          )}
                         </div>
+                      )}
+                      {mine && !isAdmin && expired && (
+                        <p className="text-xs text-gray-400 mt-3 pt-2 border-t border-gray-100">
+                          The 15-minute edit &amp; delete window for this review has ended.
+                        </p>
                       )}
                     </div>
                   );
