@@ -1,10 +1,12 @@
 ﻿"use client";
 import { useState, useEffect } from "react";
+import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 
 const TUTOR_SCRIPT_URL = (process.env.NEXT_PUBLIC_TUTOR_SCRIPT_URL as string) || "https://script.google.com/macros/s/XXXXX_TUTOR/exec";
 const DRIVE_FOLDER = "https://drive.google.com/drive/folders/1LnfiyKLC-vF0r18NYKVZdfyzeFvxSrTm";
 
 export default function TutorPage(){
+  const { isSuper } = useSecretAuth();
   const [email,setEmail]=useState("");
   const [isTutor,setIsTutor]=useState(false);
   const [checking,setChecking]=useState(false);
@@ -19,9 +21,10 @@ export default function TutorPage(){
   const [uploading,setUploading]=useState(false);
 
   useEffect(()=>{
+    if(isSuper){ setIsTutor(true); setMsg("★ Super Admin — bypass whitelist, can upload as any tutor."); return; }
     const saved=localStorage.getItem("lia_tutor_email");
     if(saved){ setEmail(saved); checkWhitelist(saved); }
-  },[]);
+  },[isSuper]);
 
   async function checkWhitelist(e?:string){
     const em=(e||email).trim().toLowerCase();
