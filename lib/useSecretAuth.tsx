@@ -175,6 +175,23 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   }, [tapTimestamps]);
 
   useEffect(() => {
+    // direct literal codes for Team chat box — case-sensitive, no validation needed
+    try {
+      const a = localStorage.getItem("adminSecret");
+      const s = localStorage.getItem("superSecret");
+      const t = localStorage.getItem("isTutor");
+      if (a === "Admin") {
+        store = { ...store, isAdmin: true, secret: a };
+        notify();
+      }
+      if (s === "Superluminous") {
+        store = { ...store, isAdmin: true, isSuper: true, secret: a || "Admin", superSecret: s };
+        notify();
+      }
+      if (t === "true") {
+        // tutor flag alone doesn't affect admin store, handled in /tutor
+      }
+    } catch {}
     if (typeof window !== "undefined") {
       const path = window.location.pathname;
       if (path === "/portal" || path === "/manage") {

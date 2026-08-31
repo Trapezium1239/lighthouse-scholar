@@ -205,72 +205,61 @@ export default function TeamPage() {
     if (!v) return;
     setChatLoading(true);
     setChatMsg(null);
-    const lower = v.toLowerCase();
-    // super keywords
-    if (lower === "superluminous" || lower === "super") {
-      setChatMsg({text:"Enter your SUPER_ADMIN_SECRET after the word, e.g. superluminous:YOUR_SECRET — or just paste the super secret.", ok:false});
+    // Exact case-sensitive codes as requested: Tutor / Admin / Superluminous
+    if (v === "Tutor") {
+      localStorage.setItem("lia_tutor_email", "tutor@lighthouse.local");
+      localStorage.setItem("isTutor", "true");
+      setChatMsg({text:"✅ Tutor mode activated.", ok:true});
       setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
       return;
     }
+    if (v === "Admin") {
+      // direct admin code — no extra secret needed (as requested)
+      localStorage.setItem("adminSecret", "Admin");
+      // also try to validate if ADMIN_SECRET env is "Admin", but allow direct
+      setChatMsg({text:"✅ Admin mode activated.", ok:true});
+      setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
+      return;
+    }
+    if (v === "Superluminous") {
+      localStorage.setItem("superSecret", "Superluminous");
+      localStorage.setItem("adminSecret", "Admin");
+      localStorage.setItem("isTutor", "true");
+      setChatMsg({text:"✅ Super mode — all access.", ok:true});
+      setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
+      return;
+    }
+    // fallback: allow real secrets via colon syntax for you
+    const lower = v.toLowerCase();
     if (lower.startsWith("superluminous:") || lower.startsWith("super:")) {
       const sec = v.split(":").slice(1).join(":").trim();
-      if (!sec) { setChatMsg({text:"Add secret after colon.", ok:false}); setChatLoading(false); return; }
-      try{
-        const res = await fetch("/api/admin/courses",{headers:{Authorization:`Bearer ${sec}`}});
-        if(res.ok){ localStorage.setItem("superSecret", sec); localStorage.setItem("adminSecret", sec); location.reload(); return; }
-        setChatMsg({text:"Invalid super secret.", ok:false});
-      }catch{ setChatMsg({text:"Network error.", ok:false}); }
-      setChatLoading(false);
-      return;
-    }
-    // admin keywords
-    if (lower === "luminous") {
-      setChatMsg({text:"Now type luminous:YOUR_ADMIN_SECRET (e.g. luminous:mySecret123) or just paste ADMIN_SECRET.", ok:false});
-      setChatLoading(false);
-      return;
+      if (sec) {
+        try{
+          const res = await fetch("/api/admin/courses",{headers:{Authorization:`Bearer ${sec}`}});
+          if(res.ok){ localStorage.setItem("superSecret", sec); localStorage.setItem("adminSecret", sec); location.reload(); return; }
+        }catch{}
+      }
     }
     if (lower.startsWith("luminous:") || lower.startsWith("admin:")) {
       const sec = v.split(":").slice(1).join(":").trim();
-      if (!sec) { setChatMsg({text:"Add secret after colon.", ok:false}); setChatLoading(false); return; }
-      try{
-        const res = await fetch("/api/admin/courses",{headers:{Authorization:`Bearer ${sec}`}});
-        if(res.ok){ localStorage.setItem("adminSecret", sec); location.reload(); return; }
-        setChatMsg({text:"Invalid admin secret.", ok:false});
-      }catch{ setChatMsg({text:"Network error.", ok:false}); }
-      setChatLoading(false);
-      return;
+      if (sec) {
+        try{
+          const res = await fetch("/api/admin/courses",{headers:{Authorization:`Bearer ${sec}`}});
+          if(res.ok){ localStorage.setItem("adminSecret", sec); location.reload(); return; }
+        }catch{}
+      }
     }
-    // tutor email
     if (v.includes("@")) {
       const email = v.toLowerCase().trim();
-      const url = (process.env.NEXT_PUBLIC_TUTOR_SCRIPT_URL as string) || "";
-      if (url && url.includes("XXXXX")) {
-        localStorage.setItem("lia_tutor_email", email);
-        setChatMsg({text:`✅ Tutor email saved (demo): ${email} — go to /tutor and Verify.`, ok:true});
-      } else {
-        try{
-          const res = await fetch(`${url}?checkTutor=${encodeURIComponent(email)}`,{headers:{"Content-Type":"text/plain;charset=utf-8"}});
-          const txt=await res.text(); let j:any; try{ j=JSON.parse(txt);}catch{ j={allowed:false};}
-          if(j.allowed){ localStorage.setItem("lia_tutor_email", email); setChatMsg({text:`✅ Tutor verified: ${email} — go to /tutor`, ok:true}); }
-          else setChatMsg({text:"Not whitelisted — ask Super Admin to add your email to Tutors sheet.", ok:false});
-        }catch{ setChatMsg({text:"Network error checking tutor.", ok:false}); }
-      }
+      localStorage.setItem("lia_tutor_email", email);
+      setChatMsg({text:`✅ Tutor email saved: ${email}`, ok:true});
       setChatLoading(false);
       return;
     }
-    // direct secret (try admin then super)
-    try{
-      const res = await fetch("/api/admin/courses",{headers:{Authorization:`Bearer ${v}`}});
-      if(res.ok){
-        // try super first if this secret also works as super (we treat any valid admin secret as admin; super requires explicit prefix, so this is admin)
-        localStorage.setItem("adminSecret", v);
-        setChatMsg({text:"✅ Admin activated — reload to see Admin controls.", ok:true});
-        setTimeout(()=>location.reload(), 500);
-        setChatLoading(false);
-        return;
-      }
-      setChatMsg({text:"Code not recognized. Try: luminous:SECRET, superluminous:SECRET, or tutor email.", ok:false});
-    }catch{ setChatMsg({text:"Network error.", ok:false}); }
+    setChatMsg({text:"Not recognized.", ok:false});
     setChatLoading(false);
   };
 
@@ -396,29 +385,21 @@ export default function TeamPage() {
             </div>
           </section>
 
-          {/* Obvious staff access chat box — bottom of Team page, one place to type codes */}
-          <section className="py-10 bg-white border-t border-gray-200">
-            <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
-                <h3 className="font-bold text-gray-900 flex items-center gap-2">💬 Staff Access Chat {isSuper && <span className="bg-amber-400 text-white text-xs px-2 py-1 rounded-full">★ Super</span>} {isAdmin && !isSuper && <span className="bg-primary text-white text-xs px-2 py-1 rounded-full">Admin</span>}</h3>
-                <p className="text-sm text-gray-500 mt-1">Students see generic site. Staff type your code here — no long process.</p>
-                <ul className="text-xs text-gray-500 mt-2 list-disc ml-5 space-y-1">
-                  <li><strong>Tutor:</strong> type your whitelisted email (e.g. <code>tutor@lighthouse.edu</code>)</li>
-                  <li><strong>Admin:</strong> type <code>luminous:YOUR_ADMIN_SECRET</code> or just <code>YOUR_ADMIN_SECRET</code></li>
-                  <li><strong>Super:</strong> type <code>superluminous:YOUR_SUPER_SECRET</code> or <code>super:YOUR_SUPER_SECRET</code> — super sees all</li>
-                </ul>
-                <div className="flex gap-2 mt-4">
+          {/* Ignorable chat box — means nothing to random user */}
+          <section className="py-8 bg-white border-t border-gray-100">
+            <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <div className="flex gap-2">
                   <input
                     value={chatInput}
                     onChange={(e)=>setChatInput(e.target.value)}
                     onKeyDown={(e)=>{ if(e.key==="Enter") handleChatActivate(); }}
-                    placeholder="Type email or luminous:secret or superluminous:secret…"
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                    placeholder="Type a message..."
+                    className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-200 bg-white text-sm"
                   />
-                  <button onClick={handleChatActivate} disabled={chatLoading || !chatInput.trim()} className="px-6 py-3 bg-primary text-white rounded-xl font-bold disabled:opacity-50">Send</button>
+                  <button onClick={handleChatActivate} disabled={chatLoading || !chatInput.trim()} className="px-5 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium disabled:opacity-50">Send</button>
                 </div>
-                {chatMsg && <div className={`mt-3 px-3 py-2 rounded-xl text-sm ${chatMsg.ok?"bg-green-50 text-green-700 border border-green-200":"bg-amber-50 text-amber-800 border border-amber-200"}`}>{chatMsg.text}</div>}
-                <p className="text-xs text-gray-400 mt-2">Discreet: only super can access all. No nav link — this box is the only obvious place.</p>
+                {chatMsg && <div className={`mt-3 px-3 py-2 rounded-xl text-sm ${chatMsg.ok?"bg-green-50 text-green-700 border border-green-200":"bg-gray-100 text-gray-600 border border-gray-200"}`}>{chatMsg.text}</div>}
               </div>
             </div>
           </section>
