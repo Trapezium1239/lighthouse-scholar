@@ -18,6 +18,9 @@ export default function MediaAdminPage() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<CloudinaryAsset | null>(null);
+  const [autoPost, setAutoPost] = useState(true);
+  const [caption, setCaption] = useState("");
+  const [socialStatus, setSocialStatus] = useState<string|null>(null);
 
   const authHeader = (): Record<string, string> => {
     const secret = localStorage.getItem("adminSecret");
@@ -35,14 +38,25 @@ export default function MediaAdminPage() {
 
   const handleUpload = async () => {
     const input = document.createElement("input");
-    input.type = "file"; input.accept = "image/*"; input.multiple = true;
+    input.type = "file"; input.accept = "image/*,video/*"; input.multiple = true;
     input.onchange = async (e) => {
       const files = (e.target as HTMLInputElement).files;
       if (!files) return;
       setUploading(true);
+      setSocialStatus(null);
       for (const file of Array.from(files)) {
         const fd = new FormData(); fd.append("file", file); fd.append("folder", "lighthouse-scholar/media");
-        await fetch("/api/admin/upload", { method: "POST", headers: authHeader(), body: fd });
+        const res = await fetch("/api/admin/upload", { method: "POST", headers: authHeader(), body: fd });
+        const data = await res.json().catch(()=>({}));
+        const url = data.secure_url || data.url;
+        if (autoPost && url) {
+          try{
+            const r = await fetch("/api/social-publish", { method:"POST", headers:{"Content-Type":"application/json", ...authHeader()}, body: JSON.stringify({ imageUrl: url, caption: caption || `New from Lighthouse Intel Academy ✨ ${file.name}` })});
+            const j = await r.json();
+            const ok = j.results ? Object.entries(j.results).map(([k,v]:any)=> `${k}:${v.ok?"✅":"❌"}`).join(" ") : "";
+            setSocialStatus(`Auto-post ${file.name}: ${ok}`);
+          }catch{ setSocialStatus(`Uploaded ${file.name} — auto-post failed (check tokens)`); }
+        }
       }
       setUploading(false);
       fetchAssets();
@@ -89,6 +103,13 @@ export default function MediaAdminPage() {
 
   return (
     <AdminLayout isAdmin={true} onLogout={() => {}}>
+      <div style={{background:"#f0fdf4",border:"1.5px solid #bbf7d0",borderRadius:12,padding:12,marginBottom:12, display:"flex", flexWrap:"wrap", gap:10, alignItems:"center"}}>
+        <label style={{display:"flex",alignItems:"center",gap:8, fontWeight:700, fontSize:".85rem"}}>
+          <input type="checkbox" checked={autoPost} onChange={e=>setAutoPost(e.target.checked)} /> Auto-post to Telegram / Facebook / Instagram
+        </label>
+        <input value={caption} onChange={e=>setCaption(e.target.value)} placeholder="Caption for social (optional)" style={{flex:1, minWidth:180, padding:"8px 10px", border:"1px solid #bbf7d0", borderRadius:8, fontSize:".85rem"}} />
+        {socialStatus && <span style={{fontSize:".8rem", color:"#166534"}}>{socialStatus}</span>}
+      </div>
       <div style={styles.headerActions}>
         <h2 style={styles.sectionTitle}>Media Library</h2>
         <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
