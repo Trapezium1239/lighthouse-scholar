@@ -45,8 +45,17 @@ export default function MediaAdminPage() {
       setUploading(true);
       setSocialStatus(null);
       for (const file of Array.from(files)) {
-        const fd = new FormData(); fd.append("file", file); fd.append("folder", "lighthouse-scholar/media");
-        const res = await fetch("/api/admin/upload", { method: "POST", headers: authHeader(), body: fd });
+        const b64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeader() },
+          body: JSON.stringify({ file: `data:${file.type};base64,${b64}`, folder: "lighthouse-scholar/media" }),
+        });
         const data = await res.json().catch(()=>({}));
         const url = data.secure_url || data.url;
         if (autoPost && url) {

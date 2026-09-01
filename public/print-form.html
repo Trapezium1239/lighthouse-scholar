@@ -1,0 +1,202 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lighthouse Intel Academy - Official Registration Form</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; background: #eef0f3; color: #111827; }
+  .page { width: 210mm; min-height: 296mm; margin: 8mm auto; padding: 10mm 11mm; background: #fff; position: relative; box-shadow: 0 2px 14px rgba(0,0,0,0.12); }
+  .watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0.05; pointer-events: none; z-index: 0; }
+  .watermark img { width: 100mm; }
+  .logo { height: 12mm; }
+  .letterhead { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0B192C; padding-bottom: 3mm; margin-bottom: 4mm; position: relative; z-index: 1; }
+  .letterhead h1 { font-size: 6.2mm; font-weight: 800; color: #0B192C; margin: 0; letter-spacing: 0.5mm; }
+  .letterhead p { margin: 0.8mm 0 0; font-size: 3mm; color: #C9A227; font-weight: 600; letter-spacing: 0.3mm; }
+  .letterhead .meta { text-align: right; font-size: 2.4mm; color: #4b5563; line-height: 1.6; }
+  .regbar { display: flex; align-items: center; justify-content: space-between; background: #0B192C; color: #fff; border-radius: 2mm; padding: 2.5mm 4mm; margin-bottom: 4mm; position: relative; z-index: 1; }
+  .regbar .rid { font-size: 3.2mm; font-weight: 800; letter-spacing: 0.4mm; }
+  .regbar .rid span { color: #C9A227; }
+  h2 { font-size: 3.8mm; color: #0B192C; border-left: 1mm solid #C9A227; padding-left: 2mm; margin: 4mm 0 2mm; position: relative; z-index: 1; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6mm 3mm; position: relative; z-index: 1; }
+  .field { border-bottom: 1px solid #e5e7eb; padding-bottom: 1mm; margin-bottom: 1mm; }
+  .field .lbl { font-size: 2mm; color: #6b7280; text-transform: uppercase; letter-spacing: 0.3mm; font-weight: 600; }
+  .field .val { font-size: 2.9mm; font-weight: 600; color: #111827; min-height: 3mm; margin-top: 0.4mm; }
+  .wide { grid-column: 1 / -1; }
+  .conduct { border: 2.5px solid #b91c1c; background: #fef2f2; border-radius: 2mm; padding: 3mm 4mm; margin: 3mm 0; position: relative; z-index: 1; }
+  .conduct h3 { font-size: 3.4mm; color: #b91c1c; margin: 0 0 2mm; text-transform: uppercase; letter-spacing: 0.4mm; text-align: center; font-weight: 800; }
+  .conduct .warnicon { font-size: 5mm; text-align: center; }
+  .conduct ol { margin: 1mm 0 0; padding-left: 5mm; font-size: 2.6mm; line-height: 1.6; color: #111827; }
+  .conduct li { margin-bottom: 2mm; }
+  .conduct .em { font-weight: 800; color: #b91c1c; }
+  .rules { position: relative; z-index: 1; }
+  .rules ol { margin: 1mm 0 0; padding-left: 5mm; font-size: 2.6mm; line-height: 1.55; }
+  .rules li { margin-bottom: 1.4mm; }
+  .notice { background: #FFF8E6; border: 1px solid #F0D9A0; border-radius: 2mm; padding: 2mm 3mm; font-size: 2.4mm; margin-top: 3mm; position: relative; z-index: 1; }
+  .signwrap { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; margin-top: 10mm; position: relative; z-index: 1; }
+  .sigblock .siglabel { font-size: 2.2mm; color: #6b7280; text-transform: uppercase; letter-spacing: 0.3mm; }
+  .sigblock .sigval { font-size: 3mm; font-weight: 700; margin-top: 1mm; }
+  .sigline { border-top: 1.2px solid #111827; padding-top: 1.5mm; font-size: 2.4mm; text-align: center; color: #4b5563; margin-top: 12mm; }
+  footer.foot { margin-top: 8mm; border-top: 1.5px solid #0B192C; padding-top: 2mm; text-align: center; font-size: 2.3mm; color: #4b5563; position: relative; z-index: 1; }
+  footer.foot b { color: #0B192C; }
+  .toolbar { text-align: center; padding: 5mm; position: fixed; left: 0; right: 0; bottom: 0; background: #0B192C; z-index: 99; }
+  .toolbar button { margin: 0 1.5mm; padding: 2mm 6mm; border: none; border-radius: 2mm; font-family: "Segoe UI", sans-serif; font-size: 2.8mm; font-weight: 600; cursor: pointer; }
+  .btn-print { background: #C9A227; color: #0B192C; }
+  .btn-wa { background: #25D366; color: #fff; }
+  .btn-close { background: #6b7280; color: #fff; }
+  .fallback { text-align: center; padding: 20mm; font-size: 3mm; color: #6b7280; }
+  @media print {
+    html, body { background: #fff; }
+    .page { width: auto; min-height: auto; margin: 0; box-shadow: none; padding: 6mm 0; page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+    .toolbar { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  <button class="btn-wa" onclick="shareWA()">WhatsApp</button>
+  <button class="btn-close" onclick="window.close()">Close</button>
+</div>
+
+<div class="page" id="page1">
+  <div class="watermark"><img src="/Logo.png" alt=""></div>
+  <div class="letterhead">
+    <div>
+      <img class="logo" src="/Logo.png" alt="Lighthouse Intel Academy">
+      <h1>LIGHTHOUSE INTEL ACADEMY</h1>
+      <p>Transforming the World, One Byte at a Time - Matthew 5:14</p>
+    </div>
+    <div class="meta">
+      Behind Danax, Adamasingba, Mokola, Ibadan<br>
+      +234 816 207 9136<br>
+      lighthouseintelacademy@gmail.com
+    </div>
+  </div>
+
+  <div class="regbar">
+    <div>REGISTRATION NO: <span id="regId">LIA-2026-XXXX</span></div>
+    <div style="font-size:2.6mm;color:#fff;opacity:0.85">Date: <span id="submittedAt">-</span></div>
+    <img id="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&amp;data=LIA-2026-XXXX" alt="QR" style="height:9mm;border:1px solid #e5e7eb;border-radius:1mm;background:#fff">
+  </div>
+
+  <h2>1. STUDENT DETAILS</h2>
+  <div class="grid">
+    <div class="field"><div class="lbl">Surname</div><div class="val" id="surname">-</div></div>
+    <div class="field"><div class="lbl">First Name</div><div class="val" id="firstName">-</div></div>
+    <div class="field"><div class="lbl">Middle Name</div><div class="val" id="middleName">-</div></div>
+    <div class="field"><div class="lbl">Age</div><div class="val" id="age">-</div></div>
+    <div class="field"><div class="lbl">Gender</div><div class="val" id="gender">-</div></div>
+    <div class="field"><div class="lbl">Track / Class</div><div class="val" id="track">-</div></div>
+    <div class="field"><div class="lbl">Beginner Status</div><div class="val" id="beginner">-</div></div>
+    <div class="field"><div class="lbl">Course Selected</div><div class="val" id="course">-</div></div>
+    <div class="field"><div class="lbl">Phone (11-digit)</div><div class="val" id="phone">-</div></div>
+    <div class="field"><div class="lbl">Parent / Guardian Name</div><div class="val" id="parentName">-</div></div>
+    <div class="field"><div class="lbl">Laptop Access</div><div class="val" id="laptop">-</div></div>
+    <div class="field"><div class="lbl">Referral Source</div><div class="val" id="referral">-</div></div>
+    <div class="field wide"><div class="lbl">Expectations / Goals</div><div class="val" id="expectations">-</div></div>
+  </div>
+</div>
+
+<div class="page" id="page2">
+  <div class="watermark"><img src="/Logo.png" alt=""></div>
+  <div class="letterhead">
+    <div>
+      <img class="logo" src="/Logo.png" alt="Lighthouse Intel Academy">
+      <h1>LIGHTHOUSE INTEL ACADEMY</h1>
+      <p>Transforming the World, One Byte at a Time - Matthew 5:14</p>
+    </div>
+  </div>
+
+  <h2>2. RULES AND GUIDELINES</h2>
+
+  <div class="conduct">
+    <div class="warnicon">&#9888;</div>
+    <h3>Physical Class Conduct - Interaction Between Boys and Girls</h3>
+    <ol>
+      <li>Interaction between <span class="em">male and female students</span> during physical classes shall be kept to the <span class="em">BARE MINIMUM</span> and strictly limited to <span class="em">academic and learning purposes only</span>.</li>
+      <li><span class="em">ANY</span> form of unnecessary <span class="em">jokes, jabs, teasing, distractions or disruptive banter</span> - whether between students of the same or opposite sex - is <span class="em">STRICTLY PROHIBITED</span> and will <span class="em">NOT be tolerated</span> at any time during lessons.</li>
+      <li>The school <span class="em">RESERVES THE RIGHT</span> to send <span class="em">repeated violators HOME</span> for the remainder of that day&apos;s lessons. This decision shall be <span class="em">FINAL AND BINDING</span> - no excuses, no arguments, no appeals.</li>
+    </ol>
+  </div>
+
+  <h2>3. GENERAL REGULATIONS</h2>
+  <div class="rules">
+    <ol>
+      <li>Students must attend classes punctually and regularly. Absence does not cancel tuition obligations.</li>
+      <li>All assignments, projects and practicals must be submitted by the stated deadlines.</li>
+      <li>All fees must be paid as agreed. Registration fee (&#8358;2,500) is separate from course fees.</li>
+      <li>Dress code must be decent and presentable at all times while within the academy premises.</li>
+      <li>Respect for instructors, staff and fellow students is mandatory. Disrespect will not be tolerated.</li>
+      <li>Mobile phones must remain silent during lessons and may only be used when directed by the instructor.</li>
+      <li>The academy is not responsible for personal belongings lost within its premises.</li>
+    </ol>
+  </div>
+
+  <div class="notice"><b>DECLARATION:</b> I confirm that I have read and understood all the rules and guidelines above - including the physical class conduct rules on interaction between boys and girls - and I accept all conditions of enrolment. I typed the keyword <b>&quot;lighthouse&quot;</b> as proof of my acceptance.</div>
+
+  <h2>4. SIGNATURES</h2>
+  <div class="signwrap">
+    <div class="sigblock">
+      <div class="siglabel">Student Signature</div>
+      <div class="sigval" id="studentSig">-</div>
+      <div class="sigline">Signed by: <b id="signedName">-</b> on <span id="sigDate"></span></div>
+    </div>
+    <div class="sigblock">
+      <div class="siglabel">Parent / Guardian Signature</div>
+      <div class="sigval" id="parentSig">-</div>
+      <div class="sigline">Signed by: <b id="parentNameSig">-</b></div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <b>BEHIND DANAX, ADAMASINGBA, MOKOLA, IBADAN, OYO STATE, NIGERIA</b><br>
+    +234 816 207 9136 &nbsp;|&nbsp; lighthouseintelacademy@gmail.com &nbsp;|&nbsp; OPay 8162079136 - Henry Daniel Elected
+  </footer>
+</div>
+
+<script>
+  function esc(s){ return String(s==null||s===""?"-":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function escAttr(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;"); }
+  try{
+    var d = null;
+    try{ d = JSON.parse(localStorage.getItem("lia_reg_data")||"null"); }catch(e1){}
+    if(!d){ try{ var lk = JSON.parse(localStorage.getItem("lia_submitted_v2")||"null"); if(lk&&lk.data){ d = lk.data; d.regId = lk.regId; d.submittedAt = lk.submittedAt; d.driveUrl = lk.driveUrl; } }catch(e2){} }
+    if(!d){
+      document.getElementById("page1").innerHTML = '<div class="fallback"><h2>No registration data found.</h2><p>Please complete the registration form first.</p></div>';
+      document.getElementById("page2").style.display = "none";
+    } else {
+      var map = {
+        surname: d.surname, firstName: d.firstName, middleName: d.middleName||"-",
+        age: d.age, gender: d.gender, track: d.track||"-",
+        beginner: d.beginner, course: d.course, phone: d.phone,
+        parentName: d.parentName, laptop: d.laptop, referral: d.referral,
+        expectations: d.expectations||"-", studentSig: d.studentSig||"-",
+        parentSig: d.parentSig||"-", sigDate: d.sigDate,
+        submittedAt: d.submittedAt,
+        regId: d.regId||"LIA-2026-XXXX"
+      };
+      Object.keys(map).forEach(function(k){ var el=document.getElementById(k); if(el) el.textContent = esc(map[k]); });
+      var fullName = [d.surname,d.firstName,d.middleName].filter(Boolean).join(" ");
+      document.getElementById("signedName").textContent = esc(fullName||"-");
+      document.getElementById("parentNameSig").textContent = esc(d.parentName);
+      var rid = d.regId||"LIA-2026-XXXX";
+      document.getElementById("regId").textContent = esc(rid);
+      document.getElementById("qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=90x90&data="+encodeURIComponent(rid+" - "+(d.surname||"")+" "+(d.firstName||""));
+      if(localStorage.getItem("lia_reg_autoprint")==="1"){ setTimeout(function(){ window.print(); }, 700); }
+    }
+  }catch(err){}
+  function shareWA(){
+    try{
+      var d = JSON.parse(localStorage.getItem("lia_reg_data")||"null");
+      if(!d){ alert("No data"); return; }
+      var t = "Lighthouse Intel Academy - Registration\nReg ID: "+(d.regId||"")+"\nName: "+(d.surname||"")+" "+(d.firstName||"")+"\nTrack: "+(d.track||"");
+      window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
+    }catch(e){}
+  }
+</script>
+</body>
+</html>

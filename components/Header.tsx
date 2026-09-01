@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/team/", label: "Team" },
   { href: "/courses/", label: "Courses" },
   { href: "/register/", label: "Register" },
+  { href: "/tutor/", label: "Tutor" },
   { href: "/community/", label: "Community" },
   { href: "/showcase/", label: "Showcase" },
   { href: "/verify/", label: "Verify" },

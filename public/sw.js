@@ -4,7 +4,7 @@ const STATIC_CACHE = `lighthouse-static-${VERSION}`;
 const PAGE_CACHE = `lighthouse-pages-${VERSION}`;
 const OFFLINE_URL = "/";
 
-const CORE_ASSETS = ["/", "/manifest.json"];
+const CORE_ASSETS = ["/", "/manifest.json", "/Logo.png", "/globals.css"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

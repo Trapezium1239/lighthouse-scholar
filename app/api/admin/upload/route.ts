@@ -26,6 +26,21 @@ export async function POST(request: NextRequest) {
   const { file, folder } = (await request.json()) as { file: string; folder?: string };
   const uploadFolder = folder || "lighthouse-scholar/uploads";
 
+  // File validation: max 10MB, image/* only
+  const MAX_SIZE_BYTES = 10 * 1024 * 1024;
+  const dataUriMatch = file.match(/^data:([^;]+);base64,(.+)$/);
+  if (dataUriMatch) {
+    const mimeType = dataUriMatch[1];
+    const base64Data = dataUriMatch[2];
+    if (!mimeType.startsWith("image/")) {
+      return NextResponse.json({ error: "Only image files are allowed" }, { status: 400 });
+    }
+    const sizeBytes = Math.ceil((base64Data.length * 3) / 4);
+    if (sizeBytes > MAX_SIZE_BYTES) {
+      return NextResponse.json({ error: "File too large (max 10MB)" }, { status: 400 });
+    }
+  }
+
   const formData = new URLSearchParams();
   formData.append("file", file);
   formData.append("folder", uploadFolder);

@@ -1,6 +1,6 @@
 import { CloudinaryAsset } from "@/types";
 
-const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "demo";
+const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "";
 
 export function getOptimizedUrl(
   url: string,

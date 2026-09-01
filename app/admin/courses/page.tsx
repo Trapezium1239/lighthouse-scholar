@@ -409,7 +409,7 @@ export default function CoursesAdminPage() {
                     <div style={{ fontWeight: 600, color: "#111827", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{course.title}</div>
                     <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.25rem", flexWrap: "wrap" }}>
                       <span style={{ fontSize: "0.7rem", fontWeight: 600, padding: "0.125rem 0.5rem", borderRadius: "9999px", background: "#fef3c7", color: "#92400e" }}>{course.level}</span>
-                      <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "#059669" }}>{course.price > 0 ? `$${course.price}` : "Free"}</span>
+                      <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "#059669" }}>{course.price > 0 ? `₦${course.price}` : "Free"}</span>
                       <span style={{ fontSize: "0.7rem", fontWeight: 600, padding: "0.125rem 0.5rem", borderRadius: "9999px", background: course.isPublished ? "#dcfce7" : "#fef2f2", color: course.isPublished ? "#166534" : "#991b1b" }}>{course.isPublished ? "Published" : "Draft"}</span>
                     </div>
                   </div>

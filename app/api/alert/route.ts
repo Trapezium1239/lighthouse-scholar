@@ -13,9 +13,6 @@ function checkAuth(request: NextRequest): { isAdmin: boolean; isSuper: boolean }
   const superSecret = process.env.SUPER_ADMIN_SECRET || "";
   if (superSecret && token === superSecret) return { isAdmin: true, isSuper: true };
   if (admin && token === admin) return { isAdmin: true, isSuper: false };
-  // also allow literal codes from Team chat box for demo (Admin / Superluminous)
-  if (token === "Admin") return { isAdmin: true, isSuper: false };
-  if (token === "Superluminous") return { isAdmin: true, isSuper: true };
   return { isAdmin: false, isSuper: false };
 }
 

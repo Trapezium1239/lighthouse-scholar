@@ -16,7 +16,6 @@ function checkAuth(req: NextRequest){
   const superSecret = process.env.SUPER_ADMIN_SECRET || "";
   if(admin && token === admin) return true;
   if(superSecret && token === superSecret) return true;
-  if(token === "Admin" || token === "Superluminous") return true; // Team chat codes
   return false;
 }
 

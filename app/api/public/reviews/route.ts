@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import { kv } from "@/lib/kv";
 import { Review } from "@/types";
 
@@ -59,10 +60,7 @@ export async function POST(request: NextRequest) {
   if (!authorName) return NextResponse.json({ error: "Name is required" }, { status: 400 });
   if (!content) return NextResponse.json({ error: "Message is required" }, { status: 400 });
 
-  const editToken =
-    Math.random().toString(36).substring(2, 10) +
-    Date.now().toString(36) +
-    Math.random().toString(36).substring(2, 8);
+  const editToken = crypto.randomUUID();
 
   const review: Review = {
     id: Date.now().toString(36) + Math.random().toString(36).substring(2, 8),

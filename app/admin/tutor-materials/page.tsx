@@ -21,16 +21,23 @@ export default function AdminTutorMaterials(){
     if(s) { setSuperKey(s); setIsSuper(true); }
   },[]);
 
-  function loginAdmin(){
+  async function loginAdmin(){
     if(!adminKey.trim()){ setMsg("Enter ADMIN_SECRET"); return; }
+    try{
+      const res = await fetch("/api/admin/courses",{headers:{Authorization:`Bearer ${adminKey.trim()}`}});
+      if(!res.ok){ setMsg("❌ Invalid admin secret."); return; }
+    }catch{ setMsg("❌ Validation failed — network error."); return; }
     localStorage.setItem("adminSecret", adminKey.trim());
     setIsAdmin(true); setMsg("✅ Admin authenticated — Approve enabled. Code generation still Super-only.");
-    // try fetch codes
     fetchCodes();
     fetchMaterials();
   }
-  function loginSuper(){
+  async function loginSuper(){
     if(!superKey.trim()){ setMsg("Enter SUPER_ADMIN_SECRET"); return; }
+    try{
+      const res = await fetch("/api/admin/courses",{headers:{Authorization:`Bearer ${superKey.trim()}`}});
+      if(!res.ok){ setMsg("❌ Invalid super secret."); return; }
+    }catch{ setMsg("❌ Validation failed — network error."); return; }
     localStorage.setItem("superSecret", superKey.trim());
     setIsSuper(true); setIsAdmin(true);
     setMsg("✅ Super Admin — generate/delete enabled. Keep super 999… isolated as paygate only.");

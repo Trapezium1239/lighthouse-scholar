@@ -39,6 +39,9 @@ export default function TutorPage(){
       }catch{ setIsTutor(false); setMsg("Network error checking whitelist."); }
       setChecking(false);
     } else {
+      if(process.env.NODE_ENV !== "development"){
+        setIsTutor(false); setMsg("Tutor verification is not configured. Contact admin."); setChecking(false); return;
+      }
       // demo mode: allow any email for preview
       setIsTutor(true); localStorage.setItem("lia_tutor_email",em); setMsg("✅ Demo — whitelisted (connect TUTOR_SCRIPT_URL for real check).");
     }
@@ -51,6 +54,7 @@ export default function TutorPage(){
     if(blocked.includes(ext)){ setMsg("Video/audio files not allowed. Only pptx, word, pdf, or text formats. Use video/audio links fields for links."); return; }
     const allowed=["pdf","doc","docx","ppt","pptx","txt","rtf","odt","csv"];
     if(!allowed.includes(ext)){ setMsg("Only allowed: pdf, doc, docx, ppt, pptx, txt, rtf, odt, csv. No videos/audio files."); return; }
+    if(file.size > 5 * 1024 * 1024){ setMsg("File too large. Maximum size is 5MB."); return; }
     if(!title.trim()){ setMsg("Enter a Title."); return; }
     setUploading(true); setMsg("Uploading…");
     try{

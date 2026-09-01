@@ -37,7 +37,7 @@ const OPERATIONS_TEAM = [
 ];
 
 export default function TeamPage() {
-  const { isAdmin, isSuper } = useSecretAuth();
+  const { isAdmin, isSuper, login, loginSuper } = useSecretAuth();
   const [instructors, setInstructors] = useState<Instructor[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [chatMsg, setChatMsg] = useState<{text:string; ok:boolean}|null>(null);
@@ -205,52 +205,47 @@ export default function TeamPage() {
     if (!v) return;
     setChatLoading(true);
     setChatMsg(null);
-    // Exact case-sensitive codes as requested: Tutor / Admin / Superluminous
-    if (v === "Tutor") {
-      localStorage.setItem("lia_tutor_email", "tutor@lighthouse.local");
-      localStorage.setItem("isTutor", "true");
-      setChatMsg({text:"✅ Tutor mode activated.", ok:true});
-      setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
-      return;
-    }
-    if (v === "Admin") {
-      // direct admin code — no extra secret needed (as requested)
-      localStorage.setItem("adminSecret", "Admin");
-      // also try to validate if ADMIN_SECRET env is "Admin", but allow direct
-      setChatMsg({text:"✅ Admin mode activated.", ok:true});
-      setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
-      return;
-    }
-    if (v === "Superluminous") {
-      localStorage.setItem("superSecret", "Superluminous");
-      localStorage.setItem("adminSecret", "Admin");
-      localStorage.setItem("isTutor", "true");
-      setChatMsg({text:"✅ Super mode — all access.", ok:true});
-      setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
-      return;
-    }
-    // fallback: allow real secrets via colon syntax for you
+    // Tutor activation — must provide a real email
     const lower = v.toLowerCase();
+    if (lower === "tutor" || lower.startsWith("tutor:")) {
+      const email = lower === "tutor" ? "" : v.split(":").slice(1).join(":").trim();
+      if (!email || !email.includes("@")) {
+        setChatMsg({text:"Enter a real email: tutor:you@email.com", ok:false});
+        setChatLoading(false);
+        return;
+      }
+      localStorage.setItem("lia_tutor_email", email);
+      localStorage.setItem("isTutor", "true");
+      setChatMsg({text:`✅ Tutor mode activated for ${email}.`, ok:true});
+      setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
+      return;
+    }
+    // Super admin colon syntax — server validated
     if (lower.startsWith("superluminous:") || lower.startsWith("super:")) {
       const sec = v.split(":").slice(1).join(":").trim();
       if (sec) {
         try{
-          const res = await fetch("/api/admin/courses",{headers:{Authorization:`Bearer ${sec}`}});
-          if(res.ok){ localStorage.setItem("superSecret", sec); localStorage.setItem("adminSecret", sec); location.reload(); return; }
+          const ok = await loginSuper(sec);
+          if(ok){ location.reload(); return; }
         }catch{}
       }
+      setChatMsg({text:"Invalid secret.", ok:false});
+      setChatLoading(false);
+      return;
     }
+    // Admin colon syntax — server validated
     if (lower.startsWith("luminous:") || lower.startsWith("admin:")) {
       const sec = v.split(":").slice(1).join(":").trim();
       if (sec) {
         try{
-          const res = await fetch("/api/admin/courses",{headers:{Authorization:`Bearer ${sec}`}});
-          if(res.ok){ localStorage.setItem("adminSecret", sec); location.reload(); return; }
+          const ok = await login(sec);
+          if(ok){ location.reload(); return; }
         }catch{}
       }
+      setChatMsg({text:"Invalid secret.", ok:false});
+      setChatLoading(false);
+      return;
     }
     if (v.includes("@")) {
       const email = v.toLowerCase().trim();

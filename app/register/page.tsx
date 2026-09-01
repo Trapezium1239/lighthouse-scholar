@@ -49,6 +49,9 @@ export default function RegisterPage(){
     const code = unlockCode.trim().replace(/\s/g,"");
     if(!/^\d{18}$/.test(code)){ setPayMsg("Enter exactly 18 digits (e.g., 482910573641829034)."); setPayVerified(false); return; }
     if(!STUDENT_SCRIPT_URL){
+      if(process.env.NODE_ENV !== "development"){
+        setPayVerified(false); setPayMsg("Payment verification is not configured. Contact admin."); return;
+      }
       // demo mode: accept super or any 18-digit for preview
       if(code==="999999999999999999"){ setPayVerified(true); setPayMsg("✅ Super code — bypassed (demo)."); try{ localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:code,payVerified:true,at:new Date().toISOString(),track})); }catch{} return; }
       setPayVerified(true); setPayMsg("✅ Code accepted (demo — connect STUDENT_SCRIPT_URL for real 24h/single-use check).");
@@ -90,7 +93,7 @@ export default function RegisterPage(){
     return true;
   }
 
-  function makeId(){ const y=new Date().getFullYear(); return `LIA-${y}-${Math.floor(1000+Math.random()*9000)}`; }
+  function makeId(){ const y=new Date().getFullYear(); const rand=Math.floor(1000+((parseInt(Date.now().toString(36)+Math.random().toString(36).slice(2),36)%9000))); return `LIA-${y}-${rand}`; }
 
   function directPdfDownload(){
     // Save current locked data for print-form.html then trigger direct print → Save as PDF

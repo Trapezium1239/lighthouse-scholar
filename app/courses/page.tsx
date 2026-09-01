@@ -154,15 +154,18 @@ export default function CoursesPage() {
       if (!files || files.length === 0) return;
 
       for (const file of Array.from(files)) {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("folder", "lighthouse-scholar/courses");
+        const b64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
 
         try {
           const res = await fetch("/api/admin/upload", {
             method: "POST",
-            headers: { Authorization: `Bearer ${localStorage.getItem("adminSecret")}` },
-            body: formData,
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("adminSecret")}` },
+            body: JSON.stringify({ file: `data:${file.type};base64,${b64}`, folder: "lighthouse-scholar/courses" }),
           });
           if (!res.ok) throw new Error("Upload failed");
           const result = await res.json();
