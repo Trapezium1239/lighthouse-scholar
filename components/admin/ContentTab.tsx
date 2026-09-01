@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 import { PageContent, PageSection } from "@/types";
 
@@ -13,7 +14,7 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
   const fetchPages = useCallback(async () => {
     setLoading(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch("/api/admin/pages", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) setPages(await res.json());
     } catch {}
@@ -26,7 +27,7 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
     if (!editing?.title || !editing?.slug) { alert("Title and slug required"); return; }
     setSaving(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const method = isNew ? "POST" : "PUT";
       const url = isNew ? "/api/admin/pages" : `/api/admin/pages?id=${editing.id}`;
       const res = await fetch(url, {
@@ -47,7 +48,7 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
   const remove = async (id: string) => {
     if (!confirm("Delete this page?")) return;
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch(`/api/admin/pages?id=${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${secret}` } });
       if (!res.ok) throw new Error("Failed");
       setPages(p => p.filter(x => x.id !== id));
@@ -58,7 +59,7 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
 
   const togglePublish = async (p: PageContent) => {
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       await fetch(`/api/admin/pages?id=${p.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },

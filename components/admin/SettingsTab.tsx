@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import { getAuthSecret } from '@/lib/api';
 import { useState, useCallback } from "react";
 
 export function SettingsTab({ isSuper }: { isSuper: boolean }) {

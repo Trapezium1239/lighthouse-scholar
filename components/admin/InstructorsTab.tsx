@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 import { Instructor } from "@/types";
 
@@ -17,7 +18,7 @@ export function InstructorsTab({ isSuper }: { isSuper: boolean }) {
   const fetchInstructors = useCallback(async () => {
     setLoading(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch("/api/admin/instructors", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) setInstructors(await res.json());
     } catch {}
@@ -30,7 +31,7 @@ export function InstructorsTab({ isSuper }: { isSuper: boolean }) {
     if (!editing?.name) { alert("Name required"); return; }
     setSaving(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const method = isNew ? "POST" : "PUT";
       const url = isNew ? "/api/admin/instructors" : `/api/admin/instructors?id=${editing.id}`;
       const res = await fetch(url, {
@@ -51,7 +52,7 @@ export function InstructorsTab({ isSuper }: { isSuper: boolean }) {
   const remove = async (id: string) => {
     if (!confirm("Delete this instructor?")) return;
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch(`/api/admin/instructors?id=${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${secret}` } });
       if (!res.ok) throw new Error("Failed");
       setInstructors(c => c.filter(x => x.id !== id));
@@ -62,7 +63,7 @@ export function InstructorsTab({ isSuper }: { isSuper: boolean }) {
 
   const toggleActive = async (inst: Instructor) => {
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       await fetch(`/api/admin/instructors?id=${inst.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },

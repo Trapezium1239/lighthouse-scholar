@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 import { Course } from "@/types";
 
@@ -17,7 +18,7 @@ export function CoursesTab({ isSuper }: { isSuper: boolean }) {
   const fetchCourses = useCallback(async () => {
     setLoading(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch("/api/admin/courses", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) setCourses(await res.json());
     } catch {}
@@ -30,7 +31,7 @@ export function CoursesTab({ isSuper }: { isSuper: boolean }) {
     if (!editing?.title) { alert("Title required"); return; }
     setSaving(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const method = isNew ? "POST" : "PUT";
       const url = isNew ? "/api/admin/courses" : `/api/admin/courses?id=${editing.id}`;
       const res = await fetch(url, {
@@ -51,7 +52,7 @@ export function CoursesTab({ isSuper }: { isSuper: boolean }) {
   const remove = async (id: string) => {
     if (!confirm("Delete this course?")) return;
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch(`/api/admin/courses?id=${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${secret}` } });
       if (!res.ok) throw new Error("Failed");
       setCourses(c => c.filter(x => x.id !== id));
@@ -62,7 +63,7 @@ export function CoursesTab({ isSuper }: { isSuper: boolean }) {
 
   const togglePublish = async (c: Course) => {
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       await fetch(`/api/admin/courses?id=${c.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },

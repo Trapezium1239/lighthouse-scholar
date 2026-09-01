@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 
 interface Asset {
@@ -20,7 +21,7 @@ export function MediaTab({ isSuper }: { isSuper: boolean }) {
   const fetchAssets = useCallback(async (c?: string) => {
     setLoading(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const url = c ? `/api/admin/media?cursor=${c}` : "/api/admin/media";
       const res = await fetch(url, { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) {
@@ -37,7 +38,7 @@ export function MediaTab({ isSuper }: { isSuper: boolean }) {
   const deleteAsset = async (publicId: string) => {
     if (!confirm(`Delete ${publicId.split("/").pop()}?`)) return;
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch("/api/admin/media", {
         method: "DELETE",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },

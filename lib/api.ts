@@ -15,6 +15,13 @@ export function getAuthHeaders(): HeadersInit {
 }
 
 /**
+ * Get just the bearer secret string (for building custom headers)
+ */
+export function getAuthSecret(): string {
+  return localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+}
+
+/**
  * Get just the authorization header (for requests that don't need Content-Type)
  */
 export function getAuthHeaderOnly(): HeadersInit {

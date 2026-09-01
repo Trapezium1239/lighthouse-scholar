@@ -1,11 +1,6 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useCallback } from "react";
-
-// Helper to get auth headers
-function getAuthHeaders(): HeadersInit {
-  const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
-  return { "Content-Type": "application/json", Authorization: `Bearer ${secret}` };
-}
+import { getAuthHeaders, getAuthHeaderOnly , getAuthSecret } from "@/lib/api";
 
 export function TutorsTab() {
   const [tutors, setTutors] = useState<any[]>([]);
@@ -16,7 +11,7 @@ export function TutorsTab() {
   const fetchTutors = useCallback(async () => {
     setLoading(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch("/api/admin/tutors", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();

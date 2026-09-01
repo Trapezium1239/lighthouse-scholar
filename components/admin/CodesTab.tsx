@@ -1,11 +1,6 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useCallback } from "react";
-
-// Helper to get auth headers
-function getAuthHeaders(): HeadersInit {
-  const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
-  return { "Content-Type": "application/json", Authorization: `Bearer ${secret}` };
-}
+import { getAuthHeaders , getAuthSecret } from "@/lib/api";
 
 // Map API code object to component-friendly format
 function mapCode(c: any) {
@@ -28,7 +23,7 @@ export function CodesTab() {
   const fetchCodes = useCallback(async () => {
     setLoading(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch("/api/admin/codes", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
@@ -84,7 +79,7 @@ export function CodesTab() {
   };
 
   const printCodes = async () => {
-    const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+    const secret = getAuthSecret();
     const res = await fetch("/api/admin/export/codes", { headers: { Authorization: `Bearer ${secret}` } });
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);

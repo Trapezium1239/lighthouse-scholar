@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 
 interface Alert {
@@ -33,7 +34,7 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
 
   async function sendAlert() {
     if (!message.trim()) return;
-    const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+    const secret = getAuthSecret();
     if (!secret) { alert("Authenticate first"); return; }
     setSending(true);
     try {

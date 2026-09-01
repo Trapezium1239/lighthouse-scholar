@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 
 interface Review {
@@ -26,7 +27,7 @@ export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
   const fetchReviews = useCallback(async () => {
     setLoading(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch("/api/admin/reviews", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) setReviews(await res.json());
     } catch {}
@@ -39,7 +40,7 @@ export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
     if (!editingReview) return;
     setSaving(true);
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch(`/api/admin/reviews?id=${editingReview.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
@@ -61,7 +62,7 @@ export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
 
   const togglePublish = async (r: Review) => {
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       await fetch(`/api/admin/reviews?id=${r.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
@@ -74,7 +75,7 @@ export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
   const removeReview = async (id: string) => {
     if (!confirm("Delete this review?")) return;
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch(`/api/admin/reviews?id=${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${secret}` } });
       if (!res.ok) throw new Error("Failed");
       setReviews(c => c.filter(x => x.id !== id));

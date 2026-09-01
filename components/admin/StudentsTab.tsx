@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback, useRef } from "react";
 
 interface Student {
@@ -42,7 +43,7 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
     setLoading(true);
     try {
       const params = new URLSearchParams({ search: debouncedSearch, status: statusFilter, page: page.toString(), limit: "20" });
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch(`/api/admin/students?${params}`, { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
@@ -58,7 +59,7 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
   const deleteStudent = async (id: string) => {
     if (!confirm("Delete this student record?")) return;
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch(`/api/admin/students?id=${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${secret}` } });
       if (!res.ok) throw new Error("Failed");
       setStudents(s => s.filter(x => x.id !== id));
@@ -124,7 +125,7 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
           <button onClick={async () => {
             setSaving(true);
             try {
-              const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+              const secret = getAuthSecret();
               const res = await fetch("/api/admin/students", {
                 method: "PUT",
                 headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },

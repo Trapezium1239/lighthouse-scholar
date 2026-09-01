@@ -1,4 +1,5 @@
 ﻿"use client";
+import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect } from "react";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 
@@ -21,7 +22,7 @@ export default function AdminAlertsPage(){
 
   async function sendAlert(){
     if(!message.trim()){ setStatus("Enter a message."); return; }
-    const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+    const secret = getAuthSecret();
     if(!secret){ setStatus("Not authenticated."); return; }
     setSending(true);
     try{

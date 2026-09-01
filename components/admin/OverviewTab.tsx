@@ -1,11 +1,6 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useCallback } from "react";
-
-// Helper to get auth headers
-function getAuthHeaders(): HeadersInit {
-  const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
-  return { "Content-Type": "application/json", Authorization: `Bearer ${secret}` };
-}
+import { getAuthHeaders, getAuthHeaderOnly , getAuthSecret } from "@/lib/api";
 
 export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavigate?: (tab: string) => void }) {
   const [stats, setStats] = useState<any>({});
@@ -14,7 +9,7 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
 
   const fetchData = useCallback(async () => {
     try {
-      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const secret = getAuthSecret();
       const res = await fetch("/api/admin/stats", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
