@@ -44,3 +44,28 @@ export async function DELETE(request: NextRequest) {
   await kv.del("global_alert");
   return NextResponse.json({ ok: true });
 }
+
+export async function PATCH(request: NextRequest) {
+  if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized — admin or super required" }, { status: 401 });
+  const body = await request.json().catch(()=> ({} as any));
+  const newMessage = String(body.message || "").trim();
+  if (!newMessage) return NextResponse.json({ error: "Message required" }, { status: 400 });
+  if (newMessage.length > 500) return NextResponse.json({ error: "Message too long (max 500)" }, { status: 400 });
+
+  const existing = await kv.get<Alert>("global_alert");
+  if (!existing) return NextResponse.json({ error: "No active alert to edit" }, { status: 404 });
+
+  const isSuper = checkSuperAuth(request);
+  const alert: Alert = {
+    message: newMessage,
+    createdAt: existing.createdAt,       // preserve original timestamp
+    createdBy: existing.createdBy,       // preserve original author
+    expiresAt: body.extend
+      ? new Date(Date.now() + 24*60*60*1000).toISOString()  // extend to fresh 24h
+      : existing.expiresAt,             // keep current expiry
+  };
+  await kv.set("global_alert", alert);
+  try { await (kv as any).expire?.("global_alert", 86400); } catch {}
+  return NextResponse.json({ ok: true, ...alert });
+}
+

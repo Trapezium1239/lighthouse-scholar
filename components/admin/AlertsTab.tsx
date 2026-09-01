@@ -15,6 +15,7 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
 
   const fetchAlert = useCallback(async () => {
     setLoading(true);
@@ -69,12 +70,64 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
     } catch (e: any) { alert(e.message); }
   }
 
+  function startEdit() {
+    if (!activeAlert) return;
+    setMessage(activeAlert.message);
+    setEditing(true);
+  }
+
+  function cancelEdit() {
+    setEditing(false);
+    setMessage("");
+  }
+
+  async function saveEdit() {
+    if (!message.trim()) return;
+    const secret = getAuthSecret();
+    if (!secret) { alert("Authenticate first"); return; }
+    setSending(true);
+    try {
+      const res = await fetch("/api/alert", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
+        body: JSON.stringify({ message: message.trim(), extend: false }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Failed");
+      setEditing(false);
+      setMessage("");
+      setMsg("Alert updated");
+      fetchAlert();
+      setTimeout(() => setMsg(null), 3000);
+    } catch (e: any) { alert(e.message); }
+    finally { setSending(false); }
+  }
+
+  async function extendAlert() {
+    if (!activeAlert) return;
+    if (!confirm("Extend the alert to a fresh 24 hours from now?")) return;
+    const secret = getAuthSecret();
+    if (!secret) { alert("Authenticate first"); return; }
+    try {
+      const res = await fetch("/api/alert", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
+        body: JSON.stringify({ message: activeAlert.message, extend: true }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Failed");
+      setMsg("Extended — fresh 24h from now");
+      fetchAlert();
+      setTimeout(() => setMsg(null), 3000);
+    } catch (e: any) { alert(e.message); }
+  }
+
   const remaining = activeAlert ? Math.max(0, Math.floor((new Date(activeAlert.expiresAt).getTime() - Date.now()) / (1000 * 60 * 60))) : 0;
 
   return (
     <div style={{ padding: "24px" }}>
       <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: "16px" }}>🚨 Global Alert</h2>
-      <p style={{ color: "#6b7280", fontSize: ".9rem", marginBottom: "16px" }}>Posts show on <strong>every page</strong>, reappear every 5 seconds for <strong>24 hours</strong>.</p>
+      <p style={{ color: "#6b7280", fontSize: ".9rem", marginBottom: "16px" }}>Posts show as a drop-down banner on <strong>every page</strong> for <strong>24 hours</strong>. You can edit, extend, or delete at any time.</p>
 
       {msg && <div style={{ padding: "8px 16px", background: "#dcfce7", color: "#166534", borderRadius: "8px", marginBottom: "12px", fontSize: "0.85rem" }}>{msg}</div>}
 
@@ -94,18 +147,27 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
               <span>By: {activeAlert.createdBy}</span>
               <span style={{ fontWeight: 600, color: remaining <= 2 ? "#dc2626" : "#059669" }}>{remaining}h remaining</span>
             </div>
-            {isSuper && (
-              <button onClick={deleteAlert} style={{ padding: "8px 16px", background: "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>🗑️ Delete Alert</button>
-            )}
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <button onClick={startEdit} style={{ padding: "8px 16px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none", cursor: "pointer" }}>✏️ Edit</button>
+              <button onClick={extendAlert} style={{ padding: "8px 16px", background: "#059669", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none", cursor: "pointer" }}>⏱️ Extend 24h</button>
+              {isSuper && (
+                <button onClick={deleteAlert} style={{ padding: "8px 16px", background: "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none", cursor: "pointer" }}>🗑️ Delete</button>
+              )}
+            </div>
           </div>
         ) : (
           <p style={{ color: "#9ca3af", fontStyle: "italic" }}>No active alert</p>
         )}
       </div>
 
-      {/* Send New Alert */}
+      {/* Send / Edit Alert */}
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px" }}>
-        <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "12px" }}>Send New Alert</h3>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+          <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C" }}>{editing ? "✏️ Edit Alert" : "🚨 Send New Alert"}</h3>
+          {editing && (
+            <button onClick={cancelEdit} style={{ padding: "6px 12px", background: "#f3f4f6", color: "#374151", borderRadius: "6px", fontWeight: 600, border: "1px solid #d1d5db", cursor: "pointer", fontSize: "0.8rem" }}>Cancel Edit</button>
+          )}
+        </div>
         <label style={{ fontSize: ".82rem", fontWeight: 700, display: "block", marginBottom: "4px" }}>Message *</label>
         <textarea
           value={message}
@@ -117,9 +179,15 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
         />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
           <span style={{ fontSize: "0.75rem", color: "#9ca3af" }}>{message.length}/500 characters</span>
-          <button onClick={sendAlert} disabled={sending || !message.trim()} style={{ padding: "10px 24px", background: "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
-            {sending ? "Sending..." : "🚨 Send Alert — 24h"}
-          </button>
+          {editing ? (
+            <button onClick={saveEdit} disabled={sending || !message.trim()} style={{ padding: "10px 24px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
+              {sending ? "Saving..." : "💾 Save Changes"}
+            </button>
+          ) : (
+            <button onClick={sendAlert} disabled={sending || !message.trim()} style={{ padding: "10px 24px", background: "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
+              {sending ? "Sending..." : "🚨 Send Alert — 24h"}
+            </button>
+          )}
         </div>
       </div>
     </div>
