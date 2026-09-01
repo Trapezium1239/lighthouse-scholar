@@ -1,28 +1,30 @@
 ﻿"use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 
 const ADMIN_SECRET_KEY = "adminSecret";
 const SUPER_SECRET_KEY = "superSecret";
-const SECRET_KEY_SEQUENCE = "luminous";
-const SUPER_SEQUENCE = "superluminous";
-const TAP_COUNT = 5;
-const SUPER_TAP_COUNT = 8;
-const TAP_WINDOW_MS = 3000;
+const TUTOR_KEY = "isTutor";
+const TUTOR_EMAIL_KEY = "lia_tutor_email";
+
+export type AuthRole = "super" | "admin" | "tutor" | "none";
 
 interface AdminState {
   isAdmin: boolean;
   isSuper: boolean;
   secret: string | null;
   superSecret: string | null;
+  hydrated: boolean;
 }
 
 type AdminStore = AdminState & {
-  login: (secret: string) => Promise<boolean>;
+  login: (secret: string) => Promise<AuthRole>;
   loginSuper: (secret: string) => Promise<boolean>;
   logout: () => void;
   logoutSuper: () => void;
   checkAuth: () => Promise<void>;
+  openLogin: () => void;
 };
 
 const subscribers = new Set<() => void>();
@@ -31,15 +33,22 @@ let store: AdminStore = {
   isSuper: false,
   secret: null,
   superSecret: null,
-  login: async () => false,
+  hydrated: false,
+  login: async () => "none",
   loginSuper: async () => false,
   logout: () => {},
   logoutSuper: () => {},
   checkAuth: async () => {},
+  openLogin: () => {},
 };
 
 function notify() {
   subscribers.forEach((cb) => cb());
+}
+
+function update(next: Partial<AdminState>) {
+  store = { ...store, ...next };
+  notify();
 }
 
 function useAdminStore() {
@@ -53,227 +62,323 @@ function useAdminStore() {
   );
 }
 
+async function fetchRole(secret: string): Promise<AuthRole> {
+  try {
+    const res = await fetch("/api/auth/check", {
+      headers: { Authorization: `Bearer ${secret}` },
+    });
+    if (!res.ok) return "none";
+    const j = await res.json();
+    return (j.role as AuthRole) || "none";
+  } catch {
+    return "none";
+  }
+}
+
+// --- Role-aware login helpers (usable anywhere, not just inside the provider) ---
+
+store.login = async (secret: string): Promise<AuthRole> => {
+  const role = await fetchRole(secret);
+  if (role === "super" || role === "admin") {
+    localStorage.setItem(ADMIN_SECRET_KEY, secret);
+    update({ isAdmin: true, secret });
+    if (role === "super") {
+      localStorage.setItem(SUPER_SECRET_KEY, secret);
+      update({ isSuper: true, superSecret: secret });
+    }
+  }
+  return role;
+};
+
+store.loginSuper = async (secret: string): Promise<boolean> => {
+  const role = await fetchRole(secret);
+  if (role === "super") {
+    localStorage.setItem(SUPER_SECRET_KEY, secret);
+    localStorage.setItem(ADMIN_SECRET_KEY, secret);
+    update({ isSuper: true, isAdmin: true, superSecret: secret, secret });
+    return true;
+  }
+  return false;
+};
+
+store.logout = () => {
+  localStorage.removeItem(ADMIN_SECRET_KEY);
+  update({ isAdmin: false, secret: null });
+};
+
+store.logoutSuper = () => {
+  localStorage.removeItem(SUPER_SECRET_KEY);
+  const adminStill = !!localStorage.getItem(ADMIN_SECRET_KEY);
+  update({
+    isSuper: false,
+    superSecret: null,
+    isAdmin: adminStill,
+    secret: adminStill ? localStorage.getItem(ADMIN_SECRET_KEY) : null,
+  });
+};
+
+store.checkAuth = async () => {
+  const s = localStorage.getItem(SUPER_SECRET_KEY);
+  const a = localStorage.getItem(ADMIN_SECRET_KEY);
+  const token = s || a || "";
+  if (!token) {
+    update({ hydrated: true });
+    return;
+  }
+  const role = await fetchRole(token);
+  if (role === "super") {
+    update({ isSuper: true, isAdmin: true, superSecret: token, secret: token });
+    localStorage.setItem(ADMIN_SECRET_KEY, token);
+  } else if (role === "admin") {
+    update({ isAdmin: true, secret: token });
+  } else {
+    // Stored secret no longer valid - clear it.
+    localStorage.removeItem(SUPER_SECRET_KEY);
+    localStorage.removeItem(ADMIN_SECRET_KEY);
+    update({ isAdmin: false, isSuper: false, secret: null, superSecret: null });
+  }
+  update({ hydrated: true });
+};
+
+/**
+ * Global auth provider. Renders a single unbranded floating chat bubble on
+ * public pages. Typing a valid admin/super secret unlocks the dashboard;
+ * typing an email address acts as tutor login. No hints about secret codes
+ * are shown anywhere.
+ */
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
-  const [showModal, setShowModal] = useState(false);
-  const [showSuperModal, setShowSuperModal] = useState(false);
-  const [inputSecret, setInputSecret] = useState("");
-  const [inputSuper, setInputSuper] = useState("");
-  const [validating, setValidating] = useState(false);
-  const [keyBuffer, setKeyBuffer] = useState("");
-  const [tapTimestamps, setTapTimestamps] = useState<number[]>([]);
-  const { isAdmin, isSuper, secret, superSecret, login, loginSuper, logout, checkAuth } = useAdminStore();
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatText, setChatText] = useState("");
+  const [chatMsg, setChatMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { isAdmin, isSuper } = useAdminStore();
+  const pathname = usePathname();
 
-  const validateSecret = useCallback(async (testSecret: string): Promise<boolean> => {
-    try {
-      const res = await fetch("/api/admin/courses", {
-        headers: { Authorization: `Bearer ${testSecret}` },
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  }, []);
-
-  const handleLogin = useCallback(async (testSecret: string): Promise<boolean> => {
-    setValidating(true);
-    try {
-      const valid = await validateSecret(testSecret);
-      if (valid) {
-        localStorage.setItem("adminSecret", testSecret);
-        store = { ...store, isAdmin: true, secret: testSecret };
-        notify();
-      }
-      return valid;
-    } finally {
-      setValidating(false);
-    }
-  }, []);
-
-  const handleLogout = useCallback(() => {
-    localStorage.removeItem("adminSecret");
-    store = { ...store, isAdmin: false, secret: null };
-    notify();
-  }, []);
-  const handleSuperLogin = useCallback(async (testSecret: string): Promise<boolean> => {
-    setValidating(true);
-    try {
-      const valid = await validateSecret(testSecret);
-      if (valid) {
-        localStorage.setItem("superSecret", testSecret);
-        localStorage.setItem("adminSecret", testSecret);
-        store = { ...store, isAdmin: true, isSuper: true, secret: testSecret, superSecret: testSecret };
-        notify();
-      }
-      return valid;
-    } finally {
-      setValidating(false);
-    }
-  }, []);
-  const handleSuperLogout = useCallback(() => {
-    localStorage.removeItem("superSecret");
-    store = { ...store, isSuper: false, superSecret: null };
-    // keep isAdmin if adminSecret still valid
-    const adminStill = !!localStorage.getItem("adminSecret");
-    if (!adminStill) {
-      store = { ...store, isAdmin: false, secret: null };
-    }
-    notify();
-  }, []);
-
+  // Hydrate from localStorage (fixes the "lost login" on refresh)
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const key = e.key.toLowerCase();
-      // Admin sequence: "luminous"
-      let next = keyBuffer + key;
-      if (SECRET_KEY_SEQUENCE.startsWith(next)) {
-        setKeyBuffer(next);
-        if (next === SECRET_KEY_SEQUENCE) {
-          setShowModal(true);
-          setKeyBuffer("");
-          return;
-        }
-      } else if (SUPER_SEQUENCE.startsWith(next)) {
-        setKeyBuffer(next);
-        if (next === SUPER_SEQUENCE) {
-          setShowSuperModal(true);
-          setKeyBuffer("");
-          return;
-        }
+    store.checkAuth();
+  }, []);
+
+  // Portal-style URL tricks open the same chat bubble
+  useEffect(() => {
+    const p = pathname || "";
+    if (["/portal", "/manage", "/super", "/super-portal"].includes(p)) {
+      setChatOpen(true);
+      window.history.replaceState({}, "", "/");
+    }
+  }, [pathname]);
+
+  // Expose openLogin to the store (used e.g. by the /admin access screen)
+  useEffect(() => {
+    store.openLogin = () => setChatOpen(true);
+  }, []);
+
+  const handleChat = useCallback(async () => {
+    const v = chatText.trim();
+    if (!v || busy) return;
+    setBusy(true);
+    setChatMsg(null);
+    try {
+      // Tutor mode: any email address
+      if (v.includes("@")) {
+        localStorage.setItem(TUTOR_KEY, "true");
+        localStorage.setItem(TUTOR_EMAIL_KEY, v.trim());
+        setChatMsg("Tutor mode ready. Taking you to upload...");
+        setTimeout(() => {
+          window.location.href = "/tutor";
+        }, 400);
+        return;
+      }
+      const role = await store.login(v);
+      if (role === "super") {
+        setChatMsg("Access granted. Super Admin unlocked.");
+      } else if (role === "admin") {
+        setChatMsg("Access granted. Admin unlocked.");
       } else {
-        // reset unless it's start of either sequence
-        if (SECRET_KEY_SEQUENCE.startsWith(key) || SUPER_SEQUENCE.startsWith(key)) {
-          setKeyBuffer(key);
-        } else {
-          setKeyBuffer("");
-        }
+        setChatMsg("Not a valid secret.");
       }
-      if (e.key === "Escape") setKeyBuffer("");
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [keyBuffer]);
-
-  useEffect(() => {
-    const handleClick = () => {
-      const now = Date.now();
-      const recent = tapTimestamps.filter((t) => now - t < TAP_WINDOW_MS);
-      recent.push(now);
-      setTapTimestamps(recent);
-      if (recent.length >= SUPER_TAP_COUNT) {
-        setShowSuperModal(true);
-        setTapTimestamps([]);
-      } else if (recent.length >= TAP_COUNT) {
-        // show admin modal on 5 taps, but don't clear — allow reaching 8 for super
-        setShowModal(true);
-      }
-    };
-    const logo = document.querySelector("[data-admin-trigger]");
-    if (logo) {
-      logo.addEventListener("click", handleClick);
-      return () => logo.removeEventListener("click", handleClick);
+      setChatText("");
+    } finally {
+      setBusy(false);
     }
-  }, [tapTimestamps]);
+  }, [chatText, busy]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const path = window.location.pathname;
-      if (path === "/portal" || path === "/manage") {
-        setShowModal(true);
-        window.history.replaceState({}, "", "/");
-      }
-      if (path === "/super" || path === "/super-portal") {
-        setShowSuperModal(true);
-        window.history.replaceState({}, "", "/");
-      }
-    }
-  }, []);
+  // Bubble visible everywhere EXCEPT the admin area once authed (keep it
+  // clean), and not on /team (has its own chat) or /tutor (own flow).
+  const authed = isAdmin || isSuper;
+  const hidden =
+    pathname === "/team" ||
+    pathname === "/tutor" ||
+    (pathname.startsWith("/admin") && authed);
 
   return (
     <React.Fragment>
       {children}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowModal(false)}>
-          <div className="bg-white rounded-xl p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Admin Access</h2>
-            <p className="text-gray-500 mb-4">Enter the admin secret.</p>
-            <input
-              type="password"
-              value={inputSecret}
-              onChange={(e) => setInputSecret(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleLogin(inputSecret).then((ok)=>{ if(ok) setShowModal(false); })}
-              placeholder="Admin secret"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              autoFocus
-            />
-            <div className="flex gap-3 mt-4">
-              <button
-                onClick={() => handleLogin(inputSecret).then((ok)=>{ if(ok) setShowModal(false); })}
-                disabled={validating || !inputSecret.trim()}
-                className="flex-1 bg-primary text-white py-2.5 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {validating ? "Verifying..." : "Unlock Admin"}
-              </button>
-              <button
-                onClick={() => { setShowModal(false); setInputSecret(""); }}
-                className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg font-medium hover:bg-gray-200"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* floating bubble rendered below */}
+      <FloatingChat
+        hidden={hidden}
+        chatOpen={chatOpen}
+        setChatOpen={setChatOpen}
+        chatText={chatText}
+        setChatText={setChatText}
+        chatMsg={chatMsg}
+        busy={busy}
+        onSend={handleChat}
+      />
+    </React.Fragment>
+  );
+}
+
+function FloatingChat({
+  hidden,
+  chatOpen,
+  setChatOpen,
+  chatText,
+  setChatText,
+  chatMsg,
+  busy,
+  onSend,
+}: {
+  hidden: boolean;
+  chatOpen: boolean;
+  setChatOpen: (v: boolean) => void;
+  chatText: string;
+  setChatText: (v: string) => void;
+  chatMsg: string | null;
+  busy: boolean;
+  onSend: () => void;
+}) {
+  if (hidden) return null;
+  return (
+    <React.Fragment>
+      {!chatOpen && (
+        <button
+          onClick={() => setChatOpen(true)}
+          aria-label="Open chat"
+          style={{
+            position: "fixed",
+            bottom: 20,
+            right: 20,
+            width: 54,
+            height: 54,
+            borderRadius: "50%",
+            background: "#0B192C",
+            color: "#fff",
+            fontSize: "1.3rem",
+            border: "none",
+            boxShadow: "0 6px 20px rgba(0,0,0,0.25)",
+            cursor: "pointer",
+            zIndex: 60,
+          }}
+        >
+          💬
+        </button>
       )}
-      {showSuperModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowSuperModal(false)}>
-          <div className="bg-white rounded-xl p-6 w-full max-w-md border-2 border-amber-300" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Super Admin Access</h2>
-            <p className="text-gray-500 mb-4">Enter the super admin secret.</p>
-            <input
-              type="password"
-              value={inputSuper}
-              onChange={(e) => setInputSuper(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSuperLogin(inputSuper).then((ok)=>{ if(ok) setShowSuperModal(false); })}
-              placeholder="Super admin secret"
-              className="w-full px-4 py-3 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
-              autoFocus
-            />
-            <div className="flex gap-3 mt-4">
-              <button
-                onClick={() => handleSuperLogin(inputSuper).then((ok)=>{ if(ok) setShowSuperModal(false); })}
-                disabled={validating || !inputSuper.trim()}
-                className="flex-1 bg-amber-500 text-white py-2.5 rounded-lg font-medium disabled:opacity-50"
-              >
-                {validating ? "Verifying..." : "Unlock Super"}
-              </button>
-              <button
-                onClick={() => { setShowSuperModal(false); setInputSuper(""); }}
-                className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg font-medium hover:bg-gray-200"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {store.isAdmin && (
-        <div className="fixed bottom-4 right-4 z-40 flex gap-2">
-          <button
-            onClick={() => { localStorage.removeItem("adminSecret"); store = { ...store, isAdmin: false, secret: null }; if(!store.isSuper) { localStorage.removeItem("superSecret"); store = { ...store, isSuper:false, superSecret:null }; } notify(); }}
-            className="bg-red-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg hover:bg-red-700 flex items-center gap-2"
-            title="Exit Admin Mode"
+      {chatOpen && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 84,
+            right: 16,
+            width: 320,
+            maxWidth: "86vw",
+            background: "#fff",
+            border: "1px solid #e5e7eb",
+            borderRadius: 16,
+            boxShadow: "0 12px 40px rgba(0,0,0,0.18)",
+            overflow: "hidden",
+            zIndex: 60,
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "12px 16px",
+              background: "#0B192C",
+              color: "#fff",
+            }}
           >
-            Exit Admin{store.isSuper ? " + Super" : ""}
-          </button>
-          {store.isSuper && (
-            <span className="bg-amber-400 text-white px-3 py-2 rounded-full text-xs font-bold shadow flex items-center">★ Super</span>
-          )}
+            <span style={{ fontWeight: 700, fontSize: "0.85rem" }}>Chat</span>
+            <button
+              onClick={() => setChatOpen(false)}
+              aria-label="Close chat"
+              style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: "1.1rem", lineHeight: 1 }}
+            >
+              ✕
+            </button>
+          </div>
+          <div style={{ minHeight: 90, padding: "14px 16px", fontSize: "0.8rem", color: "#6b7280" }}>
+            {chatMsg ? (
+              <div
+                style={{
+                  padding: "8px 12px",
+                  borderRadius: 10,
+                  background: chatMsg.startsWith("Access granted") ? "#dcfce7" : "#fef3c7",
+                  color: chatMsg.startsWith("Access granted") ? "#166534" : "#92400e",
+                }}
+              >
+                {chatMsg}
+              </div>
+            ) : (
+              <span>…</span>
+            )}
+          </div>
+          <div style={{ borderTop: "1px solid #e5e7eb", padding: "10px 12px", display: "flex", gap: 8 }}>
+            <input
+              value={chatText}
+              onChange={(e) => setChatText(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && onSend()}
+              placeholder="Type a message…"
+              style={{
+                flex: 1,
+                padding: "10px 12px",
+                border: "1px solid #e5e7eb",
+                borderRadius: 10,
+                fontSize: "0.85rem",
+                outline: "none",
+              }}
+            />
+            <button
+              onClick={onSend}
+              disabled={busy || !chatText.trim()}
+              style={{
+                padding: "10px 16px",
+                background: "#0B192C",
+                color: "#fff",
+                borderRadius: 10,
+                fontWeight: 700,
+                fontSize: "0.85rem",
+                border: "none",
+                cursor: busy || !chatText.trim() ? "default" : "pointer",
+                opacity: busy || !chatText.trim() ? 0.5 : 1,
+              }}
+            >
+              {busy ? "…" : "Send"}
+            </button>
+          </div>
         </div>
       )}
     </React.Fragment>
   );
 }
 
+
 export function useSecretAuth() {
-  const { isAdmin, isSuper, secret, superSecret, login, loginSuper, logout, logoutSuper, checkAuth } = useAdminStore();
-  return { isAdmin, isSuper, secret, superSecret, login, loginSuper, logout, logoutSuper, checkAuth };
+  const s = useAdminStore();
+  return {
+    isAdmin: s.isAdmin,
+    isSuper: s.isSuper,
+    secret: s.secret,
+    superSecret: s.superSecret,
+    hydrated: s.hydrated,
+    login: s.login,
+    loginSuper: s.loginSuper,
+    logout: s.logout,
+    logoutSuper: s.logoutSuper,
+    checkAuth: s.checkAuth,
+    openLogin: s.openLogin,
+  };
 }
+

@@ -7,7 +7,7 @@ function getAuthHeaders(): HeadersInit {
   return { "Content-Type": "application/json", Authorization: `Bearer ${secret}` };
 }
 
-export function OverviewTab({ isSuper }: { isSuper: boolean }) {
+export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavigate?: (tab: string) => void }) {
   const [stats, setStats] = useState<any>({});
   const [recent, setRecent] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -113,8 +113,16 @@ export function OverviewTab({ isSuper }: { isSuper: boolean }) {
           }}
           style={{ ...primaryBtn, display: "flex", alignItems: "center", gap: "6px" }}
         >🚨 Post Alert</button>
+        <button
+          onClick={() => onNavigate?.("students")}
+          style={{ ...outlineBtn, display: "flex", alignItems: "center", gap: "6px" }}
+        >👥 View Students</button>
         {isSuper && (
           <>
+            <button
+              onClick={() => onNavigate?.("codes")}
+              style={{ ...primaryBtn, display: "flex", alignItems: "center", gap: "6px" }}
+            >🔑 Generate Codes</button>
             <button
               onClick={async () => {
                 const res = await fetch("/api/admin/maintenance", { method: "POST", headers: getAuthHeaders(), body: JSON.stringify({ enabled: true }) });

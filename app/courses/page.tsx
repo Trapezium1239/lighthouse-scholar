@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CourseCard } from "@/components/CourseCard";
 import { Button, Badge, Modal, Input, Textarea, Select, LoadingSpinner, EmptyState, AdminFloatingPill } from "@/components/ui";
-import { useSecretAuth, AdminAuthProvider } from "@/lib/useSecretAuth.tsx";
+import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 import { getOptimizedUrl } from "@/lib/cloudinary";
 
 export default function CoursesPage() {
@@ -216,7 +216,6 @@ export default function CoursesPage() {
   return (
     <>
       <Header />
-      <AdminAuthProvider>
         <main className="min-h-screen bg-gray-50">
           <section className="bg-primary text-white py-16 sm:py-24">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -388,7 +387,6 @@ export default function CoursesPage() {
             </div>
           </form>
         </Modal>
-      </AdminAuthProvider>
     </>
   );
 }

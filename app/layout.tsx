@@ -3,6 +3,7 @@ import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { JsonLd } from "@/components/JsonLd";
 import AlertOverlay from "@/components/AlertOverlay";
+import { AdminAuthProvider } from "@/lib/useSecretAuth.tsx";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lighthouseintelacademy.com";
 
@@ -86,7 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        {children}
+        <AdminAuthProvider>{children}</AdminAuthProvider>
         <AlertOverlay />
         <ServiceWorkerRegister />
         <JsonLd />

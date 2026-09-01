@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState, useEffect } from "react";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 import { OverviewTab } from "@/components/admin/OverviewTab";
@@ -17,21 +17,41 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export default function AdminPage() {
-  const { isAdmin, isSuper } = useSecretAuth();
+  const { isAdmin, isSuper, hydrated, openLogin, logout, logoutSuper } = useSecretAuth();
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [viewMode, setViewMode] = useState<"super" | "admin" | "tutor">("super");
+
+  // Deep-link support: /admin?tab=codes opens that tab directly
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (tab) setActiveTab(tab);
+  }, []);
 
   useEffect(() => {
     if (isSuper) setViewMode("super");
     else if (isAdmin) setViewMode("admin");
   }, [isSuper, isAdmin]);
 
+  if (!hydrated) {
+    return (
+      <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f1f5f9" }}>
+        <p style={{ color: "#6b7280" }}>Loading…</p>
+      </main>
+    );
+  }
+
   if (!isAdmin && !isSuper) {
     return (
       <main style={{ maxWidth: 600, margin: "0 auto", padding: "3rem 14px", textAlign: "center" }}>
         <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#0B192C" }}>Admin Dashboard</h1>
-        <p style={{ color: "#6b7280", marginTop: 8 }}>This page is for admin/super only.</p>
-        <a href="/team" style={{ display: "inline-block", marginTop: 16, padding: "10px 16px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 700 }}>Go to Team</a>
+        <p style={{ color: "#6b7280", marginTop: 8 }}>This area is for admin / super admin only.</p>
+        <button
+          onClick={openLogin}
+          style={{ display: "inline-block", marginTop: 16, padding: "10px 16px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 700, border: "none", cursor: "pointer" }}
+        >
+          🔓 Unlock Access
+        </button>
       </main>
     );
   }
@@ -53,22 +73,21 @@ export default function AdminPage() {
     { id: "settings", label: "Settings", icon: "⚙️" },
   ];
 
-  const tabsToShow = tabs.filter(t => !t.superOnly || isSuperView);
+  const tabsToShow = tabs.filter((t) => !t.superOnly || isSuperView);
 
   const quickActions = [
     { label: "Generate Codes", icon: "🔑", onClick: () => setActiveTab("codes"), superOnly: true },
-    { label: "Add Course", icon: "📚", onClick: () => setActiveTab("courses") },
-    { label: "Add Instructor", icon: "🧑‍💼", onClick: () => setActiveTab("instructors") },
-    { label: "Send Alert", icon: "🚨", onClick: () => setActiveTab("alerts") },
     { label: "View Students", icon: "👥", onClick: () => setActiveTab("students") },
+    { label: "Send Alert", icon: "🚨", onClick: () => setActiveTab("alerts") },
+    { label: "View Analytics", icon: "📈", onClick: () => setActiveTab("analytics") },
     { label: "Settings", icon: "⚙️", onClick: () => setActiveTab("settings"), superOnly: true },
   ];
 
   const renderTab = () => {
     switch (activeTab) {
-      case "overview": return <OverviewTab isSuper={isSuperView} />;
+      case "overview": return <OverviewTab isSuper={isSuperView} onNavigate={setActiveTab} />;
       case "students": return <StudentsTab isSuper={isSuperView} />;
-      case "codes": return isSuperView ? <CodesTab /> : <OverviewTab isSuper={false} />;
+      case "codes": return isSuperView ? <CodesTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
       case "tutors": return <TutorsTab />;
       case "courses": return <CoursesTab isSuper={isSuperView} />;
       case "instructors": return <InstructorsTab isSuper={isSuperView} />;
@@ -78,13 +97,14 @@ export default function AdminPage() {
       case "alerts": return <AlertsTab isSuper={isSuperView} />;
       case "analytics": return <AnalyticsTab />;
       case "settings": return <SettingsTab isSuper={isSuperView} />;
-      default: return <OverviewTab isSuper={isSuperView} />;
+      default: return <OverviewTab isSuper={isSuperView} onNavigate={setActiveTab} />;
     }
   };
 
+
   const handleLogout = () => {
-    localStorage.removeItem("adminSecret");
-    localStorage.removeItem("superSecret");
+    logoutSuper();
+    logout();
     localStorage.removeItem("isTutor");
     localStorage.removeItem("lia_tutor_email");
     window.location.href = "/";
@@ -95,7 +115,6 @@ export default function AdminPage() {
       <Header />
       <main style={{ minHeight: "100vh", background: "#f1f5f9" }}>
         <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "20px 16px" }}>
-
           {/* Top Bar */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -110,7 +129,7 @@ export default function AdminPage() {
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
               }}>
-                {isSuperView ? "⭐ Super Admin" : "🛡️ Admin"}
+                {isSuperView ? "⭐ Super Admin" : "Admin"}
               </span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -152,7 +171,9 @@ export default function AdminPage() {
                       window.location.href = "/tutor";
                     } else {
                       setViewMode(mode.id as "super" | "admin");
-                      setActiveTab("overview");
+                      // Codes tab is super-only: reset to overview when an admin
+                      // switches to the limited view so nothing looks broken.
+                      if (mode.id === "admin" && activeTab === "codes") setActiveTab("overview");
                     }
                   }}
                   style={{
@@ -179,13 +200,8 @@ export default function AdminPage() {
           )}
 
           {/* Quick Actions */}
-          <div style={{
-            display: "flex",
-            gap: "8px",
-            marginBottom: "20px",
-            flexWrap: "wrap",
-          }}>
-            {quickActions.filter(a => !a.superOnly || isSuperView).map((a, i) => (
+          <div style={{ display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
+            {quickActions.filter((a) => !a.superOnly || isSuperView).map((a, i) => (
               <button
                 key={i}
                 onClick={a.onClick}
