@@ -1,15 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
+import { checkAuth, unauthorized } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-function checkAuth(request: NextRequest): boolean {
-  const auth = request.headers.get("Authorization") || "";
-  return auth === `Bearer ${process.env.ADMIN_SECRET}`;
-}
-
 export async function GET(request: NextRequest) {
-  if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!checkAuth(request)) return unauthorized();
 
   const [courses, instructors, pages, reviews] = await Promise.all([
     kv.get("courses"),

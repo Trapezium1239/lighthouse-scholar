@@ -1,5 +1,29 @@
-const UPSTASH_URL = "https://real-mackerel-177122.upstash.io";
-const UPSTASH_TOKEN = "gQAAAAAAArPiAAIgcDI5NWQ2MzQ3YmY5Y2M0YTY0Yjk4M2MzZGNhZDk5MTgwZA";
+const fs = require("fs");
+const path = require("path");
+
+// Load .env.local (same approach as seed.cjs) — never hardcode credentials in source.
+const envPath = path.join(__dirname, "..", ".env.local");
+if (fs.existsSync(envPath)) {
+  const envContent = fs.readFileSync(envPath, "utf8");
+  for (const line of envContent.split("\n")) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    const i = t.indexOf("=");
+    if (i === -1) continue;
+    let k = t.slice(0, i).trim();
+    let v = t.slice(i + 1).trim();
+    if ((v[0] === '"' && v[v.length - 1] === '"') || (v[0] === "'" && v[v.length - 1] === "'")) v = v.slice(1, -1);
+    if (!process.env[k]) process.env[k] = v;
+  }
+}
+
+const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+if (!UPSTASH_URL || !UPSTASH_TOKEN) {
+  console.error("Missing UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN. Add them to .env.local and retry.");
+  process.exit(1);
+}
 
 async function setKey(key, value) {
   const stringValue = JSON.stringify(value);

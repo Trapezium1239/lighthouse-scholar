@@ -1,26 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-
-interface Course {
-  id: string;
-  slug: string;
-  title: string;
-  shortDescription: string;
-  fullDescription: string;
-  heroImage: string;
-  gallery: string[];
-  price: number;
-  currency: "NGN";
-  duration: string;
-  level: "Basic" | "Master" | "Professional";
-  outcomes: string[];
-  instructorIds: string[];
-  schedule: string;
-  isPublished: boolean;
-  order: number;
-  createdAt: string;
-  updatedAt: string;
-}
+import { Course } from "@/types";
 
 const EMPTY: Partial<Course> = {
   title: "", slug: "", shortDescription: "", fullDescription: "", heroImage: "", price: 0, duration: "12 weeks", level: "Basic", outcomes: [], schedule: "", isPublished: true, gallery: [], instructorIds: [],

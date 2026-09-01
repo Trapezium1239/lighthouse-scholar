@@ -2,30 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import AdminLayout from "@/components/AdminLayout";
-
-interface PageSection {
-  id: string;
-  type: "hero" | "richtext" | "grid" | "cta" | "testimonials" | "instructors" | "courses";
-  title?: string;
-  subtitle?: string;
-  content?: string;
-  backgroundColor?: string;
-  textAlign?: "left" | "center" | "right";
-  buttonText?: string;
-  buttonLink?: string;
-  items?: { title: string; description: string }[];
-  order: number;
-}
-
-interface PageContent {
-  id: string;
-  slug: string;
-  title: string;
-  metaDescription?: string;
-  sections: PageSection[];
-  isPublished: boolean;
-  updatedAt: string;
-}
+import { PageContent, PageSection } from "@/types";
 
 const SECTION_TYPES: Array<{ type: PageSection["type"]; label: string; icon: string }> = [
   { type: "hero", label: "Hero Banner", icon: "H" },

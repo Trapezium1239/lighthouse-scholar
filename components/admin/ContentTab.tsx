@@ -1,24 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-
-interface PageSection {
-  id: string;
-  type: string;
-  title?: string;
-  subtitle?: string;
-  content?: string;
-  order: number;
-}
-
-interface PageContent {
-  id: string;
-  slug: string;
-  title: string;
-  metaDescription?: string;
-  sections: PageSection[];
-  isPublished: boolean;
-  updatedAt: string;
-}
+import { PageContent, PageSection } from "@/types";
 
 export function ContentTab({ isSuper }: { isSuper: boolean }) {
   const [pages, setPages] = useState<PageContent[]>([]);

@@ -40,16 +40,3 @@ export function isTutor(token: string): boolean {
 export function unauthorized() {
   return Response.json({ error: "Unauthorized" }, { status: 401 });
 }
-
-export function getSecretFromToken(token: string): { isAdmin: boolean; isSuper: boolean; secret: string } {
-  const superSecret = process.env.SUPER_ADMIN_SECRET || "";
-  const adminSecret = process.env.ADMIN_SECRET || "";
-  
-  if (token === superSecret) {
-    return { isAdmin: true, isSuper: true, secret: token };
-  }
-  if (token === adminSecret) {
-    return { isAdmin: true, isSuper: false, secret: token };
-  }
-  return { isAdmin: false, isSuper: false, secret: token };
-}

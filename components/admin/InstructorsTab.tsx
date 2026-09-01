@@ -1,20 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-
-interface Instructor {
-  id: string;
-  name: string;
-  title: string;
-  bio: string;
-  photo: string;
-  gallery: string[];
-  specialties: string[];
-  social: { linkedin?: string; twitter?: string; website?: string };
-  order: number;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+import { Instructor } from "@/types";
 
 const EMPTY: Partial<Instructor> = {
   name: "", title: "", bio: "", photo: "", specialties: [], social: {}, gallery: [], isActive: true,

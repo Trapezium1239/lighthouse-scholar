@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkAuth, unauthorized } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-function checkAuth(request: NextRequest): boolean {
-  const auth = request.headers.get("Authorization") || "";
-  return auth === `Bearer ${process.env.ADMIN_SECRET}`;
-}
 
 interface CloudinaryUploadResponse {
   secure_url?: string;
@@ -16,7 +12,7 @@ interface CloudinaryUploadResponse {
 }
 
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!checkAuth(request)) return unauthorized();
 
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;

@@ -2,16 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import AdminLayout from "@/components/AdminLayout";
-
-interface CloudinaryAsset {
-  public_id: string;
-  secure_url: string;
-  format: string;
-  width: number;
-  height: number;
-  bytes: number;
-  created_at: string;
-}
+import { CloudinaryAsset } from "@/types";
 
 export default function MediaAdminPage() {
   const [assets, setAssets] = useState<CloudinaryAsset[]>([]);

@@ -135,14 +135,6 @@ export const Modal = ({
   );
 };
 
-export const DragHandle = ({ className = "" }: { className?: string }) => (
-  <button type="button" className={`p-2 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing rounded ${className}`} aria-label="Drag to reorder">
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 12h14M5 6h14M5 18h14" />
-    </svg>
-  </button>
-);
-
 export const EmptyState = ({ icon, title, description, action }: { icon: React.ReactNode; title: string; description?: string; action?: React.ReactNode }) => (
   <div className="text-center py-12">
     <div className="text-5xl mb-4">{icon}</div>
