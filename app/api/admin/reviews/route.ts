@@ -2,13 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { kv } from "@/lib/kv";
 import { Review } from "@/types";
+import { checkAuth, checkSuperAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-function checkAuth(request: NextRequest): boolean {
-  const auth = request.headers.get("Authorization") || "";
-  return auth === `Bearer ${process.env.ADMIN_SECRET}`;
-}
 
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
 

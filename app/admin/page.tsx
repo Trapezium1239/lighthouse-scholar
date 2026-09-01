@@ -1,10 +1,14 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 import { OverviewTab } from "@/components/admin/OverviewTab";
 import { StudentsTab } from "@/components/admin/StudentsTab";
 import { CodesTab } from "@/components/admin/CodesTab";
 import { TutorsTab } from "@/components/admin/TutorsTab";
+import { CoursesTab } from "@/components/admin/CoursesTab";
+import { InstructorsTab } from "@/components/admin/InstructorsTab";
+import { ReviewsTab } from "@/components/admin/ReviewsTab";
+import { MediaTab } from "@/components/admin/MediaTab";
 import { ContentTab } from "@/components/admin/ContentTab";
 import { AlertsTab } from "@/components/admin/AlertsTab";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
@@ -13,7 +17,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export default function AdminPage() {
-  const { isAdmin, isSuper, login, loginSuper, logout } = useSecretAuth();
+  const { isAdmin, isSuper } = useSecretAuth();
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [viewMode, setViewMode] = useState<"super" | "admin" | "tutor">("super");
 
@@ -33,29 +37,31 @@ export default function AdminPage() {
   }
 
   const isSuperView = viewMode === "super";
-  const isTutorView = viewMode === "tutor";
 
   const tabs = [
     { id: "overview", label: "Overview", icon: "📊" },
-    { id: "students", label: "Students", icon: "👥", superOnly: false },
+    { id: "students", label: "Students", icon: "👥" },
     { id: "codes", label: "Codes", icon: "🔑", superOnly: true },
     { id: "tutors", label: "Tutors", icon: "👨‍🏫" },
-    { id: "content", label: "Content", icon: "📚" },
+    { id: "courses", label: "Courses", icon: "📚" },
+    { id: "instructors", label: "Instructors", icon: "🧑‍💼" },
+    { id: "pages", label: "Pages", icon: "📄" },
+    { id: "reviews", label: "Reviews", icon: "⭐" },
+    { id: "media", label: "Media", icon: "🖼️" },
     { id: "alerts", label: "Alerts", icon: "🚨" },
     { id: "analytics", label: "Analytics", icon: "📈" },
     { id: "settings", label: "Settings", icon: "⚙️" },
   ];
 
-  const tabsToShow = tabs.filter(t => {
-    if (t.superOnly && !isSuperView) return false;
-    return true;
-  });
+  const tabsToShow = tabs.filter(t => !t.superOnly || isSuperView);
 
   const quickActions = [
     { label: "Generate Codes", icon: "🔑", onClick: () => setActiveTab("codes"), superOnly: true },
-    { label: "View Students", icon: "👥", onClick: () => setActiveTab("students") },
+    { label: "Add Course", icon: "📚", onClick: () => setActiveTab("courses") },
+    { label: "Add Instructor", icon: "🧑‍💼", onClick: () => setActiveTab("instructors") },
     { label: "Send Alert", icon: "🚨", onClick: () => setActiveTab("alerts") },
-    { label: "Settings", icon: "⚙️", onClick: () => setActiveTab("settings") },
+    { label: "View Students", icon: "👥", onClick: () => setActiveTab("students") },
+    { label: "Settings", icon: "⚙️", onClick: () => setActiveTab("settings"), superOnly: true },
   ];
 
   const renderTab = () => {
@@ -64,7 +70,11 @@ export default function AdminPage() {
       case "students": return <StudentsTab isSuper={isSuperView} />;
       case "codes": return isSuperView ? <CodesTab /> : <OverviewTab isSuper={false} />;
       case "tutors": return <TutorsTab />;
-      case "content": return <ContentTab />;
+      case "courses": return <CoursesTab isSuper={isSuperView} />;
+      case "instructors": return <InstructorsTab isSuper={isSuperView} />;
+      case "pages": return <ContentTab isSuper={isSuperView} />;
+      case "reviews": return <ReviewsTab isSuper={isSuperView} />;
+      case "media": return <MediaTab isSuper={isSuperView} />;
       case "alerts": return <AlertsTab isSuper={isSuperView} />;
       case "analytics": return <AnalyticsTab />;
       case "settings": return <SettingsTab isSuper={isSuperView} />;
@@ -100,7 +110,7 @@ export default function AdminPage() {
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
               }}>
-                {isSuperView ? "⭐ Super Admin" : "Admin"}
+                {isSuperView ? "⭐ Super Admin" : "🛡️ Admin"}
               </span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -218,24 +228,24 @@ export default function AdminPage() {
                 onClick={() => setActiveTab(t.id)}
                 style={{
                   flex: 1,
-                  minWidth: "90px",
-                  padding: "10px 12px",
+                  minWidth: "80px",
+                  padding: "10px 10px",
                   borderRadius: "8px",
                   border: "none",
                   background: activeTab === t.id ? "#0B192C" : "transparent",
                   color: activeTab === t.id ? "#fff" : "#64748b",
                   fontWeight: activeTab === t.id ? 700 : 500,
-                  fontSize: "0.8rem",
+                  fontSize: "0.75rem",
                   cursor: "pointer",
                   transition: "all 0.15s",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: "6px",
+                  gap: "4px",
                   whiteSpace: "nowrap",
                 }}
               >
-                <span style={{ fontSize: "1rem" }}>{t.icon}</span> {t.label}
+                <span style={{ fontSize: "0.9rem" }}>{t.icon}</span> {t.label}
               </button>
             ))}
           </div>
