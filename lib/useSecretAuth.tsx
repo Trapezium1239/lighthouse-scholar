@@ -241,6 +241,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         chatMsg={chatMsg}
         busy={busy}
         onSend={handleChat}
+        authed={isAdmin || isSuper}
       />
     </React.Fragment>
   );
@@ -255,6 +256,7 @@ function FloatingChat({
   chatMsg,
   busy,
   onSend,
+  authed,
 }: {
   hidden: boolean;
   chatOpen: boolean;
@@ -264,6 +266,7 @@ function FloatingChat({
   chatMsg: string | null;
   busy: boolean;
   onSend: () => void;
+  authed?: boolean;
 }) {
   if (hidden) return null;
   return (
@@ -317,7 +320,7 @@ function FloatingChat({
               color: "#fff",
             }}
           >
-            <span style={{ fontWeight: 700, fontSize: "0.85rem" }}>Chat</span>
+            <span style={{ fontWeight: 700, fontSize: "0.85rem" }}>{authed ? "📢 Broadcast" : "Chat"}</span>
             <button
               onClick={() => setChatOpen(false)}
               aria-label="Close chat"
@@ -347,7 +350,7 @@ function FloatingChat({
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && onSend()}
-              placeholder="Type a message…"
+              placeholder={authed ? "Type a message to broadcast for 24 hours…" : "Type a message…"}
               style={{
                 flex: 1,
                 padding: "10px 12px",

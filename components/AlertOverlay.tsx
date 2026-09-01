@@ -3,73 +3,98 @@ import { useEffect, useState, useCallback, useRef } from "react";
 
 type AlertData = { active: boolean; message?: string; createdAt?: string; expiresAt?: string; remainingMs?: number };
 
-export default function AlertOverlay(){
+/**
+ * Visitor-facing alert display.
+ * Drops down as a slim banner from the top of every page while an alert is
+ * live (max 24h). Never blocks content or interaction. Can be minimized to a
+ * small pulsing pill (bottom-left) that is easy to spot but stays out of the
+ * way — click it to re-open the banner.
+ */
+export default function AlertOverlay() {
   const [alert, setAlert] = useState<AlertData | null>(null);
-  const [visible, setVisible] = useState(false);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [minimized, setMinimized] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const fetchAlert = useCallback(async ()=>{
-    try{
+  const fetchAlert = useCallback(async () => {
+    try {
       const res = await fetch("/api/alert", { cache: "no-store" });
       const data = await res.json() as AlertData;
-      if(data.active && data.message){
-        setAlert(data);
-        setVisible(true);
-        // auto-hide after 8s but will reappear in 5s
-        if(timeoutRef.current) clearTimeout(timeoutRef.current);
-        timeoutRef.current = setTimeout(()=> setVisible(false), 8000);
-      } else {
-        setAlert(null);
-        setVisible(false);
-      }
-    }catch{}
-  },[]);
+      setAlert(data.active && data.message ? data : null);
+    } catch { /* keep previous state on network hiccup */ }
+  }, []);
 
-  useEffect(()=>{
+  useEffect(() => {
     fetchAlert();
-    // poll every 30s for new/expired alert
-    const poll = setInterval(fetchAlert, 30000);
-    return ()=> clearInterval(poll);
-  },[fetchAlert]);
+    pollRef.current = setInterval(fetchAlert, 30000); // pick up new/expired alerts
+    const tick = setInterval(() => setNow(Date.now()), 30000); // refresh countdown
+    return () => { if (pollRef.current) clearInterval(pollRef.current); clearInterval(tick); };
+  }, [fetchAlert]);
 
-  useEffect(()=>{
-    if(!alert?.active) return;
-    // HARD TO IGNORE: reappear every 5 seconds you are on site
-    if(intervalRef.current) clearInterval(intervalRef.current);
-    intervalRef.current = setInterval(()=>{
-      setVisible(true);
-      if(timeoutRef.current) clearTimeout(timeoutRef.current);
-      timeoutRef.current = setTimeout(()=> setVisible(false), 8000);
-      // subtle vibration if supported
-      try{ (navigator as any).vibrate?.([200,100,200]); }catch{}
-    }, 5000);
-    return ()=>{
-      if(intervalRef.current) clearInterval(intervalRef.current);
-      if(timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  },[alert]);
+  if (!alert?.active || !alert.message) return null;
 
-  if(!alert?.active || !visible) return null;
+  const remainingMs = alert.expiresAt ? new Date(alert.expiresAt).getTime() - now : 0;
+  const hoursLeft = Math.max(0, Math.floor(remainingMs / 3600000));
+  const minsLeft = Math.max(0, Math.floor((remainingMs % 3600000) / 60000));
+  const liveLabel = hoursLeft > 0 ? `Live for ${hoursLeft}h ${minsLeft}m` : `Live for ${minsLeft}m`;
 
+  // Minimized: small pulsing pill, bottom-left (chat bubble is bottom-right)
+  if (minimized) {
+    return (
+      <button
+        onClick={() => setMinimized(false)}
+        aria-label="Show announcement"
+        style={{
+          position: "fixed", bottom: 20, left: 20, width: 46, height: 46,
+          borderRadius: "50%", border: "2px solid #fff",
+          background: "linear-gradient(135deg,#dc2626,#b91c1c)", color: "#fff",
+          fontSize: "1.15rem", cursor: "pointer", zIndex: 900,
+          boxShadow: "0 6px 18px rgba(220,38,38,0.45)",
+        }}
+      >
+        📢
+        <span style={{
+          position: "absolute", top: -2, right: -2, width: 12, height: 12,
+          borderRadius: "50%", background: "#fbbf24", border: "2px solid #fff",
+        }} />
+      </button>
+    );
+  }
+
+  // Expanded: slim drop-down banner, top of screen, non-blocking
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-pulse" style={{animationDuration:"1.5s"}}>
-      <div className="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-4 border-red-500" style={{boxShadow:"0 0 0 8px rgba(239,68,68,0.3), 0 25px 50px rgba(0,0,0,0.5)"}}>
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red-600 text-white px-4 py-1 rounded-full text-xs font-black tracking-widest flex items-center gap-2">
-          <span className="w-2 h-2 bg-white rounded-full animate-ping"></span>
-          URGENT ALERT — DO NOT IGNORE
-        </div>
-        <div className="text-center mt-3">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl">⚠️</div>
-          <p className="text-gray-900 font-bold text-lg leading-snug whitespace-pre-wrap">{alert.message}</p>
-          <p className="text-xs text-gray-400 mt-3">Posted {alert.createdAt ? new Date(alert.createdAt).toLocaleString() : ""} • Expires {alert.expiresAt ? new Date(alert.expiresAt).toLocaleString() : ""} • Reappears every 5s for 24h</p>
+    <div style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 900 }}>
+      <style>{`@keyframes alertDrop{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}`}</style>
+      <div
+        style={{
+          animation: "alertDrop 0.45s ease-out",
+          background: "linear-gradient(90deg,#b91c1c,#dc2626,#b91c1c)",
+          color: "#fff",
+          boxShadow: "0 4px 18px rgba(0,0,0,0.25)",
+          borderBottom: "2px solid rgba(255,255,255,0.25)",
+        }}
+      >
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "10px 44px 10px 16px", display: "flex", alignItems: "center", gap: 12, position: "relative" }}>
+          <span style={{ fontSize: "1.3rem", flexShrink: 0 }}>📢</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: "0.6rem", fontWeight: 900, letterSpacing: "0.14em", opacity: 0.85, textTransform: "uppercase" }}>
+              Announcement · {liveLabel}
+            </div>
+            <div style={{ fontWeight: 700, fontSize: "0.9rem", lineHeight: 1.35, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+              {alert.message}
+            </div>
+          </div>
           <button
-            onClick={()=> setVisible(false)}
-            className="mt-4 w-full bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-red-700"
+            onClick={() => setMinimized(true)}
+            aria-label="Minimize announcement"
+            style={{
+              position: "absolute", top: 8, right: 10, width: 28, height: 28,
+              borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.18)",
+              color: "#fff", fontSize: "0.85rem", cursor: "pointer", flexShrink: 0,
+            }}
           >
-            I Understand — Dismiss (will reappear in 5s)
+            ✕
           </button>
-          <p className="text-xs text-gray-400 mt-2">This alert is shown on every page. Super admin can remove it via /admin/alerts.</p>
         </div>
       </div>
     </div>

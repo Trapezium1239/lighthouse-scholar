@@ -1,4 +1,5 @@
 ﻿"use client";
+import { TrashIcon, SaveIcon, CloseIcon } from '@/components/icons';
 import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 import { PageContent, PageSection } from "@/types";
@@ -119,7 +120,7 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
               }} style={{ marginTop: "8px", padding: "6px 12px", background: "#f3f4f6", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 600, border: "1px dashed #d1d5db", cursor: "pointer" }}>+ Add Section</button>
             )}
           </div>
-          <button onClick={save} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: saving ? 0.6 : 1 }}>{saving ? "Saving..." : isNew ? "Create Page" : "Save Changes"}</button>
+          <button onClick={save} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: saving ? 0.6 : 1 }}><SaveIcon width={12} height={12} style={{ display: "inline", verticalAlign: "-1px", marginRight: 4 }} />{saving ? "Saving..." : isNew ? "Create Page" : "Save Changes"}</button>
         </div>
       </div>
     );
@@ -158,7 +159,7 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
                   <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
                     {isSuper && <button onClick={() => { setEditing(p); setIsNew(false); }} style={editBtn}>Edit</button>}
                     <button onClick={() => togglePublish(p)} style={{ ...editBtn, background: p.isPublished ? "#fef3c7" : "#dcfce7" }}>{p.isPublished ? "Unpublish" : "Publish"}</button>
-                    {isSuper && <button onClick={() => remove(p.id)} style={deleteBtn}>Delete</button>}
+                    {isSuper && <button onClick={() => remove(p.id)} style={deleteBtn}><TrashIcon width={12} height={12} style={{ display: "inline", verticalAlign: "-1px", marginRight: 3 }} />Delete</button>}
                   </div>
                 </td>
               </tr>

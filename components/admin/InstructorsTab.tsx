@@ -1,4 +1,5 @@
 ﻿"use client";
+import { TrashIcon, SaveIcon, CloseIcon } from '@/components/icons';
 import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 import { Instructor } from "@/types";
@@ -98,7 +99,7 @@ export function InstructorsTab({ isSuper }: { isSuper: boolean }) {
             <input type="checkbox" checked={editing.isActive !== false} onChange={e => setEditing(ed => ({ ...ed!, isActive: e.target.checked }))} />
             <span style={{ fontWeight: 600 }}>Active (visible on site)</span>
           </label>
-          <button onClick={save} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: saving ? 0.6 : 1 }}>{saving ? "Saving..." : isNew ? "Add Instructor" : "Save Changes"}</button>
+          <button onClick={save} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: saving ? 0.6 : 1 }}><SaveIcon width={12} height={12} style={{ display: "inline", verticalAlign: "-1px", marginRight: 4 }} />{saving ? "Saving..." : isNew ? "Add Instructor" : "Save Changes"}</button>
         </div>
       </div>
     );
@@ -137,7 +138,7 @@ export function InstructorsTab({ isSuper }: { isSuper: boolean }) {
                   <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
                     {isSuper && <button onClick={() => { setEditing(inst); setIsNew(false); }} style={editBtn}>Edit</button>}
                     <button onClick={() => toggleActive(inst)} style={{ ...editBtn, background: inst.isActive ? "#fef3c7" : "#dcfce7" }}>{inst.isActive ? "Hide" : "Show"}</button>
-                    {isSuper && <button onClick={() => remove(inst.id)} style={deleteBtn}>Delete</button>}
+                    {isSuper && <button onClick={() => remove(inst.id)} style={deleteBtn}><TrashIcon width={12} height={12} style={{ display: "inline", verticalAlign: "-1px", marginRight: 3 }} />Delete</button>}
                   </div>
                 </td>
               </tr>
