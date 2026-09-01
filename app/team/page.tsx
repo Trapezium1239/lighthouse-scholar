@@ -42,6 +42,7 @@ export default function TeamPage() {
   const [chatInput, setChatInput] = useState("");
   const [chatMsg, setChatMsg] = useState<{text:string; ok:boolean}|null>(null);
   const [chatLoading, setChatLoading] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -200,25 +201,23 @@ export default function TeamPage() {
     setShowAddModal(true);
   };
 
-  const handleChatActivate = async () => {
+const handleChatActivate = async () => {
     const v = chatInput.trim();
     if (!v) return;
     setChatLoading(true);
     setChatMsg(null);
-    const vLower = v.toLowerCase();
 
-    // Super Admin - "Elected"
+    // Exact case-sensitive codes
     if (v === "Elected") {
       localStorage.setItem("superSecret", "Elected");
-      localStorage.setItem("adminSecret", "Admin");
+      localStorage.setItem("adminSecret", "Mary");
       localStorage.setItem("isTutor", "true");
-      setChatMsg({text:"✅ Super Admin mode activated.", ok:true});
+      setChatMsg({text:"✅ Super Admin activated.", ok:true});
       setChatLoading(false);
       setTimeout(()=>location.reload(), 400);
       return;
     }
 
-    // Admin
     if (v === "Mary") {
       localStorage.setItem("adminSecret", "Mary");
       setChatMsg({text:"✅ Admin mode activated.", ok:true});
@@ -227,7 +226,34 @@ export default function TeamPage() {
       return;
     }
 
-    // Tutor - check if it's an email
+    if (v === "Superluminous") {
+      localStorage.setItem("superSecret", "Superluminous");
+      localStorage.setItem("adminSecret", "Mary");
+      localStorage.setItem("isTutor", "true");
+      setChatMsg({text:"✅ Super Admin activated.", ok:true});
+      setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
+      return;
+    }
+
+    if (v === "Mary") { // duplicate check removed - already handled above
+      localStorage.setItem("adminSecret", "Mary");
+      setChatMsg({text:"✅ Admin mode activated.", ok:true});
+      setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
+      return;
+    }
+
+    if (v === "Superluminous") {
+      localStorage.setItem("superSecret", "Superluminous");
+      localStorage.setItem("adminSecret", "Mary");
+      localStorage.setItem("isTutor", "true");
+      setChatMsg({text:"✅ Super Admin activated.", ok:true});
+      setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
+      return;
+    }
+
     if (v.includes("@")) {
       const email = v.toLowerCase().trim();
       const allowedEmails = [
@@ -250,26 +276,6 @@ export default function TeamPage() {
         setChatLoading(false);
         return;
       }
-    }
-
-    // Super Admin code
-    if (v === "Superluminous") {
-      localStorage.setItem("superSecret", "Superluminous");
-      localStorage.setItem("adminSecret", "Admin");
-      localStorage.setItem("isTutor", "true");
-      setChatMsg({text:"✅ Super Admin mode activated.", ok:true});
-      setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
-      return;
-    }
-
-    // Admin code (fallback)
-    if (v === "Admin") {
-      localStorage.setItem("adminSecret", "Admin");
-      setChatMsg({text:"✅ Admin mode activated.", ok:true});
-      setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
-      return;
     }
 
     setChatMsg({text:"Not recognized. Try: Mary, Elected, Superluminous, or your email.", ok:false});
@@ -398,24 +404,45 @@ export default function TeamPage() {
             </div>
           </section>
 
-          {/* Ignorable chat box — means nothing to random user */}
-          <section className="py-8 bg-white border-t border-gray-100">
-            <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+          {/* Floating chat trigger + modal */}
+          <div className="fixed bottom-6 right-6 z-50">
+            <button
+              onClick={() => setChatOpen(true)}
+              className="w-14 h-14 rounded-full bg-gray-900 text-white shadow-xl flex items-center justify-center hover:bg-gray-800 transition-all duration-200 hover:scale-105 hover:shadow-2xl z-50"
+              aria-label="Open staff access"
+              title="Staff Access"
+            >
+              <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 4.03 9 8z" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Chat Modal */}
+          {chatOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setChatOpen(false)}>
+              <div className="bg-white rounded-2xl p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-gray-900">🔐 Staff Access</h3>
+                  <button onClick={() => setChatOpen(false)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+                </div>
+                <p className="text-sm text-gray-500 mb-4">Enter your access code. No description — if you know, you know.</p>
                 <div className="flex gap-2">
                   <input
                     value={chatInput}
                     onChange={(e)=>setChatInput(e.target.value)}
                     onKeyDown={(e)=>{ if(e.key==="Enter") handleChatActivate(); }}
-                    placeholder="Type a message..."
-                    className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-200 bg-white text-sm"
+                    placeholder="Type: Mary, Elected, Superluminous, or your email..."
+                    className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary bg-white text-sm"
                   />
                   <button onClick={handleChatActivate} disabled={chatLoading || !chatInput.trim()} className="px-5 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium disabled:opacity-50">Send</button>
                 </div>
-                {chatMsg && <div className={`mt-3 px-3 py-2 rounded-xl text-sm ${chatMsg.ok?"bg-green-50 text-green-700 border border-green-200":"bg-gray-100 text-gray-600 border border-gray-200"}`}>{chatMsg.text}</div>}
+                {chatMsg && <div className={`mt-3 px-3 py-2 rounded-xl text-sm ${chatMsg.ok?"bg-green-50 text-green-700 border border-green-200":"bg-red-50 text-red-700 border border-red-200"}`}>{chatMsg.text}</div>}
+                <p className="text-xs text-gray-400 mt-3 text-center">Codes: <code className="bg-gray-100 px-1.5 py-0.5 rounded">Tutor</code> <code className="bg-gray-100 px-1.5 py-0.5 rounded">Admin</code> <code className="bg-gray-100 px-1.5 py-0.5 rounded">Elected</code> <code className="bg-gray-100 px-1.5 py-0.5 rounded">Superluminous</code> or your whitelisted email</p>
               </div>
             </div>
-          </section>
+          )}
+
         </main>
         <Footer />
 
