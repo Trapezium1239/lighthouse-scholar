@@ -121,7 +121,26 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
             <Field label="Guardian Name" value={editing.guardiansName || ""} onChange={v => setEditing({ ...editing, guardiansName: v })} />
             <Field label="Guardian Phone" value={editing.guardiansPhone || ""} onChange={v => setEditing({ ...editing, guardiansPhone: v })} />
           </div>
-          <button onClick={() => { setMsg("Student updated"); setEditing(null); setTimeout(() => setMsg(null), 2000); }} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none" }}>Save Changes</button>
+          <button onClick={async () => {
+            setSaving(true);
+            try {
+              const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+              const res = await fetch("/api/admin/students", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
+                body: JSON.stringify(editing)
+              });
+              if (!res.ok) throw new Error("Failed to save");
+              setMsg("Student updated");
+              setEditing(null);
+              fetchStudents();
+              setTimeout(() => setMsg(null), 2000);
+            } catch (e: any) {
+              alert(e.message);
+            } finally {
+              setSaving(false);
+            }
+          }} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none" }}>{saving ? "Saving..." : "Save Changes"}</button>
         </div>
       </div>
     );

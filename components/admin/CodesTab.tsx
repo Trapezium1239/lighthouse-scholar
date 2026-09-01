@@ -1,6 +1,24 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 
+// Helper to get auth headers
+function getAuthHeaders(): HeadersInit {
+  const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+  return { "Content-Type": "application/json", Authorization: `Bearer ${secret}` };
+}
+
+// Map API code object to component-friendly format
+function mapCode(c: any) {
+  return {
+    code: c.Code || "",
+    createdAt: c.CreatedAt || "",
+    expiresAt: c.ExpiresAt || "",
+    used: c.Used || false,
+    isSuper: c.IsSuper || false,
+    usedBy: c["UsedBy Phone"] || "",
+  };
+}
+
 export function CodesTab() {
   const [codes, setCodes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -10,10 +28,11 @@ export function CodesTab() {
   const fetchCodes = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/codes", { cache: "no-store" });
+      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const res = await fetch("/api/admin/codes", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        setCodes(data.codes || []);
+        setCodes((data.codes || []).map(mapCode));
       }
     } catch { }
     finally { setLoading(false); }
@@ -26,7 +45,7 @@ export function CodesTab() {
     try {
       const res = await fetch("/api/admin/codes/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ count, expiryHours })
       });
       const j = await res.json();
@@ -42,7 +61,7 @@ export function CodesTab() {
     try {
       const res = await fetch("/api/admin/codes/revoke", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ code })
       });
       if (!res.ok) throw new Error("Failed");
@@ -55,7 +74,7 @@ export function CodesTab() {
     try {
       const res = await fetch("/api/admin/codes/extend", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ code, hours })
       });
       if (!res.ok) throw new Error("Failed");
@@ -65,7 +84,8 @@ export function CodesTab() {
   };
 
   const printCodes = async () => {
-    const res = await fetch("/api/admin/export/codes");
+    const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+    const res = await fetch("/api/admin/export/codes", { headers: { Authorization: `Bearer ${secret}` } });
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

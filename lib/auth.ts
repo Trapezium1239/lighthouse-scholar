@@ -1,12 +1,12 @@
 import { NextRequest } from "next/server";
 
-const ADMIN_CODES = ["Admin", "Mary"];
-const SUPER_CODES = ["Superluminous", "Elected"];
-const TUTOR_CODES = ["Tutor"];
-
-function isValidCode(code: string, validCodes: string[]): boolean {
-  return validCodes.includes(code);
-}
+/**
+ * Server-side auth helpers
+ * 
+ * SECURITY NOTE: All auth codes should be set via environment variables.
+ * Hardcoded codes have been removed for security. Set ADMIN_SECRET and
+ * SUPER_ADMIN_SECRET in your .env.local and Vercel dashboard.
+ */
 
 export function checkAuth(request: NextRequest): boolean {
   const auth = request.headers.get("Authorization") || "";
@@ -15,13 +15,9 @@ export function checkAuth(request: NextRequest): boolean {
   const adminSecret = process.env.ADMIN_SECRET || "";
   const superSecret = process.env.SUPER_ADMIN_SECRET || "";
   
-  // Check against environment secrets first
+  // Check against environment secrets only
   if (adminSecret && token === adminSecret) return true;
   if (superSecret && token === superSecret) return true;
-  
-  // Check against simple codes
-  if (ADMIN_CODES.includes(token)) return true;
-  if (SUPER_CODES.includes(token)) return true;
   
   return false;
 }
@@ -33,7 +29,6 @@ export function checkSuperAuth(request: NextRequest): boolean {
   const superSecret = process.env.SUPER_ADMIN_SECRET || "";
   
   if (superSecret && token === superSecret) return true;
-  if (SUPER_CODES.includes(token)) return true;
   
   return false;
 }
@@ -50,10 +45,10 @@ export function getSecretFromToken(token: string): { isAdmin: boolean; isSuper: 
   const superSecret = process.env.SUPER_ADMIN_SECRET || "";
   const adminSecret = process.env.ADMIN_SECRET || "";
   
-  if (token === superSecret || SUPER_CODES.includes(token)) {
+  if (token === superSecret) {
     return { isAdmin: true, isSuper: true, secret: token };
   }
-  if (token === adminSecret || ADMIN_CODES.includes(token)) {
+  if (token === adminSecret) {
     return { isAdmin: true, isSuper: false, secret: token };
   }
   return { isAdmin: false, isSuper: false, secret: token };

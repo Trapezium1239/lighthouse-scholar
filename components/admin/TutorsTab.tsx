@@ -1,6 +1,12 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 
+// Helper to get auth headers
+function getAuthHeaders(): HeadersInit {
+  const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+  return { "Content-Type": "application/json", Authorization: `Bearer ${secret}` };
+}
+
 export function TutorsTab() {
   const [tutors, setTutors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -10,7 +16,8 @@ export function TutorsTab() {
   const fetchTutors = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/tutors", { cache: "no-store" });
+      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const res = await fetch("/api/admin/tutors", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setTutors(data.tutors || []);
@@ -26,7 +33,7 @@ export function TutorsTab() {
     try {
       const res = await fetch("/api/admin/tutors", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ email: newEmail.trim() })
       });
       const j = await res.json();
@@ -42,7 +49,7 @@ export function TutorsTab() {
     try {
       const res = await fetch("/api/admin/tutors", {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ email })
       });
       if (!res.ok) throw new Error("Failed");
@@ -55,7 +62,7 @@ export function TutorsTab() {
     try {
       const res = await fetch("/api/admin/tutors/promote", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ email })
       });
       if (!res.ok) throw new Error("Failed");

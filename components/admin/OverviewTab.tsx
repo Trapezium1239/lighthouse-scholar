@@ -1,6 +1,12 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 
+// Helper to get auth headers
+function getAuthHeaders(): HeadersInit {
+  const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+  return { "Content-Type": "application/json", Authorization: `Bearer ${secret}` };
+}
+
 export function OverviewTab({ isSuper }: { isSuper: boolean }) {
   const [stats, setStats] = useState<any>({});
   const [recent, setRecent] = useState<any[]>([]);
@@ -8,7 +14,8 @@ export function OverviewTab({ isSuper }: { isSuper: boolean }) {
 
   const fetchData = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/stats", { cache: "no-store" });
+      const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
+      const res = await fetch("/api/admin/stats", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setStats(data.stats || {});
@@ -97,21 +104,29 @@ export function OverviewTab({ isSuper }: { isSuper: boolean }) {
         flexWrap: "wrap",
       }}>
         <button
-          onClick={() => window.location.href = "/admin?tab=codes"}
-          style={{ ...primaryBtn, display: "flex", alignItems: "center", gap: "6px" }}
-        >🔑 Generate Codes</button>
-        <button
-          onClick={() => window.location.href = "/admin?tab=alerts"}
+          onClick={async () => {
+            const message = prompt("Enter alert message:");
+            if (!message) return;
+            const res = await fetch("/api/alert", { method: "POST", headers: getAuthHeaders(), body: JSON.stringify({ message }) });
+            if (res.ok) alert("Alert posted!");
+            else alert("Failed to post alert");
+          }}
           style={{ ...primaryBtn, display: "flex", alignItems: "center", gap: "6px" }}
         >🚨 Post Alert</button>
         {isSuper && (
           <>
             <button
-              onClick={async () => { await fetch("/api/admin/maintenance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: true }) }); }}
+              onClick={async () => {
+                const res = await fetch("/api/admin/maintenance", { method: "POST", headers: getAuthHeaders(), body: JSON.stringify({ enabled: true }) });
+                if (res.ok) alert("Maintenance mode toggled!");
+              }}
               style={{ ...outlineBtn, display: "flex", alignItems: "center", gap: "6px" }}
             >⚡ Toggle Maintenance</button>
             <button
-              onClick={async () => { await fetch("/api/admin/cache", { method: "POST" }); }}
+              onClick={async () => {
+                const res = await fetch("/api/admin/cache", { method: "POST", headers: getAuthHeaders() });
+                if (res.ok) alert("Cache purged!");
+              }}
               style={{ ...outlineBtn, display: "flex", alignItems: "center", gap: "6px" }}
             >🗑️ Purge Cache</button>
           </>
