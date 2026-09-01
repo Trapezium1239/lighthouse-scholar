@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState, useEffect } from "react";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 
@@ -22,7 +22,7 @@ export default function AdminAlertsPage(){
   async function sendAlert(){
     if(!message.trim()){ setStatus("Enter a message."); return; }
     const secret = localStorage.getItem("superSecret") || localStorage.getItem("adminSecret") || "";
-    if(!secret){ setStatus("Not authenticated — use Team chat: Admin / Superluminous, or login via 5/8 taps."); return; }
+    if(!secret){ setStatus("Not authenticated."); return; }
     setSending(true);
     try{
       const r=await fetch("/api/alert",{method:"POST",headers:{"Content-Type":"application/json", Authorization:`Bearer ${secret}`}, body: JSON.stringify({message: message.trim()})});
@@ -36,7 +36,7 @@ export default function AdminAlertsPage(){
   }
   async function deleteAlert(){
     const secret = localStorage.getItem("superSecret") || "";
-    if(!secret){ setStatus("Only super can delete — use Superluminous code."); return; }
+    if(!secret){ setStatus("Not authorized."); return; }
     try{
       const r=await fetch("/api/alert",{method:"DELETE",headers:{Authorization:`Bearer ${secret}`}});
       const j=await r.json();
@@ -50,8 +50,8 @@ export default function AdminAlertsPage(){
     return (
       <main style={{maxWidth:600,margin:"0 auto",padding:"3rem 14px",textAlign:"center"}}>
         <h1 style={{fontSize:"1.6rem",fontWeight:800,color:"#0B192C"}}>Admin Alerts</h1>
-        <p style={{color:"#6b7280",marginTop:8}}>This page is for admin/super only. Go to <strong>Team</strong> → bottom chat → type <code>Admin</code> or <code>Superluminous</code> to unlock.</p>
-        <a href="/team" style={{display:"inline-block",marginTop:16,padding:"10px 16px",background:"#0B192C",color:"#fff",borderRadius:10,fontWeight:700}}>Go to Team → Chat Box</a>
+        <p style={{color:"#6b7280",marginTop:8}}>This page is for admin/super only.</p>
+        <a href="/team" style={{display:"inline-block",marginTop:16,padding:"10px 16px",background:"#0B192C",color:"#fff",borderRadius:10,fontWeight:700}}>Go to Team</a>
       </main>
     );
   }
@@ -78,7 +78,7 @@ export default function AdminAlertsPage(){
           {sending?"Sending…": isSuper ? "🚀 Send Everywhere (Super) — 24h" : "Send Everywhere (Admin) — 24h"}
         </button>
         {status&&<div style={{marginTop:10,padding:"10px 12px",borderRadius:10,background:status.startsWith("✅")?"#dcfce7":"#fef3c7",color:status.startsWith("✅")?"#166534":"#92400e",fontSize:".85rem"}}>{status}</div>}
-        <p style={{fontSize:".75rem",color:"#9ca3af",marginTop:8}}>Tip: You must be logged in via Team chat (<code>Admin</code> or <code>Superluminous</code>) before sending. Super’s alert cannot be removed by admin.</p>
+        
       </div>
     </main>
   );

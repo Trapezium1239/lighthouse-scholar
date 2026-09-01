@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useSyncExternalStore } from "react";
 
@@ -195,7 +195,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowModal(false)}>
           <div className="bg-white rounded-xl p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold text-gray-900 mb-2">Admin Access</h2>
-            <p className="text-gray-500 mb-4">Enter the admin secret to enable Admin Mode. <span className="text-xs text-gray-400">Discreet: 5 taps on logo or type “luminous”.</span></p>
+            <p className="text-gray-500 mb-4">Enter the admin secret.</p>
             <input
               type="password"
               value={inputSecret}
@@ -227,7 +227,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowSuperModal(false)}>
           <div className="bg-white rounded-xl p-6 w-full max-w-md border-2 border-amber-300" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold text-gray-900 mb-2">Super Admin Access</h2>
-            <p className="text-gray-500 mb-4">Enter the super secret. <span className="text-xs text-amber-600">Discreet: 8 taps on logo or type “superluminous” or visit /super → isolated from 999… paygate code.</span></p>
+            <p className="text-gray-500 mb-4">Enter the super admin secret.</p>
             <input
               type="password"
               value={inputSuper}

@@ -236,24 +236,6 @@ const handleChatActivate = async () => {
       return;
     }
 
-    if (v === "Mary") { // duplicate check removed - already handled above
-      localStorage.setItem("adminSecret", "Mary");
-      setChatMsg({text:"✅ Admin mode activated.", ok:true});
-      setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
-      return;
-    }
-
-    if (v === "Superluminous") {
-      localStorage.setItem("superSecret", "Superluminous");
-      localStorage.setItem("adminSecret", "Mary");
-      localStorage.setItem("isTutor", "true");
-      setChatMsg({text:"✅ Super Admin activated.", ok:true});
-      setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
-      return;
-    }
-
     if (v.includes("@")) {
       const email = v.toLowerCase().trim();
       const allowedEmails = [
@@ -278,7 +260,7 @@ const handleChatActivate = async () => {
       }
     }
 
-    setChatMsg({text:"Not recognized. Try: Mary, Elected, Superluminous, or your email.", ok:false});
+    setChatMsg({text:"Not recognized.", ok:false});
     setChatLoading(false);
   };
 
@@ -426,19 +408,19 @@ const handleChatActivate = async () => {
                   <h3 className="text-lg font-bold text-gray-900">🔐 Staff Access</h3>
                   <button onClick={() => setChatOpen(false)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
                 </div>
-                <p className="text-sm text-gray-500 mb-4">Enter your access code. No description — if you know, you know.</p>
+                <p className="text-sm text-gray-500 mb-4">Enter your access code.</p>
                 <div className="flex gap-2">
                   <input
                     value={chatInput}
                     onChange={(e)=>setChatInput(e.target.value)}
                     onKeyDown={(e)=>{ if(e.key==="Enter") handleChatActivate(); }}
-                    placeholder="Type: Mary, Elected, Superluminous, or your email..."
+                    placeholder="Enter code..."
                     className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary bg-white text-sm"
                   />
                   <button onClick={handleChatActivate} disabled={chatLoading || !chatInput.trim()} className="px-5 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium disabled:opacity-50">Send</button>
                 </div>
                 {chatMsg && <div className={`mt-3 px-3 py-2 rounded-xl text-sm ${chatMsg.ok?"bg-green-50 text-green-700 border border-green-200":"bg-red-50 text-red-700 border border-red-200"}`}>{chatMsg.text}</div>}
-                <p className="text-xs text-gray-400 mt-3 text-center">Codes: <code className="bg-gray-100 px-1.5 py-0.5 rounded">Tutor</code> <code className="bg-gray-100 px-1.5 py-0.5 rounded">Admin</code> <code className="bg-gray-100 px-1.5 py-0.5 rounded">Elected</code> <code className="bg-gray-100 px-1.5 py-0.5 rounded">Superluminous</code> or your whitelisted email</p>
+
               </div>
             </div>
           )}

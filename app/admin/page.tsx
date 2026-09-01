@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
-import { AdminTabs } from "@/components/admin/AdminTabs";
 import { OverviewTab } from "@/components/admin/OverviewTab";
 import { StudentsTab } from "@/components/admin/StudentsTab";
 import { CodesTab } from "@/components/admin/CodesTab";
@@ -14,24 +13,32 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export default function AdminPage() {
-  const { isAdmin, isSuper } = useSecretAuth();
+  const { isAdmin, isSuper, login, loginSuper, logout } = useSecretAuth();
   const [activeTab, setActiveTab] = useState<string>("overview");
-  const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"super" | "admin" | "tutor">("super");
+
+  useEffect(() => {
+    if (isSuper) setViewMode("super");
+    else if (isAdmin) setViewMode("admin");
+  }, [isSuper, isAdmin]);
 
   if (!isAdmin && !isSuper) {
     return (
       <main style={{ maxWidth: 600, margin: "0 auto", padding: "3rem 14px", textAlign: "center" }}>
         <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#0B192C" }}>Admin Dashboard</h1>
-        <p style={{ color: "#6b7280", marginTop: 8 }}>This page is for admin/super only. Go to <strong>Team</strong> → bottom chat → type <code>Admin</code> or <code>Superluminous</code> to unlock.</p>
-        <a href="/team" style={{ display: "inline-block", marginTop: 16, padding: "10px 16px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 700 }}>Go to Team → Chat Box</a>
+        <p style={{ color: "#6b7280", marginTop: 8 }}>This page is for admin/super only.</p>
+        <a href="/team" style={{ display: "inline-block", marginTop: 16, padding: "10px 16px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 700 }}>Go to Team</a>
       </main>
     );
   }
 
+  const isSuperView = viewMode === "super";
+  const isTutorView = viewMode === "tutor";
+
   const tabs = [
     { id: "overview", label: "Overview", icon: "📊" },
-    { id: "students", label: "Students", icon: "👥" },
-    { id: "codes", label: "Codes", icon: "🔑" },
+    { id: "students", label: "Students", icon: "👥", superOnly: false },
+    { id: "codes", label: "Codes", icon: "🔑", superOnly: true },
     { id: "tutors", label: "Tutors", icon: "👨‍🏫" },
     { id: "content", label: "Content", icon: "📚" },
     { id: "alerts", label: "Alerts", icon: "🚨" },
@@ -40,50 +47,208 @@ export default function AdminPage() {
   ];
 
   const tabsToShow = tabs.filter(t => {
-    if (t.id === "codes" && !isSuper) return false;
+    if (t.superOnly && !isSuperView) return false;
     return true;
   });
 
+  const quickActions = [
+    { label: "Generate Codes", icon: "🔑", onClick: () => setActiveTab("codes"), superOnly: true },
+    { label: "View Students", icon: "👥", onClick: () => setActiveTab("students") },
+    { label: "Send Alert", icon: "🚨", onClick: () => setActiveTab("alerts") },
+    { label: "Settings", icon: "⚙️", onClick: () => setActiveTab("settings") },
+  ];
+
   const renderTab = () => {
     switch (activeTab) {
-      case "overview": return <OverviewTab isSuper={isSuper} />;
-      case "students": return <StudentsTab isSuper={isSuper} />;
-      case "codes": return <CodesTab />;
+      case "overview": return <OverviewTab isSuper={isSuperView} />;
+      case "students": return <StudentsTab isSuper={isSuperView} />;
+      case "codes": return isSuperView ? <CodesTab /> : <OverviewTab isSuper={false} />;
       case "tutors": return <TutorsTab />;
       case "content": return <ContentTab />;
-      case "alerts": return <AlertsTab isSuper={isSuper} />;
+      case "alerts": return <AlertsTab isSuper={isSuperView} />;
       case "analytics": return <AnalyticsTab />;
-      case "settings": return <SettingsTab isSuper={isSuper} />;
-      default: return <OverviewTab isSuper={isSuper} />;
+      case "settings": return <SettingsTab isSuper={isSuperView} />;
+      default: return <OverviewTab isSuper={isSuperView} />;
     }
   };
 
-  return (
-    <AdminLayout isAdmin={isAdmin} isSuper={isSuper} onLogout={() => {}}>
-      <div style={{ padding: "24px 14px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-          <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#0B192C" }}>Admin Dashboard {isSuper && <span style={{ background: "#fef3c7", color: "#92400e", padding: "2px 8px", borderRadius: "999px", fontSize: "0.7rem", fontWeight: 800, marginLeft: "8px" }}>SUPER</span>}</h1>
-          <div style={{ display: "flex", gap: "8px" }}>
-            <AdminTabs tabs={tabsToShow} activeTab={activeTab} onChange={setActiveTab} />
-          </div>
-        </div>
+  const handleLogout = () => {
+    localStorage.removeItem("adminSecret");
+    localStorage.removeItem("superSecret");
+    localStorage.removeItem("isTutor");
+    localStorage.removeItem("lia_tutor_email");
+    window.location.href = "/";
+  };
 
-        <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", overflow: "hidden" }}>
-          {renderTab()}
-        </div>
-      </div>
-    </AdminLayout>
-  );
-}
-
-// Layout wrapper
-function AdminLayout({ isAdmin, isSuper, onLogout, children }: { isAdmin: boolean; isSuper: boolean; onLogout: () => void; children: React.ReactNode }) {
   return (
     <>
       <Header />
-      <main style={{ minHeight: "100vh", background: "#f8fafc" }}>
-        <div style={{ maxWidth: "1400px", margin: "0 auto" }}>
-          {children}
+      <main style={{ minHeight: "100vh", background: "#f1f5f9" }}>
+        <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "20px 16px" }}>
+
+          {/* Top Bar */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#0B192C", margin: 0 }}>Dashboard</h1>
+              <span style={{
+                background: isSuperView ? "linear-gradient(135deg, #f59e0b, #d97706)" : "linear-gradient(135deg, #0B192C, #1e3a5f)",
+                color: "#fff",
+                padding: "4px 14px",
+                borderRadius: "999px",
+                fontSize: "0.65rem",
+                fontWeight: 800,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+              }}>
+                {isSuperView ? "⭐ Super Admin" : "Admin"}
+              </span>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Logged in as <strong style={{ color: "#0B192C" }}>{isSuperView ? "Super Admin" : "Admin"}</strong></span>
+              <button onClick={handleLogout} style={{
+                padding: "8px 16px",
+                borderRadius: "8px",
+                border: "1px solid #e2e8f0",
+                background: "#fff",
+                color: "#dc2626",
+                fontWeight: 600,
+                fontSize: "0.8rem",
+                cursor: "pointer",
+              }}>Logout</button>
+            </div>
+          </div>
+
+          {/* Super Admin Mode Switcher */}
+          {isSuper && (
+            <div style={{
+              display: "flex",
+              gap: "0",
+              background: "#fff",
+              borderRadius: "12px",
+              padding: "4px",
+              marginBottom: "20px",
+              border: "2px solid #e2e8f0",
+              maxWidth: "fit-content",
+            }}>
+              {[
+                { id: "super", label: "⭐ Super Admin", desc: "Full access" },
+                { id: "admin", label: "🛡️ Admin View", desc: "Standard access" },
+                { id: "tutor", label: "📚 Tutor View", desc: "Upload materials" },
+              ].map((mode) => (
+                <button
+                  key={mode.id}
+                  onClick={() => {
+                    if (mode.id === "tutor") {
+                      window.location.href = "/tutor";
+                    } else {
+                      setViewMode(mode.id as "super" | "admin");
+                      setActiveTab("overview");
+                    }
+                  }}
+                  style={{
+                    padding: "10px 20px",
+                    borderRadius: "8px",
+                    border: "none",
+                    background: viewMode === mode.id ? "#0B192C" : "transparent",
+                    color: viewMode === mode.id ? "#fff" : "#64748b",
+                    fontWeight: viewMode === mode.id ? 700 : 500,
+                    fontSize: "0.8rem",
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "2px",
+                  }}
+                >
+                  <span>{mode.label}</span>
+                  <span style={{ fontSize: "0.65rem", opacity: 0.7 }}>{mode.desc}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Quick Actions */}
+          <div style={{
+            display: "flex",
+            gap: "8px",
+            marginBottom: "20px",
+            flexWrap: "wrap",
+          }}>
+            {quickActions.filter(a => !a.superOnly || isSuperView).map((a, i) => (
+              <button
+                key={i}
+                onClick={a.onClick}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 16px",
+                  borderRadius: "8px",
+                  border: "1px solid #e2e8f0",
+                  background: "#fff",
+                  color: "#0B192C",
+                  fontWeight: 600,
+                  fontSize: "0.8rem",
+                  cursor: "pointer",
+                  transition: "all 0.15s",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "#0B192C"; e.currentTarget.style.color = "#fff"; e.currentTarget.style.borderColor = "#0B192C"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#0B192C"; e.currentTarget.style.borderColor = "#e2e8f0"; }}
+              >
+                <span>{a.icon}</span> {a.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Bar */}
+          <div style={{
+            display: "flex",
+            gap: "0",
+            background: "#fff",
+            borderRadius: "12px",
+            padding: "4px",
+            marginBottom: "20px",
+            border: "1px solid #e2e8f0",
+            overflowX: "auto",
+          }}>
+            {tabsToShow.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
+                style={{
+                  flex: 1,
+                  minWidth: "90px",
+                  padding: "10px 12px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: activeTab === t.id ? "#0B192C" : "transparent",
+                  color: activeTab === t.id ? "#fff" : "#64748b",
+                  fontWeight: activeTab === t.id ? 700 : 500,
+                  fontSize: "0.8rem",
+                  cursor: "pointer",
+                  transition: "all 0.15s",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <span style={{ fontSize: "1rem" }}>{t.icon}</span> {t.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Content */}
+          <div style={{
+            background: "#fff",
+            border: "1px solid #e2e8f0",
+            borderRadius: "12px",
+            overflow: "hidden",
+          }}>
+            {renderTab()}
+          </div>
         </div>
       </main>
       <Footer />
