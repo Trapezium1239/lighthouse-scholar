@@ -22,6 +22,18 @@ export default function TutorPage(){
 
   useEffect(()=>{
     if(isSuper){ setIsTutor(true); setMsg("★ Super Admin — bypass whitelist, can upload as any tutor."); return; }
+    
+    // Check if tutor mode was activated via chat box
+    const isTutorMode = localStorage.getItem("isTutor") === "true";
+    const savedEmail = localStorage.getItem("lia_tutor_email");
+    
+    if (isTutorMode && savedEmail) {
+      setEmail(savedEmail);
+      setIsTutor(true);
+      setMsg("✅ Tutor mode active from chat — you can upload.");
+      return;
+    }
+    
     const saved=localStorage.getItem("lia_tutor_email");
     if(saved){ setEmail(saved); checkWhitelist(saved); }
   },[isSuper]);

@@ -205,56 +205,74 @@ export default function TeamPage() {
     if (!v) return;
     setChatLoading(true);
     setChatMsg(null);
-    // Tutor activation — must provide a real email
-    const lower = v.toLowerCase();
-    if (lower === "tutor" || lower.startsWith("tutor:")) {
-      const email = lower === "tutor" ? "" : v.split(":").slice(1).join(":").trim();
-      if (!email || !email.includes("@")) {
-        setChatMsg({text:"Enter a real email: tutor:you@email.com", ok:false});
-        setChatLoading(false);
-        return;
-      }
-      localStorage.setItem("lia_tutor_email", email);
+    const vLower = v.toLowerCase();
+
+    // Super Admin - "Elected"
+    if (v === "Elected") {
+      localStorage.setItem("superSecret", "Elected");
+      localStorage.setItem("adminSecret", "Admin");
       localStorage.setItem("isTutor", "true");
-      setChatMsg({text:`✅ Tutor mode activated for ${email}.`, ok:true});
+      setChatMsg({text:"✅ Super Admin mode activated.", ok:true});
       setChatLoading(false);
       setTimeout(()=>location.reload(), 400);
       return;
     }
-    // Super admin colon syntax — server validated
-    if (lower.startsWith("superluminous:") || lower.startsWith("super:")) {
-      const sec = v.split(":").slice(1).join(":").trim();
-      if (sec) {
-        try{
-          const ok = await loginSuper(sec);
-          if(ok){ location.reload(); return; }
-        }catch{}
-      }
-      setChatMsg({text:"Invalid secret.", ok:false});
+
+    // Admin
+    if (v === "Mary") {
+      localStorage.setItem("adminSecret", "Mary");
+      setChatMsg({text:"✅ Admin mode activated.", ok:true});
       setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
       return;
     }
-    // Admin colon syntax — server validated
-    if (lower.startsWith("luminous:") || lower.startsWith("admin:")) {
-      const sec = v.split(":").slice(1).join(":").trim();
-      if (sec) {
-        try{
-          const ok = await login(sec);
-          if(ok){ location.reload(); return; }
-        }catch{}
-      }
-      setChatMsg({text:"Invalid secret.", ok:false});
-      setChatLoading(false);
-      return;
-    }
+
+    // Tutor - check if it's an email
     if (v.includes("@")) {
       const email = v.toLowerCase().trim();
-      localStorage.setItem("lia_tutor_email", email);
-      setChatMsg({text:`✅ Tutor email saved: ${email}`, ok:true});
+      const allowedEmails = [
+        "elected86@gmail.com",
+        "lighthouseintelacademy@gmail.com",
+        "adebukolasamuel08@gmail.com",
+        "daramolasimiloluwa9@gmail.com",
+        "adelekeestherpecious@gmail.com",
+        "adeyinkamary80@gmail.com"
+      ];
+      if (allowedEmails.includes(v.toLowerCase().trim())) {
+        localStorage.setItem("lia_tutor_email", v.trim());
+        localStorage.setItem("isTutor", "true");
+        setChatMsg({text:`✅ Tutor mode activated for ${v.trim()}`, ok:true});
+        setChatLoading(false);
+        setTimeout(()=>location.reload(), 400);
+        return;
+      } else {
+        setChatMsg({text:"Email not whitelisted. Contact super admin.", ok:false});
+        setChatLoading(false);
+        return;
+      }
+    }
+
+    // Super Admin code
+    if (v === "Superluminous") {
+      localStorage.setItem("superSecret", "Superluminous");
+      localStorage.setItem("adminSecret", "Admin");
+      localStorage.setItem("isTutor", "true");
+      setChatMsg({text:"✅ Super Admin mode activated.", ok:true});
       setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
       return;
     }
-    setChatMsg({text:"Not recognized.", ok:false});
+
+    // Admin code (fallback)
+    if (v === "Admin") {
+      localStorage.setItem("adminSecret", "Admin");
+      setChatMsg({text:"✅ Admin mode activated.", ok:true});
+      setChatLoading(false);
+      setTimeout(()=>location.reload(), 400);
+      return;
+    }
+
+    setChatMsg({text:"Not recognized. Try: Mary, Elected, Superluminous, or your email.", ok:false});
     setChatLoading(false);
   };
 
