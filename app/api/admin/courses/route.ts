@@ -2,13 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { kv } from "@/lib/kv";
 import { Course } from "@/types";
+import { checkAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-function checkAuth(request: NextRequest): boolean {
-  const auth = request.headers.get("Authorization") || "";
-  return auth === `Bearer ${process.env.ADMIN_SECRET}`;
-}
 
 function revalidate() {
   revalidatePath("/courses");

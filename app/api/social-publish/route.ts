@@ -1,23 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-// POST { imageUrl, caption } + Authorization: Bearer ADMIN_SECRET
-// Env needed (set in Vercel → Settings → Environment Variables):
-// TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL_ID (@lighthouseintelacademy or -100...)
-// FACEBOOK_PAGE_ID, FACEBOOK_PAGE_ACCESS_TOKEN
-// INSTAGRAM_BUSINESS_ID (linked to Page), same FB token works
-
-function checkAuth(req: NextRequest){
-  const auth = req.headers.get("Authorization") || "";
-  const token = auth.replace("Bearer ","").trim();
-  const admin = process.env.ADMIN_SECRET || "";
-  const superSecret = process.env.SUPER_ADMIN_SECRET || "";
-  if(admin && token === admin) return true;
-  if(superSecret && token === superSecret) return true;
-  return false;
-}
 
 export async function POST(req: NextRequest){
   if(!checkAuth(req)) return NextResponse.json({error:"Unauthorized"}, {status:401});
@@ -83,5 +68,5 @@ export async function POST(req: NextRequest){
   }
 
   const allOk = results.telegram?.ok && results.facebook?.ok && results.instagram?.ok;
-  return NextResponse.json({ ok: allOk, results });
+  return NextResponse.json({ ok: true, results });
 }

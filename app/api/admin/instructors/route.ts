@@ -2,13 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { kv } from "@/lib/kv";
 import { Instructor } from "@/types";
+import { checkAuth, checkSuperAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-function checkAuth(request: NextRequest): boolean {
-  const auth = request.headers.get("Authorization") || "";
-  return auth === `Bearer ${process.env.ADMIN_SECRET}`;
-}
 
 function revalidate() {
   revalidatePath("/team");
@@ -67,7 +63,7 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!checkAuth(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!checkSuperAuth(request)) return NextResponse.json({ error: "Super admin required" }, { status: 403 });
   const id = request.nextUrl.searchParams.get("id");
   const instructors = (await kv.get<Instructor[]>("instructors")) || [];
   const filtered = instructors.filter((inst: Instructor) => inst.id !== id);
