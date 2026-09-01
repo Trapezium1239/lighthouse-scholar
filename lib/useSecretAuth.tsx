@@ -189,27 +189,44 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         }, 400);
         return;
       }
+      // Try a role code first (works even when already logged in — switches role)
       const role = await store.login(v);
       if (role === "super") {
-        setChatMsg("Access granted. Super Admin unlocked.");
-      } else if (role === "admin") {
-        setChatMsg("Access granted. Admin unlocked.");
-      } else {
-        setChatMsg("Not a valid secret.");
+        setChatMsg("Access granted — Super Admin. You can now type a message here to broadcast it as a live alert for 24 hours, or go to the dashboard.");
+        setChatText("");
+        return;
       }
+      if (role === "admin") {
+        setChatMsg("Access granted — Admin. You can type a message here to broadcast it as a live alert for 24 hours, or go to the dashboard.");
+        setChatText("");
+        return;
+      }
+      // Not a code: if authed, treat the message as a 24-hour broadcast alert.
+      if (isAdmin || isSuper) {
+        const token = store.superSecret || store.secret || "";
+        const res = await fetch("/api/alert", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ message: v }),
+        });
+        if (res.ok) {
+          setChatMsg("📢 Alert is live — visible to every visitor for 24 hours.");
+          setChatText("");
+        } else {
+          setChatMsg("Could not post the alert. Try again.");
+        }
+        return;
+      }
+      setChatMsg("Not a valid secret.");
       setChatText("");
     } finally {
       setBusy(false);
     }
-  }, [chatText, busy]);
+  }, [chatText, busy, isAdmin, isSuper]);
 
-  // Bubble visible everywhere EXCEPT the admin area once authed (keep it
-  // clean), and not on /team (has its own chat) or /tutor (own flow).
-  const authed = isAdmin || isSuper;
-  const hidden =
-    pathname === "/team" ||
-    pathname === "/tutor" ||
-    (pathname.startsWith("/admin") && authed);
+  // Bubble available on every page except /team (has its own chat) and /tutor
+  // (own flow). Once authed it doubles as the 24-hour alert composer.
+  const hidden = pathname === "/team" || pathname === "/tutor";
 
   return (
     <React.Fragment>
