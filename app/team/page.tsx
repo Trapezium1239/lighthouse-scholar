@@ -8,31 +8,57 @@ import { InstructorCard } from "@/components/InstructorCard";
 import { Button, Badge, Modal, Input, Textarea, LoadingSpinner, EmptyState, AdminFloatingPill } from "@/components/ui";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 import { getOptimizedUrl } from "@/lib/cloudinary";
+import {
+  faBullseye,
+  faChalkboardTeacher,
+  faDesktop,
+  faHandshake,
+  faMessage,
+  faPaperPlane,
+  faXmark,
+  faEnvelope,
+  faUser,
+  faLock,
+  faUnlock,
+  faUserTie,
+  faUsers,
+  faCog,
+  faTrash,
+  faPenToSquare,
+  faEye,
+  faCopy,
+  faShare,
+  faPrint,
+  faBell,
+  faTriangleExclamation,
+} from "@fortawesome/free-solid-svg-icons";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const OPERATIONS_TEAM = [
   {
     name: "Academy Leadership",
     role: "Chief Vision & Program Direction",
     description: "Sets the strategic direction for Lighthouse Intel Academy, ensuring every programme aligns with our mission of producing job-ready, confident tech professionals.",
-    icon: "🎯",
+    icon: <FontAwesomeIcon icon={faBullseye} className="text-2xl" />,
   },
   {
     name: "Tech Training Leads",
     role: "Curriculum & Instruction Oversight",
     description: "Experienced instructors who design our hands-on, project-based curriculum across Basic, Master, and Professional tracks.",
-    icon: "👨‍🏫",
+    icon: <FontAwesomeIcon icon={faChalkboardTeacher} className="text-2xl" />,
   },
   {
     name: "IT Administrators",
     role: "Facilities, Systems & Student Support",
     description: "Keep our labs running, manage networks and systems, and ensure every student gets the support they need from day one.",
-    icon: "💻",
+    icon: <FontAwesomeIcon icon={faDesktop} className="text-2xl" />,
   },
   {
     name: "Student Success Team",
     role: "Admissions, Mentoring & Career Support",
     description: "From registration and payments to portfolio reviews and graduation, we walk alongside every student's journey.",
-    icon: "🤝",
+    icon: <FontAwesomeIcon icon={faHandshake} className="text-2xl" />,
   },
 ];
 

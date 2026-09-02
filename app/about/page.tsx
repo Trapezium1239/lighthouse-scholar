@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faGraduationCap, faUsers, faTrophy, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { InstructorCard } from "@/components/InstructorCard";
