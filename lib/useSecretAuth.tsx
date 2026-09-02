@@ -192,13 +192,15 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       // Try a role code first (works even when already logged in — switches role)
       const role = await store.login(v);
       if (role === "super") {
-        setChatMsg("Access granted — Super Admin. You can now type a message here to broadcast it as a live alert for 24 hours, or go to the dashboard.");
+        setChatMsg("Access granted — Super Admin. Taking you to the dashboard…");
         setChatText("");
+        setTimeout(() => { window.location.href = "/admin"; }, 400);
         return;
       }
       if (role === "admin") {
-        setChatMsg("Access granted — Admin. You can type a message here to broadcast it as a live alert for 24 hours, or go to the dashboard.");
+        setChatMsg("Access granted — Admin. Taking you to the dashboard…");
         setChatText("");
+        setTimeout(() => { window.location.href = "/admin"; }, 400);
         return;
       }
       // Not a code: if authed, treat the message as a 24-hour broadcast alert.
