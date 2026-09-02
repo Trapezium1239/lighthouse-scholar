@@ -3,6 +3,35 @@ import { revalidatePath } from "next/cache";
 import { kv } from "@/lib/kv";
 import { Instructor } from "@/types";
 import { checkAuth, checkSuperAuth } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
+import { DEFAULT_TUTOR_NAMES } from "@/lib/roles";
+
+/**
+ * When a new instructor is created, their FIRST NAME is automatically added
+ * to the tutor roster (tutors_whitelist). That means the person can sign in
+ * with their first name at /team or /tutor immediately — no separate step.
+ * Adding an already-known name is a no-op.
+ */
+async function grantTutorAccess(name: string) {
+  try {
+    const first = String(name || "").trim().split(/\s+/)[0] || "";
+    if (!first) return;
+    let list = (await kv.get<any[]>("tutors_whitelist")) || [];
+    if (list.length === 0) {
+      // Seed the default tutors so adding an instructor never locks them out.
+      list = DEFAULT_TUTOR_NAMES.map((n, i) => ({
+        name: n, role: "tutor", addedAt: new Date().toISOString(), seed: true,
+      }));
+    }
+    if (!list.some((t: any) => t.name === first)) {
+      list.push({ name: first, role: "tutor", addedAt: new Date().toISOString(), source: "instructor" });
+      await kv.set("tutors_whitelist", list);
+      await logEvent("roster", `Auto-granted tutor access to ${first} (from instructor)`, "system");
+    }
+  } catch {
+    /* Never fail instructor creation because tutor sync failed. */
+  }
+}
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +60,7 @@ export async function POST(request: NextRequest) {
   };
   existing.push(newInstructor);
   await kv.set("instructors", existing);
+  await grantTutorAccess(newInstructor.name);
   revalidate();
   return NextResponse.json(newInstructor, { status: 201 });
 }
