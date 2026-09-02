@@ -141,17 +141,60 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
             <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "8px", padding: "12px", marginBottom: "8px" }}>
               <p style={{ fontWeight: 600, color: "#991b1b" }}>{activeAlert.message}</p>
             </div>
-            <div style={{ display: "flex", gap: "16px", fontSize: "0.8rem", color: "#6b7280", marginBottom: "12px" }}>
+            <div style={{ display: "flex", gap: "16px", fontSize: "0.8rem", color: "#6b7280", marginBottom: "16px", flexWrap: "wrap" }}>
               <span>Posted: {new Date(activeAlert.createdAt).toLocaleString()}</span>
               <span>Expires: {new Date(activeAlert.expiresAt).toLocaleString()}</span>
               <span>By: {activeAlert.createdBy}</span>
-              <span style={{ fontWeight: 600, color: remaining <= 2 ? "#dc2626" : "#059669" }}>{remaining}h remaining</span>
+              <span style={{ fontWeight: 700, color: remaining <= 2 ? "#dc2626" : "#059669" }}>{remaining}h remaining</span>
             </div>
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-              <button onClick={startEdit} style={{ padding: "8px 16px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none", cursor: "pointer" }}>✏️ Edit</button>
-              <button onClick={extendAlert} style={{ padding: "8px 16px", background: "#059669", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none", cursor: "pointer" }}>⏱️ Extend 24h</button>
+            <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+              <button
+                onClick={startEdit}
+                style={{
+                  flex: "1 1 140px",
+                  padding: "14px 20px",
+                  background: "linear-gradient(135deg, #0B192C, #1e3a5f)",
+                  color: "#fff",
+                  borderRadius: "10px",
+                  fontWeight: 800,
+                  fontSize: "0.95rem",
+                  border: "none",
+                  cursor: "pointer",
+                  boxShadow: "0 4px 14px rgba(11,25,44,0.35)",
+                  transition: "transform 0.1s",
+                }}
+              >✏️ Edit</button>
+              <button
+                onClick={extendAlert}
+                style={{
+                  flex: "1 1 140px",
+                  padding: "14px 20px",
+                  background: "linear-gradient(135deg, #059669, #047857)",
+                  color: "#fff",
+                  borderRadius: "10px",
+                  fontWeight: 800,
+                  fontSize: "0.95rem",
+                  border: "none",
+                  cursor: "pointer",
+                  boxShadow: "0 4px 14px rgba(5,150,105,0.35)",
+                }}
+              >⏱️ Extend 24h</button>
               {isSuper && (
-                <button onClick={deleteAlert} style={{ padding: "8px 16px", background: "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none", cursor: "pointer" }}>🗑️ Delete</button>
+                <button
+                  onClick={deleteAlert}
+                  style={{
+                    flex: "1 1 140px",
+                    padding: "14px 20px",
+                    background: "linear-gradient(135deg, #dc2626, #b91c1c)",
+                    color: "#fff",
+                    borderRadius: "10px",
+                    fontWeight: 800,
+                    fontSize: "0.95rem",
+                    border: "none",
+                    cursor: "pointer",
+                    boxShadow: "0 4px 14px rgba(220,38,38,0.4)",
+                  }}
+                >🗑️ Delete</button>
               )}
             </div>
           </div>
