@@ -125,7 +125,7 @@ export default function TutorPage() {
             <button onClick={signInAsTutor} disabled={checking} style={{ padding: "10px 16px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 700, opacity: checking ? 0.6 : 1 }}>{checking ? "Checking…" : "Open Upload"}</button>
           </div>
           <div style={{ marginTop: 10, fontSize: ".75rem", color: "#9ca3af", lineHeight: 1.7 }}>
-            Your name is the one the school gave you (case-sensitive). If it isn't recognised, ask the school to add you to the staff roster.
+            Your name is the one the school gave you (case-sensitive). If it isn&apos;t recognised, ask the school to add you to the staff roster.
           </div>
           {msg && <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: msgOk ? "#dcfce7" : "#fef3c7", color: msgOk ? "#166534" : "#92400e", fontSize: ".85rem" }}>{msg}</div>}
           <div style={{ marginTop: 12, display: "flex", gap: 8 }}>

@@ -18,6 +18,8 @@ import { ScoresTab } from "@/components/admin/ScoresTab";
 import { PaymentsTab } from "@/components/admin/PaymentsTab";
 import { AttendanceTab } from "@/components/admin/AttendanceTab";
 import { TranscriptsTab } from "@/components/admin/TranscriptsTab";
+import { MaterialsTab } from "@/components/admin/MaterialsTab";
+import { ContactsTab } from "@/components/admin/ContactsTab";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
@@ -72,6 +74,8 @@ export default function AdminPage() {
     { id: "payments", label: "Payments", icon: "💰" },
     { id: "attendance", label: "Attendance", icon: "📋" },
     { id: "transcripts", label: "Transcripts", icon: "📜" },
+    { id: "materials", label: "Materials", icon: "📚" },
+    { id: "contacts", label: "Messages", icon: "📬" },
     { id: "courses", label: "Courses", icon: "📚" },
     { id: "instructors", label: "Instructors", icon: "🧑‍💼" },
     { id: "pages", label: "Pages", icon: "📄" },
@@ -103,6 +107,8 @@ export default function AdminPage() {
       case "payments": return <PaymentsTab />;
       case "attendance": return <AttendanceTab />;
       case "transcripts": return <TranscriptsTab />;
+      case "materials": return <MaterialsTab />;
+      case "contacts": return <ContactsTab />;
       case "courses": return <CoursesTab isSuper={isSuperView} />;
       case "instructors": return <InstructorsTab isSuper={isSuperView} />;
       case "pages": return <ContentTab isSuper={isSuperView} />;

@@ -222,7 +222,7 @@ export default function CoursesPage() {
               <h1 className="text-4xl sm:text-5xl font-bold mb-4">Courses & Curriculum</h1>
               <p className="text-xl text-gray-200 max-w-3xl mx-auto">
                 Complete, practical course outlines. Every track is broken down module-by-module and week-by-week,
-                so you know exactly what you'll learn, build and master before you start.
+                so you know exactly what you&apos;ll learn, build and master before you start.
               </p>
             </div>
           </section>

@@ -110,7 +110,7 @@ export default function PortalTranscriptPage() {
             )}
 
             <p className="no-print" style={{ textAlign: "center", color: "#94a3b8", fontSize: "0.75rem", marginTop: 18 }}>
-              For PDF, click "Download PDF" and choose "Save as PDF" in the print dialog.
+              For PDF, click &quot;Download PDF&quot; and choose &quot;Save as PDF&quot; in the print dialog.
             </p>
           </div>
         )}

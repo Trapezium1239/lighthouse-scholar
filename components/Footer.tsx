@@ -19,9 +19,9 @@ export function Footer() {
               />
             </Link>
             <p className="text-gray-400 max-w-xs mb-4">
-              Transforming the World, One Byte at a Time. Practical ICT, design, AI and data skills training at Ibadan's top hands-on tech academy.
+              Transforming the World, One Byte at a Time. Practical ICT, design, AI and data skills training at Ibadan&apos;s top hands-on tech academy.
             </p>
-            <p className="text-sm text-gray-500">Grounded in Matthew 5:14 — "You are the light of the world."</p>
+            <p className="text-sm text-gray-500">Grounded in Matthew 5:14 — &quot;You are the light of the world.&quot;</p>
           </div>
 
           <div>
