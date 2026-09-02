@@ -202,7 +202,7 @@ export function ScoresTab() {
               <thead>
                 <tr style={{ background: "#f9fafb" }}>
                   <th style={{ padding: "10px 12px", textAlign: "left", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", position: "sticky", left: 0, background: "#f9fafb", zIndex: 1, minWidth: "160px" }}>Student</th>
-                  {courseConfig?.subjects.filter((s) => s.name !== "Attendance").map((subject) =>
+                  {courseConfig?.subjects.map((subject) =>
                     subject.components.map((comp) => (
                       <th
                         key={`${subject.name}-${comp.name}`}
@@ -213,7 +213,7 @@ export function ScoresTab() {
                           {isBasicClass ? (
                             <>
                               <div style={{ fontSize: "0.6rem", color: "#9ca3af" }}>{subject.name.split(" ")[0]}</div>
-                              <div>{comp.name === "test" ? "Test" : comp.name === "exam" ? "Exam" : `C${comp.name.replace("component", "")}`}</div>
+                              <div>{comp.name === "test" ? "Test" : comp.name === "exam" ? "Exam" : comp.name === "total" ? "Total" : `C${comp.name.replace("component", "")}`}</div>
                               <div style={{ fontSize: "0.55rem", color: "#d1d5db" }}>/{comp.max}</div>
                             </>
                           ) : (
@@ -243,7 +243,7 @@ export function ScoresTab() {
                         <div>{student.firstName} {student.surname}</div>
                         <div style={{ fontSize: "0.65rem", color: "#9ca3af" }}>{student.phone}</div>
                       </td>
-                      {courseConfig?.subjects.filter((s) => s.name !== "Attendance").map((subject) =>
+                      {courseConfig?.subjects.map((subject) =>
                         subject.components.map((comp) => (
                           <td key={`${student.phone}-${subject.name}-${comp.name}`} style={{ padding: "6px 4px", textAlign: "center" }}>
                             <input
