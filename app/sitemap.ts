@@ -9,6 +9,7 @@ const BASE_ROUTES = [
   "/about",
   "/team",
   "/courses",
+  "/materials",
   "/register",
   "/community",
   "/showcase",
