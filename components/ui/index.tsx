@@ -1,5 +1,6 @@
 ﻿import { ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes, forwardRef } from "react";
-import { CloseIcon } from "@/components/icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" | "dangerOutline" | "ghost" | "outline"; size?: "sm" | "md" | "lg" }>(
   ({ className = "", variant = "primary", size = "md", disabled, children, ...props }, ref) => {
@@ -125,7 +126,7 @@ export const Modal = ({
         <div className="flex items-center justify-between p-4 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
           <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
-            <CloseIcon className="w-5 h-5" />
+            <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
           </button>
         </div>
         <div className="p-4 overflow-y-auto max-h-[calc(90vh-60px)]">{children}</div>

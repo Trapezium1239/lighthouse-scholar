@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import Image from "next/image";
-import { WhatsAppIcon, FacebookIcon, InstagramIcon } from "@/components/icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faWhatsapp, faFacebook, faInstagram } from "@fortawesome/free-brands-svg-icons";
 
 export function Footer() {
   return (
@@ -59,16 +60,16 @@ export function Footer() {
             <h4 className="font-semibold text-white mt-5 mb-3">Follow &amp; Join Us</h4>
             <div className="flex flex-wrap gap-3">
               <a href="https://whatsapp.com/channel/0029Vb98ToiDJ6H7DbFYFJ3j" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel" title="Join our WhatsApp Channel" className="w-10 h-10 rounded-full flex items-center justify-center bg-green-600 text-white hover:bg-green-500 transition-colors">
-                <WhatsAppIcon className="w-5 h-5" />
+                <FontAwesomeIcon icon={faWhatsapp} className="w-5 h-5" />
               </a>
               <a href="https://www.facebook.com/lighthouseintelacademy" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Follow us on Facebook" className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-600 text-white hover:bg-blue-500 transition-colors">
-                <FacebookIcon className="w-5 h-5" />
+                <FontAwesomeIcon icon={faFacebook} className="w-5 h-5" />
               </a>
               <a href="https://www.instagram.com/lighthouse_intel_academy/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Follow us on Instagram" className="w-10 h-10 rounded-full flex items-center justify-center bg-pink-600 text-white hover:bg-pink-500 transition-colors">
-                <InstagramIcon className="w-5 h-5" />
+                <FontAwesomeIcon icon={faInstagram} className="w-5 h-5" />
               </a>
               <a href="https://wa.me/2348162079136" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat with us on WhatsApp" className="w-10 h-10 rounded-full flex items-center justify-center bg-green-700 text-white hover:bg-green-600 transition-colors">
-                <WhatsAppIcon className="w-5 h-5" />
+                <FontAwesomeIcon icon={faWhatsapp} className="w-5 h-5" />
               </a>
             </div>
             <a

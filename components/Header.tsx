@@ -1,5 +1,6 @@
 ﻿"use client";
-import { WhatsAppIcon } from '@/components/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 
 import { useState } from "react";
 import Link from "next/link";
@@ -53,7 +54,7 @@ export function Header() {
               className="hidden sm:inline-flex items-center gap-2 bg-green-600 text-white px-3 py-2 rounded-lg font-semibold hover:bg-green-500 transition-colors whitespace-nowrap"
               title="Follow the Lighthouse Intel Academy WhatsApp Channel"
             >
-              <WhatsAppIcon className="w-4 h-4" />
+              <FontAwesomeIcon icon={faWhatsapp} className="w-4 h-4" />
               WhatsApp
             </a>
             <Link

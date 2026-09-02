@@ -1,5 +1,6 @@
 ﻿"use client";
-import { TrashIcon, SaveIcon, CloseIcon } from '@/components/icons';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTrash, faFloppyDisk, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 import { Course } from "@/types";
@@ -111,7 +112,7 @@ export function CoursesTab({ isSuper }: { isSuper: boolean }) {
             <input type="checkbox" checked={editing.isPublished !== false} onChange={e => setEditing(ed => ({ ...ed!, isPublished: e.target.checked }))} />
             <span style={{ fontWeight: 600 }}>Published</span>
           </label>
-          <button onClick={save} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: saving ? 0.6 : 1 }}><SaveIcon width={12} height={12} style={{ display: "inline", verticalAlign: "-1px", marginRight: 4 }} />{saving ? "Saving..." : isNew ? "Create Course" : "Save Changes"}</button>
+          <button onClick={save} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: saving ? 0.6 : 1 }}><FontAwesomeIcon icon={faFloppyDisk} style={{ display: "inline", verticalAlign: "-1px", marginRight: 4 }} />{saving ? "Saving..." : isNew ? "Create Course" : "Save Changes"}</button>
         </div>
       </div>
     );
@@ -153,7 +154,7 @@ export function CoursesTab({ isSuper }: { isSuper: boolean }) {
                   <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
                     {isSuper && <button onClick={() => { setEditing(c); setIsNew(false); }} style={editBtn}>Edit</button>}
                     <button onClick={() => togglePublish(c)} style={{ ...editBtn, background: c.isPublished ? "#fef3c7" : "#dcfce7" }}>{c.isPublished ? "Unpublish" : "Publish"}</button>
-                    {isSuper && <button onClick={() => remove(c.id)} style={deleteBtn}><TrashIcon width={12} height={12} style={{ display: "inline", verticalAlign: "-1px", marginRight: 3 }} />Delete</button>}
+                    {isSuper && <button onClick={() => remove(c.id)} style={deleteBtn}><FontAwesomeIcon icon={faTrash} style={{ display: "inline", verticalAlign: "-1px", marginRight: 3 }} />Delete</button>}
                   </div>
                 </td>
               </tr>

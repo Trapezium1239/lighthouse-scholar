@@ -1,5 +1,6 @@
 ﻿"use client";
-import { TrashIcon, SaveIcon, CloseIcon } from '@/components/icons';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTrash, faFloppyDisk, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback, useRef } from "react";
 
@@ -142,7 +143,7 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
             } finally {
               setSaving(false);
             }
-          }} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none" }}><SaveIcon width={12} height={12} style={{ display: "inline", verticalAlign: "-1px", marginRight: 4 }} />{saving ? "Saving..." : "Save Changes"}</button>
+          }} disabled={saving} style={{ padding: "12px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none" }}><FontAwesomeIcon icon={faFloppyDisk} style={{ display: "inline", verticalAlign: "-1px", marginRight: 4 }} />{saving ? "Saving..." : "Save Changes"}</button>
         </div>
       </div>
     );
@@ -197,7 +198,7 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
                       <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
                         <button onClick={() => setEditing(s)} style={editBtn}>Edit</button>
                         <button onClick={() => navigator.clipboard.writeText(s.regId || s.id)} style={{ ...editBtn, background: "#dcfce7" }}>Copy ID</button>
-                        {isSuper && <button onClick={() => deleteStudent(s.id)} style={deleteBtn}><TrashIcon width={12} height={12} style={{ display: "inline", verticalAlign: "-1px", marginRight: 3 }} />Delete</button>}
+                        {isSuper && <button onClick={() => deleteStudent(s.id)} style={deleteBtn}><FontAwesomeIcon icon={faTrash} style={{ display: "inline", verticalAlign: "-1px", marginRight: 3 }} />Delete</button>}
                       </div>
                     </td>
                   </tr>
