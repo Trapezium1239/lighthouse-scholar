@@ -1,13 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, unauthorized } from "@/lib/auth";
+import { DEFAULT_TUTOR_NAMES } from "@/lib/roles";
+import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
+
+async function getWhitelist(): Promise<any[]> {
+  const list = (await kv.get<any[]>("tutors_whitelist")) || [];
+  if (list.length === 0) {
+    // Seed the default tutor roster on first access so it is visible and
+    // editable without touching the backend.
+    const seeded = DEFAULT_TUTOR_NAMES.map((name, i) => ({
+      name,
+      role: "tutor",
+      addedAt: new Date().toISOString(),
+      seed: true,
+    }));
+    await kv.set("tutors_whitelist", seeded).catch(() => {});
+    return seeded;
+  }
+  return list;
+}
 
 export async function GET(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
   try {
-    const tutors = await kv.get<any[]>("tutors_whitelist") || [];
+    const tutors = await getWhitelist();
     return NextResponse.json({ tutors });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
@@ -17,16 +36,18 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
   try {
-    const { email } = await request.json();
-    if (!email || !email.includes("@")) {
-      return NextResponse.json({ error: "Valid email required" }, { status: 400 });
+    const { name } = await request.json();
+    const trimmed = String(name || "").trim();
+    if (!trimmed) {
+      return NextResponse.json({ error: "Name required" }, { status: 400 });
     }
-    const tutors = await kv.get<any[]>("tutors_whitelist") || [];
-    if (tutors.some(t => t.email === email)) {
+    const tutors = await getWhitelist();
+    if (tutors.some((t) => t.name === trimmed)) {
       return NextResponse.json({ error: "Tutor already exists" }, { status: 409 });
     }
-    tutors.push({ email, role: "tutor", addedAt: new Date().toISOString() });
+    tutors.push({ name: trimmed, role: "tutor", addedAt: new Date().toISOString() });
     await kv.set("tutors_whitelist", tutors);
+    await logEvent("roster", `Added tutor: ${trimmed}`, "admin");
     return NextResponse.json({ ok: true, tutors });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
@@ -36,10 +57,11 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
   try {
-    const { email } = await request.json();
-    let tutors = await kv.get<any[]>("tutors_whitelist") || [];
-    tutors = tutors.filter(t => t.email !== email);
+    const { name } = await request.json();
+    let tutors = await getWhitelist();
+    tutors = tutors.filter((t) => t.name !== String(name || "").trim());
     await kv.set("tutors_whitelist", tutors);
+    await logEvent("roster", `Removed tutor: ${String(name || "").trim()}`, "admin");
     return NextResponse.json({ ok: true, tutors });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

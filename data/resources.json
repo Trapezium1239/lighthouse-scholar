@@ -1,0 +1,1569 @@
+{
+  "categories": [
+    {
+      "id": "computer-basics",
+      "title": "Computer Basics",
+      "icon": "monitor",
+      "description": "Hardware, software, and computer fundamentals",
+      "materials": [
+        {
+          "slug": "hardware-and-software",
+          "title": "Hardware & Software",
+          "description": "Understanding the physical and digital components of a computer",
+          "difficulty": "Beginner",
+          "readTime": "10 min",
+          "sections": [
+            {
+              "heading": "What is Hardware?",
+              "content": "Hardware refers to the physical, tangible parts of a computer that you can see and touch. These components work together to process data and perform tasks. Without hardware, software has nothing to run on.",
+              "bullets": [
+                "Input devices: Keyboard, mouse, scanner, microphone",
+                "Output devices: Monitor, printer, speakers, headphones",
+                "Processing: CPU (Central Processing Unit), GPU (Graphics Processing Unit)",
+                "Storage: Hard disk drive (HDD), solid-state drive (SSD), USB flash drive",
+                "Motherboard: The main circuit board that connects all components",
+                "RAM (Random Access Memory): Temporary memory for active tasks",
+                "Power Supply Unit (PSU): Converts electricity to power the computer"
+              ]
+            },
+            {
+              "heading": "What is Software?",
+              "content": "Software refers to the programs and instructions that tell the hardware what to do. Unlike hardware, software is intangible — you cannot touch it. Software is broadly divided into two categories: system software and application software.",
+              "bullets": []
+            },
+            {
+              "heading": "Types of System Software",
+              "content": "System software manages the computer's hardware and provides a platform for application software to run. It operates in the background and is essential for the computer to function.",
+              "bullets": [
+                "Operating Systems (OS): Windows, macOS, Linux, Android, iOS — manage hardware resources and provide user interfaces",
+                "Device Drivers: Software that allows the OS to communicate with hardware devices (e.g., printer driver, graphics driver)",
+                "Utilities: Tools for maintaining and optimizing the computer (e.g., antivirus, disk cleanup, backup software)",
+                "Firmware: Permanent software programmed into hardware (e.g., BIOS/UEFI on the motherboard)"
+              ]
+            },
+            {
+              "heading": "Types of Application Software",
+              "content": "Application software is designed to help users perform specific tasks. These are the programs you interact with directly.",
+              "bullets": [
+                "Word Processing: Microsoft Word, Google Docs — for creating and editing documents",
+                "Spreadsheets: Microsoft Excel, Google Sheets — for data calculations and analysis",
+                "Presentations: Microsoft PowerPoint, Google Slides — for creating slide decks",
+                "Web Browsers: Chrome, Firefox, Edge, Safari — for accessing the internet",
+                "Email Clients: Outlook, Thunderbird — for managing email",
+                "Media Players: VLC, Windows Media Player — for playing audio and video"
+              ]
+            },
+            {
+              "heading": "Other Software Categories",
+              "content": "Beyond system and application software, there are several specialized categories that serve different purposes in computing.",
+              "bullets": [
+                "Programming Software: Compilers, IDEs (Visual Studio Code, IntelliJ), and text editors used to write code",
+                "Database Software: MySQL, Microsoft Access, Oracle — for storing and managing structured data",
+                "Entertainment Software: Video games, streaming apps (Spotify, Netflix), and media creation tools",
+                "Education Software: Learning platforms (Khan Academy, Coursera), educational games, and simulation tools",
+                "Communication Software: Zoom, Microsoft Teams, WhatsApp, Skype — for video calls, messaging, and collaboration"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "file-management",
+          "title": "File Management",
+          "description": "Organizing, finding, and protecting your digital files",
+          "difficulty": "Beginner",
+          "readTime": "8 min",
+          "sections": [
+            {
+              "heading": "What is File Management?",
+              "content": "File management is the process of organizing, storing, naming, and retrieving digital files and folders on a computer. Good file management saves time, prevents data loss, and keeps your work organized.",
+              "bullets": []
+            },
+            {
+              "heading": "Folder Structure",
+              "content": "A folder structure is a hierarchical system of organizing files into folders and subfolders. Think of it like a filing cabinet — main drawers are top-level folders, and dividers inside are subfolders.",
+              "bullets": [
+                "Create main folders for broad categories (e.g., Work, Personal, School)",
+                "Use subfolders to break topics down further (e.g., School > Mathematics > 2026)",
+                "Keep no more than 3-4 levels of nesting to stay organized",
+                "Use consistent naming patterns across all folders"
+              ]
+            },
+            {
+              "heading": "File Naming Conventions",
+              "content": "A good file name tells you what the file contains at a glance. Consistent naming conventions make searching and sorting much easier.",
+              "bullets": [
+                "Use descriptive names: 'Project_Report_Final.docx' instead of 'doc1.docx'",
+                "Include dates in YYYY-MM-DD format for easy chronological sorting (e.g., 2026-09-01_Meeting_Notes)",
+                "Avoid special characters: / \\ : * ? \" < > |",
+                "Use underscores or hyphens instead of spaces",
+                "Include version numbers when needed (e.g., _v1, _v2, _final)"
+              ]
+            },
+            {
+              "heading": "Backing Up Files",
+              "content": "Backing up files means making copies so you don't lose important data if your computer breaks, gets stolen, or is damaged. The 3-2-1 rule is a best practice: keep 3 copies of your data, on 2 different types of media, with 1 copy stored offsite.",
+              "bullets": [
+                "External hard drive: Connect via USB and copy important files regularly",
+                "Cloud storage: Google Drive, OneDrive, Dropbox — files sync online automatically",
+                "USB flash drive: Small, portable, good for quick backups of key files",
+                "Schedule regular backups (weekly or monthly) so you never lose much work"
+              ]
+            },
+            {
+              "heading": "Search Tools",
+              "content": "Modern operating systems include powerful search tools to help you find files quickly without navigating through folders manually.",
+              "bullets": [
+                "Windows Search: Press Windows key + S or click the search bar in the taskbar",
+                "File Explorer search: Use the search box in the top-right corner of File Explorer",
+                "macOS Spotlight: Press Cmd + Space to search across all files and apps",
+                "Use filters: Search by file type, date modified, size, or author",
+                "Use wildcards: Type '*.pdf' to find all PDF files, or 'report*' to find files starting with 'report'"
+              ]
+            },
+            {
+              "heading": "File Explorer / Finder Basics",
+              "content": "File Explorer (Windows) and Finder (macOS) are the built-in tools for browsing and managing files on your computer. They provide a graphical interface for navigating your file system.",
+              "bullets": [
+                "Navigate folders using the sidebar or address bar",
+                "Switch between views: List, Details, Icons, or Tiles",
+                "Sort files by name, date, type, or size by clicking column headers",
+                "Right-click for options: Copy, Cut, Paste, Delete, Rename, Properties",
+                "Create shortcuts/aliases to frequently used folders for quick access"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "file-types",
+          "title": "File Types",
+          "description": "A reference guide to common file extensions and their uses",
+          "difficulty": "Beginner",
+          "readTime": "8 min",
+          "sections": [
+            {
+              "heading": "Understanding File Extensions",
+              "content": "A file extension is the letters after the dot in a file name (e.g., .docx, .jpg). It tells the computer what type of file it is and which program should open it. Knowing common extensions helps you identify and manage files effectively.",
+              "bullets": []
+            },
+            {
+              "heading": "Audio Files",
+              "content": "Audio files store music, voice recordings, podcasts, and other sound data. Different formats offer varying quality levels and file sizes.",
+              "bullets": [
+                ".mp3 — Most common audio format, good compression, widely supported",
+                ".wav — High quality, uncompressed, larger file sizes",
+                ".aac — Used by Apple Music and YouTube, better quality than MP3 at same size",
+                ".flac — Lossless compression, preserves full audio quality",
+                ".ogg — Open-source format, good quality, smaller than MP3",
+                ".wma — Windows Media Audio, Microsoft's format"
+              ]
+            },
+            {
+              "heading": "Video Files",
+              "content": "Video files contain moving images with audio. Format choice affects quality, file size, and compatibility with devices.",
+              "bullets": [
+                ".mp4 — Most universal video format, good balance of quality and size",
+                ".avi — Older Microsoft format, large files, less compression",
+                ".mkv — High quality, supports multiple audio tracks and subtitles",
+                ".mov — Apple QuickTime format, common on Mac devices",
+                ".wmv — Windows Media Video, smaller files but lower quality",
+                ".webm — Open format designed for web use, good for streaming"
+              ]
+            },
+            {
+              "heading": "Image Files",
+              "content": "Image files store photos, graphics, and illustrations. The choice between formats depends on whether you need transparency, animation, or small file sizes.",
+              "bullets": [
+                ".jpg / .jpeg — Most common photo format, good compression, no transparency",
+                ".png — Supports transparency, higher quality than JPG, larger files",
+                ".gif — Supports animation, limited to 256 colors, good for simple graphics",
+                ".bmp — Uncompressed, very large files, rarely used today",
+                ".svg — Vector format, scales to any size without losing quality, used for logos",
+                ".webp — Modern format by Google, smaller than JPG/PNG with good quality",
+                ".tiff / .tif — High quality, used in printing and professional photography"
+              ]
+            },
+            {
+              "heading": "Document Files",
+              "content": "Document files contain text, formatting, and sometimes images or tables. Different formats are suited for different purposes.",
+              "bullets": [
+                ".docx — Microsoft Word document, standard for word processing",
+                ".pdf — Portable Document Format, looks the same on all devices, widely used for sharing",
+                ".txt — Plain text, no formatting, works on any device",
+                ".rtf — Rich Text Format, basic formatting, compatible across programs",
+                ".odt — OpenDocument Text, used by LibreOffice Writer",
+                ".xlsx — Microsoft Excel spreadsheet",
+                ".pptx — Microsoft PowerPoint presentation"
+              ]
+            },
+            {
+              "heading": "Archive & Compressed Files",
+              "content": "Archive files combine multiple files into a single compressed file to save space and make sharing easier.",
+              "bullets": [
+                ".zip — Most common archive format, built into Windows and macOS",
+                ".rar — Higher compression than ZIP, requires WinRAR or 7-Zip to open",
+                ".7z — Open-source format, highest compression ratio",
+                ".tar — Unix/Linux archive format, often combined with compression (.tar.gz)",
+                ".gz — Gzip compressed file, common in Linux environments"
+              ]
+            },
+            {
+              "heading": "Program & System Files",
+              "content": "Program and system files are essential for running software and operating systems. These files should not be modified unless you know what you're doing.",
+              "bullets": [
+                ".exe — Windows executable program (e.g., setup.exe to install software)",
+                ".msi — Windows installer package for installing applications",
+                ".app — macOS application bundle",
+                ".dmg — macOS disk image, used to distribute Mac software",
+                ".iso — Disk image file, contains an exact copy of a CD/DVD",
+                ".dll — Dynamic Link Library, shared code files used by Windows programs",
+                ".sys — Windows system files, critical for OS operation"
+              ]
+            },
+            {
+              "heading": "Other File Types",
+              "content": "There are many other specialized file types for specific purposes.",
+              "bullets": [
+                ".db / .sqlite — Database files for storing structured data",
+                ".ttf / .otf — Font files for text styling",
+                ".html / .htm — Web page files viewed in a browser",
+                ".css — Cascading Style Sheets for web page styling",
+                ".js — JavaScript files for web interactivity",
+                ".xml / .json — Data format files used in programming and configuration",
+                ".csv — Comma-Separated Values, simple spreadsheet format for data exchange",
+                ".pptx — PowerPoint presentation slides"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "external-storage",
+          "title": "External Storage",
+          "description": "Portable devices for storing and transferring data beyond your computer",
+          "difficulty": "Beginner",
+          "readTime": "6 min",
+          "sections": [
+            {
+              "heading": "Why Use External Storage?",
+              "content": "External storage devices let you carry files between computers, back up important data, and expand your computer's storage capacity. They connect via USB, wireless, or other interfaces.",
+              "bullets": []
+            },
+            {
+              "heading": "USB Flash Drives",
+              "content": "USB flash drives (also called thumb drives or pen drives) are small, portable storage devices that plug into a USB port. They are affordable, widely available, and don't need any power source.",
+              "bullets": [
+                "Typical capacities: 8GB to 1TB",
+                "Pros: Very portable, inexpensive, plug-and-play",
+                "Cons: Easy to lose, slower than SSDs, limited write cycles",
+                "Use for: Carrying documents, transferring files between computers"
+              ]
+            },
+            {
+              "heading": "External Hard Disk Drives (HDD)",
+              "content": "External HDDs use spinning磁碟 to store data and offer large storage capacities at low cost per gigabyte. They are ideal for backups and storing large media libraries.",
+              "bullets": [
+                "Typical capacities: 500GB to 5TB+",
+                "Pros: Large storage, affordable per GB, widely compatible",
+                "Cons: Slower than SSDs, fragile (moving parts), heavier",
+                "Use for: Backups, storing photos/videos, archiving old files"
+              ]
+            },
+            {
+              "heading": "Portable SSDs",
+              "content": "Portable solid-state drives use flash memory like a USB drive but with much higher speeds and durability. They have no moving parts, making them faster and more resistant to drops.",
+              "bullets": [
+                "Typical capacities: 256GB to 4TB",
+                "Pros: Very fast (up to 10x faster than HDD), durable, lightweight",
+                "Cons: More expensive per GB than HDD",
+                "Use for: Video editing, large file transfers, professional work"
+              ]
+            },
+            {
+              "heading": "SD Cards",
+              "content": "Secure Digital (SD) cards are small memory cards used in cameras, phones, tablets, and some laptops. They come in different sizes and speed classes.",
+              "bullets": [
+                "Standard SD: Up to 2GB capacity",
+                "SDHC: 4GB to 32GB, common in cameras",
+                "SDXC: 64GB to 2TB, used in modern devices",
+                "MicroSD: Smaller version, used in phones and action cameras",
+                "Use for: Camera storage, phone expansion, Raspberry Pi projects"
+              ]
+            },
+            {
+              "heading": "CD/DVD/Blu-ray",
+              "content": "Optical discs store data on a reflective surface read by a laser. While less common today, they are still used for distributing software, movies, and creating permanent archives.",
+              "bullets": [
+                "CD: Up to 700MB — good for music albums and small data",
+                "DVD: Up to 4.7GB (single layer) or 8.5GB (dual layer) — standard for movies",
+                "Blu-ray: Up to 25GB (single layer) or 50GB (dual layer) — HD video and large data",
+                "Use for: Movie playback, software installation discs, long-term archival storage"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "keyboard-shortcuts",
+          "title": "Keyboard Shortcuts",
+          "description": "Essential shortcuts to speed up your work on any computer",
+          "difficulty": "Beginner",
+          "readTime": "8 min",
+          "sections": [
+            {
+              "heading": "Why Use Keyboard Shortcuts?",
+              "content": "Keyboard shortcuts let you perform actions quickly without reaching for the mouse. Learning even a few shortcuts can significantly speed up your daily computer use.",
+              "bullets": []
+            },
+            {
+              "heading": "General Shortcuts",
+              "content": "These shortcuts work in most programs and across the operating system.",
+              "bullets": [
+                "Ctrl + C — Copy selected text or item",
+                "Ctrl + X — Cut selected text or item",
+                "Ctrl + V — Paste copied or cut content",
+                "Ctrl + Z — Undo last action",
+                "Ctrl + Y — Redo last undone action",
+                "Ctrl + A — Select all items or text",
+                "Ctrl + S — Save current document",
+                "Ctrl + P — Print current document",
+                "Ctrl + F — Find text or items",
+                "Ctrl + N — Open a new document or window",
+                "Ctrl + W — Close current window or tab",
+                "Ctrl + Tab — Switch between open tabs",
+                "Alt + F4 — Close the active program",
+                "F1 — Open help menu",
+                "F2 — Rename selected item",
+                "F5 — Refresh the current page or window",
+                "Print Screen — Capture entire screen to clipboard",
+                "Ctrl + Shift + V — Paste without formatting (in some apps)"
+              ]
+            },
+            {
+              "heading": "File Explorer / Finder Shortcuts",
+              "content": "These shortcuts help you navigate and manage files more efficiently.",
+              "bullets": [
+                "Windows key + E — Open File Explorer",
+                "Ctrl + Shift + N — Create a new folder",
+                "Delete — Send selected item to Recycle Bin",
+                "Shift + Delete — Permanently delete (skip Recycle Bin)",
+                "Ctrl + Z — Undo last file operation (e.g., accidental delete)",
+                "F2 — Rename selected file or folder",
+                "Ctrl + C / Ctrl + V — Copy and paste files",
+                "Alt + Enter — Open Properties of selected item",
+                "Ctrl + Shift + Esc — Open Task Manager directly"
+              ]
+            },
+            {
+              "heading": "Browser Shortcuts",
+              "content": "These shortcuts work in web browsers like Chrome, Firefox, Edge, and Safari.",
+              "bullets": [
+                "Ctrl + T — Open a new tab",
+                "Ctrl + Shift + T — Reopen last closed tab",
+                "Ctrl + W — Close current tab",
+                "Ctrl + L or F6 — Jump to the address bar",
+                "Ctrl + D — Bookmark current page",
+                "Ctrl + H — Open browsing history",
+                "Ctrl + J — Open downloads",
+                "Ctrl + Shift + N — Open incognito/private window",
+                "Alt + Left Arrow — Go back one page",
+                "Alt + Right Arrow — Go forward one page",
+                "F11 — Toggle fullscreen mode",
+                "Ctrl + Plus/Minus — Zoom in/out",
+                "Ctrl + 0 — Reset zoom to 100%"
+              ]
+            },
+            {
+              "heading": "Windows System Shortcuts",
+              "content": "These shortcuts control the Windows operating system itself.",
+              "bullets": [
+                "Windows key — Open Start menu",
+                "Windows key + D — Show/hide desktop",
+                "Windows key + L — Lock your computer",
+                "Windows key + I — Open Settings",
+                "Windows key + R — Open Run dialog",
+                "Windows key + X — Open Quick Link menu",
+                "Windows key + Shift + S — Screenshot tool (Snipping Tool)",
+                "Windows key + Arrow keys — Snap window to screen side",
+                "Alt + Tab — Switch between open applications",
+                "Ctrl + Alt + Delete — Open security options (Task Manager, Lock, Sign out)"
+              ]
+            },
+            {
+              "heading": "Accessibility Shortcuts",
+              "content": "These shortcuts help users with accessibility needs navigate the computer more easily.",
+              "bullets": [
+                "Windows key + U — Open Accessibility settings",
+                "Left Alt + Left Shift + Print Screen — Toggle high contrast mode",
+                "Caps Lock 5 times — Toggle Filter Keys (ignore brief keystrokes)",
+                "Left Shift 5 times — Toggle Sticky Keys (press one key at a time for shortcuts)",
+                "Num Lock 5 seconds — Toggle Toggle Keys (beep on Caps/Num Lock)",
+                "Windows key + Plus (+) — Open Magnifier, zoom in",
+                "Windows key + Minus (-) — Zoom out with Magnifier",
+                "Ctrl + Windows key + Enter — Open Narrator"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "wireless-connections",
+          "title": "Wireless Connections",
+          "description": "How devices communicate without cables",
+          "difficulty": "Beginner",
+          "readTime": "8 min",
+          "sections": [
+            {
+              "heading": "Overview",
+              "content": "Wireless connections allow devices to communicate and transfer data without physical cables. Different wireless technologies serve different purposes, from internet access to device-to-device communication.",
+              "bullets": []
+            },
+            {
+              "heading": "Wi-Fi",
+              "content": "Wi-Fi is the most common wireless technology for connecting devices to the internet. It uses radio waves to transmit data between a router and your devices within a limited range.",
+              "bullets": [
+                "Range: Typically 30-50 meters indoors, up to 100 meters outdoors",
+                "Speed: Varies by standard — Wi-Fi 5 (up to 3.5 Gbps), Wi-Fi 6 (up to 9.6 Gbps)",
+                "Use for: Internet browsing, streaming, gaming, connecting multiple devices at home or office",
+                "Requires: A wireless router and a Wi-Fi-enabled device"
+              ]
+            },
+            {
+              "heading": "Bluetooth",
+              "content": "Bluetooth is a short-range wireless technology designed for connecting peripherals and accessories to your computer or phone. It uses less power than Wi-Fi.",
+              "bullets": [
+                "Range: Typically 10 meters (can extend to 100 meters with Bluetooth 5.0+)",
+                "Speed: Slower than Wi-Fi — up to 2 Mbps (Classic) or 50 Mbps (BLE)",
+                "Use for: Wireless headphones, keyboards, mice, speakers, car audio systems",
+                "Pairing: Devices must be paired (connected once) before they can communicate"
+              ]
+            },
+            {
+              "heading": "Cellular (Mobile Data)",
+              "content": "Cellular data connects your phone or tablet to the internet through cell towers operated by mobile network providers. It works anywhere with network coverage.",
+              "bullets": [
+                "Speeds vary by generation: 3G (slow), 4G LTE (fast), 5G (very fast)",
+                "Range: Coverage depends on cell tower proximity and network infrastructure",
+                "Use for: Internet access on the go, tethering other devices, areas without Wi-Fi",
+                "Requires: A SIM card and active mobile data plan"
+              ]
+            },
+            {
+              "heading": "NFC (Near Field Communication)",
+              "content": "NFC is a very short-range wireless technology that allows devices to communicate when they are within a few centimeters of each other.",
+              "bullets": [
+                "Range: 4 cm or less",
+                "Speed: Very low data transfer rate",
+                "Use for: Contactless payments (Apple Pay, Google Pay), access cards, sharing small data between phones",
+                "How it works: Tap two compatible devices together to trigger an action"
+              ]
+            },
+            {
+              "heading": "Infrared (IR)",
+              "content": "Infrared technology uses light waves to transmit data between devices. It requires a direct line of sight between the sender and receiver.",
+              "bullets": [
+                "Range: Up to 5 meters with line of sight",
+                "Speed: Low data transfer rate",
+                "Use for: TV remote controls, older data transfer between phones, some industrial sensors",
+                "Limitation: Being replaced by Bluetooth and Wi-Fi for most consumer uses"
+              ]
+            },
+            {
+              "heading": "Screen Mirroring Technologies",
+              "content": "Several wireless technologies let you mirror or extend your device's screen to a TV or projector.",
+              "bullets": [
+                "AirDrop (Apple): Share files between Apple devices — fast, secure, uses Wi-Fi and Bluetooth",
+                "Chromecast (Google): Cast content from your phone or browser to a TV — works with many apps",
+                "Miracast: Windows wireless display standard — mirrors your screen to a compatible TV or projector",
+                "Screen mirroring requires both devices to support the same technology"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "wired-connections",
+          "title": "Wired Connections",
+          "description": "Physical cables and ports used to connect devices",
+          "difficulty": "Beginner",
+          "readTime": "10 min",
+          "sections": [
+            {
+              "heading": "Overview",
+              "content": "Wired connections use physical cables to connect devices for data transfer, power delivery, and display output. They are generally more reliable and faster than wireless connections.",
+              "bullets": []
+            },
+            {
+              "heading": "Ethernet",
+              "content": "Ethernet is the standard wired connection for networking. It connects your computer to a router or modem using an RJ-45 cable for stable, high-speed internet.",
+              "bullets": [
+                "Speed: 100 Mbps (Fast Ethernet), 1 Gbps (Gigabit Ethernet), 10 Gbps (10GbE)",
+                "Cable types: Cat5e (up to 1 Gbps), Cat6 (up to 10 Gbps), Cat6a (up to 10 Gbps at 100m)",
+                "Pros: Stable connection, low latency, not affected by interference",
+                "Use for: Desktop computers, gaming consoles, servers, office networks"
+              ]
+            },
+            {
+              "heading": "USB Types",
+              "content": "Universal Serial Bus (USB) is the most common interface for connecting peripherals, storage devices, and charging cables to a computer.",
+              "bullets": [
+                "USB Type-A: The standard rectangular connector found on computers and chargers",
+                "USB Type-B: Square connector used on printers and some larger devices",
+                "USB Type-C: Small oval connector, reversible, supports data, video, and power delivery — the modern standard",
+                "USB Mini: Smaller connector used on older cameras and devices (largely replaced by Micro-USB)",
+                "USB Micro: Small connector found on older Android phones, power banks, and Bluetooth speakers"
+              ]
+            },
+            {
+              "heading": "Display Connections",
+              "content": "Display cables carry video (and sometimes audio) signals from a computer to a monitor, TV, or projector.",
+              "bullets": [
+                "HDMI: Most common display cable — carries both video and audio in one cable, available in Standard, Mini, and Micro versions",
+                "DisplayPort: High-performance display connection — supports high refresh rates and multiple monitors via daisy chaining",
+                "Mini DisplayPort: Smaller version of DisplayPort, found on some laptops and older MacBooks",
+                "VGA: Older analog connection — carries video only, lower quality, being phased out but still found on projectors",
+                "DVI: Digital connection that replaced VGA — supports higher resolutions than VGA but not audio"
+              ]
+            },
+            {
+              "heading": "Thunderbolt",
+              "content": "Thunderbolt is a high-speed connection standard developed by Intel and Apple. It uses the USB-C connector and can carry data, video, and power through a single cable.",
+              "bullets": [
+                "Thunderbolt 3/4: Uses USB-C connector, up to 40 Gbps data transfer",
+                "Can connect multiple devices in a chain (monitors, storage, docks)",
+                "Supports external GPUs and high-resolution displays (up to 5K)",
+                "Found on modern MacBooks, high-end Windows laptops, and Intel-based PCs"
+              ]
+            },
+            {
+              "heading": "Audio Jacks",
+              "content": "Audio jacks are circular connectors used for headphones, microphones, and speakers. The standard size is 3.5mm, though older equipment may use 6.35mm (1/4 inch).",
+              "bullets": [
+                "3.5mm TRS: Standard headphone jack — stereo audio output",
+                "3.5mm TRRS: Combined headphone and microphone jack — used on headsets",
+                "6.35mm (1/4 inch): Used on professional audio equipment, amplifiers, and instruments",
+                "S/PDIF: Digital audio connection for high-quality sound systems"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "web-domains",
+          "title": "Web Domains",
+          "description": "Understanding how website addresses work",
+          "difficulty": "Beginner",
+          "readTime": "7 min",
+          "sections": [
+            {
+              "heading": "What is a Domain Name?",
+              "content": "A domain name is the address people type into a web browser to visit a website. It replaces the numerical IP address (like 192.168.1.1) with something human-readable and memorable.",
+              "bullets": [
+                "Example: www.google.com is easier to remember than 142.250.80.46",
+                "Domain names are registered through domain registrars (e.g., GoDaddy, Namecheap)",
+                "Each domain name is unique — no two websites can have the same domain"
+              ]
+            },
+            {
+              "heading": "Parts of a Domain Name",
+              "content": "A domain name has several parts separated by dots, reading from right to left.",
+              "bullets": [
+                "Top-Level Domain (TLD): The last part — .com, .org, .net, .edu, .gov",
+                "Second-Level Domain (SLD): The main name — 'google' in google.com",
+                "Subdomain: A prefix before the domain — 'www', 'mail', 'blog' (e.g., mail.google.com)"
+              ]
+            },
+            {
+              "heading": "Common Top-Level Domains (TLDs)",
+              "content": "TLDs indicate the purpose or category of a website. The most common ones are widely recognized.",
+              "bullets": [
+                ".com — Commercial (most popular, used for any purpose)",
+                ".org — Organizations (traditionally for non-profits, now open to all)",
+                ".net — Network (originally for networking companies, now general use)",
+                ".edu — Education (restricted to accredited educational institutions)",
+                ".gov — Government (restricted to U.S. government agencies)",
+                ".mil — Military (restricted to U.S. military)"
+              ]
+            },
+            {
+              "heading": "Country Code TLDs (ccTLDs)",
+              "content": "Country code TLDs identify websites associated with specific countries or territories.",
+              "bullets": [
+                ".ng — Nigeria",
+                ".uk — United Kingdom",
+                ".us — United States",
+                ".de — Germany",
+                ".jp — Japan",
+                ".in — India",
+                ".ca — Canada",
+                ".au — Australia"
+              ]
+            },
+            {
+              "heading": "New Generic TLDs (gTLDs)",
+              "content": "ICANN (the organization that manages domain names) has introduced hundreds of new gTLDs to provide more options and specificity.",
+              "bullets": [
+                ".tech — Technology companies and projects",
+                ".store — E-commerce and online stores",
+                ".blog — Personal and professional blogs",
+                ".app — Mobile and web applications",
+                ".online — General purpose, widely available",
+                ".xyz — General purpose, popular for startups",
+                ".io — Popular with tech companies (originally for British Indian Ocean Territory)"
+              ]
+            },
+            {
+              "heading": "Subdomains",
+              "content": "Subdomains are prefixes added to the main domain to organize different sections of a website. They act as separate pages or sections under the same domain.",
+              "bullets": [
+                "www — Standard web prefix (www.google.com)",
+                "mail — Email service (mail.google.com)",
+                "blog — Company blog (blog.example.com)",
+                "shop — Online store (shop.example.com)",
+                "support — Help desk (support.example.com)"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "desktop-navigation",
+          "title": "Desktop Navigation",
+          "description": "How to use a mouse and touchpad effectively",
+          "difficulty": "Beginner",
+          "readTime": "6 min",
+          "sections": [
+            {
+              "heading": "Mouse Functions",
+              "content": "A mouse is a pointing device that controls the cursor on your screen. It has buttons and a scroll wheel that let you interact with everything on your computer.",
+              "bullets": [
+                "Left-click: Select items, open files, click buttons — the most common action",
+                "Right-click: Open context menus with additional options (Copy, Paste, Delete, Properties)",
+                "Double-click: Open files, folders, or applications quickly",
+                "Click and drag: Select multiple items, move files, or draw by holding the left button while moving",
+                "Scroll wheel: Scroll up and down on pages and documents",
+                "Middle-click: Opens links in a new tab (in browsers) or auto-scrolls"
+              ]
+            },
+            {
+              "heading": "DPI (Dots Per Inch)",
+              "content": "DPI measures the sensitivity of your mouse. Higher DPI means the cursor moves further on screen with less physical movement of the mouse.",
+              "bullets": [
+                "Low DPI (400-800): Slower cursor movement, better for precise tasks like photo editing",
+                "Medium DPI (800-1600): Balanced for everyday use and web browsing",
+                "High DPI (1600-4000+): Fast cursor movement, useful for gaming or large screens",
+                "Many mice have adjustable DPI buttons to switch between sensitivity levels"
+              ]
+            },
+            {
+              "heading": "Touchpad Functions",
+              "content": "A touchpad is a flat, pressure-sensitive surface found on laptops. It replaces the mouse for portable computing and supports gesture controls.",
+              "bullets": [
+                "Single tap: Equivalent to a left-click — select items or open links",
+                "Double tap: Open files or applications",
+                "Two-finger tap: Right-click — open context menus",
+                "Two-finger scroll: Scroll up/down or left/right on pages",
+                "Pinch to zoom: Place two fingers and spread or pinch to zoom in/out",
+                "Three-finger swipe up: Show all open windows (Windows Task View)",
+                "Three-finger swipe down: Show desktop",
+                "Three-finger tap: Open search (Windows Search / Cortana)"
+              ]
+            },
+            {
+              "heading": "Tips for Better Navigation",
+              "content": "Good navigation habits make you more efficient and reduce strain on your hands and eyes.",
+              "bullets": [
+                "Adjust mouse speed in Settings > Devices > Mouse to match your preference",
+                "Keep your wrist in a neutral position to avoid repetitive strain injury",
+                "Use keyboard shortcuts alongside the mouse for faster workflow",
+                "Clean your touchpad regularly with a soft, dry cloth for better responsiveness",
+                "Consider an external mouse for extended desk work — it's more ergonomic"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "tech-companies",
+          "title": "Tech Companies",
+          "description": "Major technology companies and their products",
+          "difficulty": "Beginner",
+          "readTime": "7 min",
+          "sections": [
+            {
+              "heading": "Overview",
+              "content": "Several major technology companies shape the products and services we use every day. Understanding their key products helps you navigate the tech landscape.",
+              "bullets": []
+            },
+            {
+              "heading": "Apple",
+              "content": "Apple Inc. is known for premium hardware, software, and services. The company focuses on integrated design and user experience across all its products.",
+              "bullets": [
+                "iPhone: Popular smartphone running iOS operating system",
+                "Mac: Line of personal computers (MacBook, iMac, Mac Mini, Mac Pro)",
+                "iPad: Tablet devices for creative work, education, and entertainment",
+                "Apple Watch: Smartwatch with health tracking and connectivity",
+                "macOS / iOS / iPadOS: Apple's operating systems for desktop and mobile",
+                "Services: Apple Music, Apple TV+, iCloud, App Store, Apple Pay"
+              ]
+            },
+            {
+              "heading": "Microsoft",
+              "content": "Microsoft Corporation is the world's largest software company. It is best known for the Windows operating system and Office productivity suite.",
+              "bullets": [
+                "Windows: Most widely used desktop operating system worldwide",
+                "Microsoft Office: Word, Excel, PowerPoint, Outlook, Teams — essential productivity tools",
+                "Azure: Cloud computing platform for businesses and developers",
+                "Xbox: Gaming console and gaming services (Game Pass, xCloud)",
+                "Surface: Line of laptops, tablets, and accessories",
+                "LinkedIn: Professional networking platform (owned by Microsoft)",
+                "GitHub: Code hosting platform for developers (owned by Microsoft)"
+              ]
+            },
+            {
+              "heading": "Google (Alphabet)",
+              "content": "Google is the world's leading search engine and internet services company. It operates under parent company Alphabet Inc. and offers a wide range of free and paid services.",
+              "bullets": [
+                "Google Search: Most popular search engine globally",
+                "Gmail: Free email service with large storage capacity",
+                "Google Workspace: Docs, Sheets, Slides, Drive — cloud-based productivity tools",
+                "Android: Most widely used mobile operating system",
+                "YouTube: Largest video-sharing platform in the world",
+                "Google Chrome: Most popular web browser",
+                "Google Cloud: Cloud computing services for businesses",
+                "Google Maps: Navigation, mapping, and local business information"
+              ]
+            },
+            {
+              "heading": "Meta (Facebook)",
+              "content": "Meta Platforms, Inc. (formerly Facebook) is a social media and technology company focused on connecting people through its family of apps and virtual reality products.",
+              "bullets": [
+                "Facebook: Largest social network with billions of users worldwide",
+                "Instagram: Photo and video sharing platform popular with younger audiences",
+                "WhatsApp: Most popular messaging app globally, end-to-end encrypted",
+                "Messenger: Facebook's standalone messaging application",
+                "Meta Quest: Virtual reality headsets for gaming, work, and social experiences",
+                "Meta Horizon Worlds: Virtual reality social platform"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "microsoft-office",
+      "title": "Microsoft Office",
+      "icon": "file-text",
+      "description": "Word processing, spreadsheets, and presentations",
+      "materials": [
+        {
+          "slug": "microsoft-word",
+          "title": "Microsoft Word",
+          "description": "Word processing fundamentals for creating professional documents",
+          "difficulty": "Beginner",
+          "readTime": "12 min",
+          "sections": [
+            {
+              "heading": "What is Microsoft Word?",
+              "content": "Microsoft Word is a word processing application used for creating, editing, and formatting text documents. It is part of the Microsoft Office suite and is the most widely used word processor in the world.",
+              "bullets": [
+                "Used for: Letters, reports, resumes, essays, newsletters, and more",
+                "Available on: Windows, macOS, iOS, Android, and via the web (Word Online)",
+                "File format: .docx (default), .doc (older), .pdf (export)"
+              ]
+            },
+            {
+              "heading": "The Ribbon Interface",
+              "content": "Word uses a ribbon toolbar at the top of the screen, organized into tabs. Each tab contains groups of related commands.",
+              "bullets": [
+                "Home: Text formatting (bold, italic, font size, alignment, line spacing)",
+                "Insert: Add pages, tables, pictures, charts, headers, footers, and page numbers",
+                "Design: Document themes, colors, and page borders",
+                "Layout: Margins, orientation, columns, and spacing",
+                "References: Table of contents, footnotes, citations, and bibliography",
+                "Review: Spell check, word count, track changes, and comments",
+                "View: Print layout, web layout, zoom, and navigation pane"
+              ]
+            },
+            {
+              "heading": "Document Structure",
+              "content": "A well-structured document is easier to read and professional. Word provides tools to organize content logically.",
+              "bullets": [
+                "Title: Use Heading 1 style for the main title",
+                "Headings: Use Heading 2, Heading 3 for sections and subsections",
+                "Paragraphs: Keep paragraphs focused on one idea, separated by line breaks",
+                "Page breaks: Insert manual breaks to start content on a new page",
+                "Headers and footers: Add page numbers, dates, or document titles that repeat on every page"
+              ]
+            },
+            {
+              "heading": "Text Formatting",
+              "content": "Formatting makes your documents readable and visually appealing. Use formatting consistently throughout a document.",
+              "bullets": [
+                "Font: Choose readable fonts (Calibri, Arial, Times New Roman) — size 11 or 12pt for body text",
+                "Bold/Italic/Underline: Use bold for emphasis, italics for titles or foreign words, underline sparingly",
+                "Text color: Use dark text on light backgrounds for readability",
+                "Alignment: Left-align for most text, center for titles, justify for formal documents",
+                "Line spacing: 1.15 or 1.5 for readability — avoid single spacing in long documents",
+                "Paragraph spacing: Add space between paragraphs instead of pressing Enter twice"
+              ]
+            },
+            {
+              "heading": "Readability Tips",
+              "content": "Good documents are not just well-formatted — they are easy to read and understand. These tips help improve readability.",
+              "bullets": [
+                "Use short sentences and simple words where possible",
+                "Break long paragraphs into shorter ones (3-5 sentences each)",
+                "Use bullet points or numbered lists for multiple items",
+                "Use headings and subheadings to guide the reader",
+                "Run the built-in readability checker (Review > Spelling & Grammar)",
+                "Use the Word Count tool (Review > Word Count) to track document length",
+                "Read your document aloud to catch awkward phrasing"
+              ]
+            },
+            {
+              "heading": "Tables and Lists",
+              "content": "Tables and lists help organize data and information in a structured way within your document.",
+              "bullets": [
+                "Insert tables: Insert > Table — choose rows and columns or draw a custom table",
+                "Bulleted lists: Home > Bullets — for unordered items",
+                "Numbered lists: Home > Numbering — for sequential or ranked items",
+                "Multilevel lists: For outlines and hierarchical content",
+                "Sort table data: Table Tools > Layout > Sort"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "microsoft-excel",
+          "title": "Microsoft Excel",
+          "description": "Spreadsheet fundamentals for data organization and calculations",
+          "difficulty": "Beginner",
+          "readTime": "10 min",
+          "sections": [
+            {
+              "heading": "What is Microsoft Excel?",
+              "content": "Microsoft Excel is a spreadsheet application used for organizing, analyzing, and visualizing data. It is essential for business, finance, science, and everyday data tasks.",
+              "bullets": [
+                "Used for: Budgets, reports, data analysis, charts, calculations, and inventory tracking",
+                "File format: .xlsx (default), .xls (older), .csv (data exchange)",
+                "Key feature: Formulas and functions that automatically calculate results"
+              ]
+            },
+            {
+              "heading": "The Excel Interface",
+              "content": "Excel organizes data in a grid of rows and columns. Each intersection is called a cell, identified by its column letter and row number (e.g., A1, B3, C10).",
+              "bullets": [
+                "Rows: Numbered horizontally (1, 2, 3...)",
+                "Columns: Lettered vertically (A, B, C...)",
+                "Cells: Individual boxes where you enter data (e.g., A1 is the first cell)",
+                "Sheet tabs: Multiple worksheets in one workbook (Sheet1, Sheet2...)",
+                "Formula bar: Shows the content or formula of the selected cell",
+                "Ribbon: Contains all tools organized by tabs (Home, Insert, Data, Formulas...)"
+              ]
+            },
+            {
+              "heading": "Entering and Formatting Data",
+              "content": "Excel recognizes different data types and formats them accordingly. Proper formatting makes data easier to read and analyze.",
+              "bullets": [
+                "Text: Left-aligned by default (names, labels, descriptions)",
+                "Numbers: Right-aligned by default (quantities, prices, scores)",
+                "Dates: Stored as numbers, formatted to display as dates",
+                "Currency: Format cells as currency for monetary values (₦, $, etc.)",
+                "Percentage: Format as percentage to display decimals as percentages",
+                "Bold, colors, borders: Use formatting to highlight important data"
+              ]
+            },
+            {
+              "heading": "Basic Formulas and Functions",
+              "content": "Formulas are the core power of Excel. They start with an equals sign (=) and can reference other cells to perform calculations.",
+              "bullets": [
+                "=SUM(A1:A10) — Adds all values in cells A1 through A10",
+                "=AVERAGE(A1:A10) — Calculates the average of values in the range",
+                "=MIN(A1:A10) — Returns the smallest value in the range",
+                "=MAX(A1:A10) — Returns the largest value in the range",
+                "=COUNT(A1:A10) — Counts how many cells contain numbers",
+                "=IF(A1>10, \"Yes\", \"No\") — Returns Yes if A1 is greater than 10, otherwise No",
+                "Cell references: Use A1 to reference a single cell, or A1:B5 for a range"
+              ]
+            },
+            {
+              "heading": "Charts and Graphs",
+              "content": "Charts help visualize data to identify trends, comparisons, and patterns. Excel supports many chart types.",
+              "bullets": [
+                "Bar chart: Compare values across categories",
+                "Line chart: Show trends over time",
+                "Pie chart: Show proportions of a whole (use with 6 or fewer categories)",
+                "Scatter plot: Show relationships between two variables",
+                "Insert chart: Select data > Insert > Charts > choose chart type",
+                "Customize: Click chart elements to change titles, colors, labels, and legends"
+              ]
+            },
+            {
+              "heading": "Sorting and Filtering",
+              "content": "Sorting and filtering help you organize and find specific data within large datasets.",
+              "bullets": [
+                "Sort: Data > Sort — arrange rows by values in one or more columns",
+                "Filter: Data > Filter — add dropdown arrows to column headers to show/hide rows",
+                "AutoFilter: Quick filter for text, numbers, dates, and colors",
+                "Remove filter: Data > Clear to show all rows again"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "microsoft-powerpoint",
+          "title": "Microsoft PowerPoint",
+          "description": "Creating effective slide presentations",
+          "difficulty": "Beginner",
+          "readTime": "8 min",
+          "sections": [
+            {
+              "heading": "What is Microsoft PowerPoint?",
+              "content": "Microsoft PowerPoint is a presentation application used to create slide decks for meetings, lectures, pitches, and reports. It combines text, images, charts, and multimedia into visual presentations.",
+              "bullets": [
+                "Used for: Business presentations, school projects, training sessions, pitches",
+                "File format: .pptx (default), .ppt (older), .pdf (export for sharing)",
+                "Available on: Windows, macOS, iOS, Android, and web"
+              ]
+            },
+            {
+              "heading": "The PowerPoint Interface",
+              "content": "PowerPoint presents your content as individual slides. You can navigate between slides in the thumbnail pane on the left and edit the current slide in the main area.",
+              "bullets": [
+                "Slide pane (left): Thumbnail view of all slides for easy navigation",
+                "Slide area (center): The main editing area for the current slide",
+                "Ribbon (top): Tools organized by tabs (Home, Insert, Design, Transitions, Animations)",
+                "Notes pane (bottom): Speaker notes visible only to the presenter",
+                "Slide Master: View > Slide Master — edit templates for consistent design across slides"
+              ]
+            },
+            {
+              "heading": "Creating a Presentation",
+              "content": "A good presentation follows a clear structure with a beginning, middle, and end. Each slide should convey one key idea.",
+              "bullets": [
+                "Title slide: Presentation title, presenter name, and date",
+                "Agenda/Contents: Overview of what will be covered",
+                "Content slides: One main point per slide, supported by visuals",
+                "Summary slide: Recap key points from the presentation",
+                "Q&A slide: Invite questions from the audience",
+                "Thank you / Contact slide: End with contact information"
+              ]
+            },
+            {
+              "heading": "Slide Design Principles",
+              "content": "Effective slides are visually clean, readable, and focused. Follow these principles for professional presentations.",
+              "bullets": [
+                "Keep text minimal — use bullet points, not paragraphs",
+                "Use large, readable fonts (minimum 24pt for body text, 36pt for titles)",
+                "Maintain consistent colors, fonts, and layout across all slides",
+                "Use high-quality images and graphics to support your message",
+                "Avoid clutter — leave white space around elements",
+                "Use the 6x6 rule: No more than 6 bullet points per slide, no more than 6 words per bullet"
+              ]
+            },
+            {
+              "heading": "Transitions and Animations",
+              "content": "Transitions control how slides change, while animations control how elements appear on a slide. Use them sparingly for a professional effect.",
+              "bullets": [
+                "Transitions: Fade, Push, Wipe, Split — apply between slides",
+                "Animations: Appear, Fly In, Fade In — apply to individual elements",
+                "Use: Keep transitions consistent and animations subtle",
+                "Avoid: Excessive or flashy effects that distract from your content",
+                "Timing: Set animation timing to match your speaking pace"
+              ]
+            },
+            {
+              "heading": "Presenting Your Slides",
+              "content": "PowerPoint includes presenter tools to help you deliver your presentation effectively.",
+              "bullets": [
+                "Slide Show mode: Press F5 from the beginning, or Shift+F5 from current slide",
+                "Presenter View: See your notes and next slide while the audience sees only the current slide",
+                "Laser pointer: Press Ctrl+L during presentation to highlight elements",
+                "Pen tool: Draw on slides during presentation (Ctrl+P)",
+                "Black screen: Press B to blank the screen, or W to show a white screen",
+                "End show: Press Escape to exit presentation mode"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internet-networking",
+      "title": "Internet & Networking",
+      "icon": "globe",
+      "description": "How the internet works and staying safe online",
+      "materials": [
+        {
+          "slug": "internet-basics",
+          "title": "Internet Basics",
+          "description": "Understanding how the internet works and how to use it effectively",
+          "difficulty": "Beginner",
+          "readTime": "10 min",
+          "sections": [
+            {
+              "heading": "What is the Internet?",
+              "content": "The internet is a global network of interconnected computers that communicate using standardized protocols. It allows people to share information, communicate, and access services from anywhere in the world.",
+              "bullets": [
+                "Developed from ARPANET (1969), a U.S. Department of Defense project",
+                "Now connects billions of devices worldwide",
+                "No single owner — managed by international organizations (ICANN, IETF)",
+                "Access requires: A device (computer, phone), an internet service provider (ISP), and a connection (Wi-Fi, Ethernet, mobile data)"
+              ]
+            },
+            {
+              "heading": "Web Browsers vs Search Engines",
+              "content": "Web browsers and search engines are often confused, but they serve different purposes. Understanding the difference helps you use the internet more effectively.",
+              "bullets": [
+                "Web browser: Software that displays websites (Chrome, Firefox, Edge, Safari)",
+                "Search engine: A website that helps you find other websites (Google, Bing, Yahoo, DuckDuckGo)",
+                "You use a browser to visit any website — including search engines",
+                "Search engines use automated programs (crawlers) to index the web and rank results"
+              ]
+            },
+            {
+              "heading": "URLs Explained",
+              "content": "A URL (Uniform Resource Locator) is the address of a specific resource on the internet. It tells your browser exactly where to find a webpage or file.",
+              "bullets": [
+                "Full URL structure: https://www.example.com:443/page?id=123",
+                "Protocol: https:// (secure) or http:// (not secure)",
+                "Domain: www.example.com — the website address",
+                "Path: /page — the specific page on the site",
+                "Query string: ?id=123 — parameters passed to the server",
+                "Anchor: #section — a specific section on the page"
+              ]
+            },
+            {
+              "heading": "HTTP and HTTPS",
+              "content": "HTTP (HyperText Transfer Protocol) is the foundation of data communication on the web. HTTPS is the secure version that encrypts data between your browser and the website.",
+              "bullets": [
+                "HTTP: Data is sent in plain text — can be intercepted by attackers",
+                "HTTPS: Data is encrypted — protects passwords, payments, and personal information",
+                "Look for the padlock icon in the address bar to confirm HTTPS",
+                "Most websites now use HTTPS by default — avoid entering sensitive data on HTTP sites"
+              ]
+            },
+            {
+              "heading": "Cookies",
+              "content": "Cookies are small text files that websites store on your computer to remember information about your visit. They help websites function properly but also raise privacy considerations.",
+              "bullets": [
+                "Session cookies: Temporary — deleted when you close your browser",
+                "Persistent cookies: Stay on your computer until they expire or are deleted",
+                "First-party cookies: Set by the website you're visiting — used for login and preferences",
+                "Third-party cookies: Set by other websites (often advertisers) — used for tracking",
+                "Manage cookies: Browser settings > Privacy > Clear browsing data or manage cookies"
+              ]
+            },
+            {
+              "heading": "How the Internet Delivers Data",
+              "content": "When you visit a webpage, your browser sends a request to a server, which responds with the page's content. This happens in milliseconds through a complex chain of connections.",
+              "bullets": [
+                "DNS (Domain Name System): Translates domain names to IP addresses",
+                "Your request travels through your ISP to the target server",
+                "The server processes the request and sends back the webpage data",
+                "Your browser assembles the data and displays the page",
+                "CDNs (Content Delivery Networks) cache content on servers near you for faster loading"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "online-safety",
+          "title": "Online Safety",
+          "description": "Protecting yourself and your data on the internet",
+          "difficulty": "Beginner",
+          "readTime": "8 min",
+          "sections": [
+            {
+              "heading": "Why Online Safety Matters",
+              "content": "The internet exposes you to risks including identity theft, financial fraud, malware, and privacy violations. Practicing good online habits protects you and your personal information.",
+              "bullets": []
+            },
+            {
+              "heading": "Password Security",
+              "content": "Strong passwords are your first line of defense against unauthorized access to your accounts. Weak or reused passwords are the most common cause of account breaches.",
+              "bullets": [
+                "Use at least 12 characters with a mix of letters, numbers, and symbols",
+                "Never reuse passwords across different accounts",
+                "Use a password manager (e.g., Bitwarden, 1Password) to store passwords securely",
+                "Enable two-factor authentication (2FA) wherever available",
+                "Never share your passwords with anyone",
+                "Change passwords immediately if you suspect a breach"
+              ]
+            },
+            {
+              "heading": "Recognizing Phishing",
+              "content": "Phishing is a type of social engineering where attackers impersonate trusted organizations to steal your personal information. Learn to recognize the warning signs.",
+              "bullets": [
+                "Urgent or threatening language: 'Your account will be closed immediately!'",
+                "Generic greetings: 'Dear Customer' instead of your actual name",
+                "Suspicious sender addresses: Check the email address, not just the display name",
+                "Links that don't match: Hover over links to see the actual URL before clicking",
+                "Requests for personal information: Legitimate companies never ask for passwords via email",
+                "When in doubt: Go directly to the company's website instead of clicking email links"
+              ]
+            },
+            {
+              "heading": "Safe Browsing Habits",
+              "content": "Safe browsing means being cautious about which websites you visit and what you download. These habits reduce your risk of malware and data theft.",
+              "bullets": [
+                "Only visit HTTPS websites, especially for banking and shopping",
+                "Don't download software from untrusted sources",
+                "Keep your browser and operating system updated",
+                "Use an ad blocker to prevent malicious advertisements",
+                "Be cautious on public Wi-Fi — avoid logging into sensitive accounts",
+                "Log out of accounts when using shared or public computers"
+              ]
+            },
+            {
+              "heading": "Protecting Your Personal Information",
+              "content": "Be mindful of what you share online. Once information is posted publicly, it can be difficult or impossible to remove.",
+              "bullets": [
+                "Limit personal details on social media (full address, phone number, workplace)",
+                "Review privacy settings on all social media accounts regularly",
+                "Be cautious about what you post — employers and schools may check your profiles",
+                "Use separate email addresses for personal and professional use",
+                "Check what information about you is publicly available by searching your name"
+              ]
+            },
+            {
+              "heading": "What to Do If You're Compromised",
+              "content": "If you suspect your accounts or device have been compromised, act quickly to minimize damage.",
+              "bullets": [
+                "Change your passwords immediately, starting with email and banking accounts",
+                "Enable two-factor authentication on all important accounts",
+                "Run a full antivirus scan on your computer",
+                "Check for unauthorized transactions on your bank and credit card statements",
+                "Report the incident to the relevant platform or service provider",
+                "Alert friends and contacts if your social media or email was compromised"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "web-technologies",
+          "title": "Web Technologies",
+          "description": "The building blocks of the World Wide Web",
+          "difficulty": "Beginner",
+          "readTime": "10 min",
+          "sections": [
+            {
+              "heading": "HTML (HyperText Markup Language)",
+              "content": "HTML is the standard language for creating web pages. It defines the structure and content of a webpage using elements called tags.",
+              "bullets": [
+                "Tags are enclosed in angle brackets: <p>, <h1>, <div>, <img>",
+                "Most tags come in pairs: an opening tag and a closing tag (e.g., <p>...</p>)",
+                "Common elements: headings (<h1>-<h6>), paragraphs (<p>), links (<a>), images (<img>)",
+                "HTML5 is the current standard, introduced semantic elements like <header>, <nav>, <article>, <footer>",
+                "HTML provides structure — it does not control how things look"
+              ]
+            },
+            {
+              "heading": "CSS (Cascading Style Sheets)",
+              "content": "CSS controls the visual presentation of a web page — colors, fonts, layouts, spacing, and responsive design. It separates content (HTML) from appearance (CSS).",
+              "bullets": [
+                "Selectors target HTML elements: p { color: blue; } makes all paragraphs blue",
+                "Properties define what to change: color, font-size, margin, padding, background",
+                "Can be applied inline, in a <style> tag, or in external .css files",
+                "CSS3 introduced features like flexbox, grid, animations, and media queries",
+                "Responsive design: Use media queries to adjust layouts for different screen sizes"
+              ]
+            },
+            {
+              "heading": "JavaScript",
+              "content": "JavaScript is a programming language that makes web pages interactive and dynamic. It runs in the browser and responds to user actions.",
+              "bullets": [
+                "Adds interactivity: buttons, forms, animations, real-time updates",
+                "Can modify HTML and CSS dynamically after the page loads",
+                "Handles events: clicks, scrolls, form submissions, keyboard input",
+                "Used with frameworks like React, Vue, and Angular for building web applications",
+                "Also runs on servers with Node.js — enabling full-stack web development"
+              ]
+            },
+            {
+              "heading": "Web 1.0 — The Static Web",
+              "content": "Web 1.0 (approximately 1991-2004) was the first era of the World Wide Web. Websites were mostly static, read-only pages with limited interaction.",
+              "bullets": [
+                "Content was created by a small number of web developers",
+                "Pages were mostly text with some images — no video or interactive features",
+                "Navigation was through hyperlinks between pages",
+                "Examples: Early Yahoo, AOL, personal home pages",
+                "Technology: Basic HTML, limited CSS, no JavaScript frameworks"
+              ]
+            },
+            {
+              "heading": "Web 2.0 — The Social Web",
+              "content": "Web 2.0 (approximately 2004-present) transformed the web into an interactive, user-driven platform. Users became creators, not just consumers, of content.",
+              "bullets": [
+                "User-generated content: Social media, blogs, wikis, video sharing",
+                "Social networking: Facebook, Twitter, Instagram, YouTube",
+                "Rich interactions: AJAX, real-time updates, drag-and-drop interfaces",
+                "Cloud computing: Services delivered over the internet (Google Drive, Dropbox)",
+                "Platform economy: Apps, APIs, and marketplaces connect users and services",
+                "Key shift: From static pages to dynamic, personalized experiences"
+              ]
+            },
+            {
+              "heading": "Web 3.0 — The Decentralized Web",
+              "content": "Web 3.0 (emerging) aims to create a more decentralized, intelligent, and user-controlled internet using blockchain, AI, and other emerging technologies.",
+              "bullets": [
+                "Decentralization: Data stored across networks rather than controlled by single companies",
+                "Blockchain: Cryptocurrency, NFTs, and smart contracts for trustless transactions",
+                "Semantic Web: AI understands the meaning of content, not just keywords",
+                "User ownership: Users control their own data and digital identity",
+                "Still evolving: The exact shape of Web 3.0 continues to develop",
+                "Examples: Ethereum, IPFS, decentralized apps (dApps)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-emerging-tech",
+      "title": "AI & Emerging Tech",
+      "icon": "cpu",
+      "description": "Artificial intelligence and the future of technology",
+      "materials": [
+        {
+          "slug": "introduction-to-ai",
+          "title": "Introduction to AI",
+          "description": "Understanding artificial intelligence — what it is, how it works, and its capabilities",
+          "difficulty": "Beginner",
+          "readTime": "10 min",
+          "sections": [
+            {
+              "heading": "What is Artificial Intelligence?",
+              "content": "Artificial Intelligence (AI) is a branch of computer science that focuses on creating systems capable of performing tasks that normally require human intelligence. These tasks include learning, reasoning, problem-solving, perception, and language understanding.",
+              "bullets": [
+                "AI is not a single technology — it's a broad field encompassing many approaches",
+                "AI systems can be narrow (designed for one task) or general (able to perform any intellectual task)",
+                "Current AI is mostly narrow AI — specialized for specific applications like voice assistants, image recognition, and recommendation systems"
+              ]
+            },
+            {
+              "heading": "5 Key Characteristics of AI",
+              "content": "Modern AI systems share five defining characteristics that distinguish them from traditional software.",
+              "bullets": [
+                "Learning: AI systems improve their performance by learning from data and experience, not just following pre-programmed rules",
+                "Adaptability: AI can adjust its behavior based on new inputs and changing conditions without being explicitly reprogrammed",
+                "Autonomy: AI systems can make decisions and take actions with minimal or no human intervention",
+                "Natural Interaction: AI enables humans to interact with technology using natural language, voice, and gestures",
+                "Complex Problem-Solving: AI can analyze vast amounts of data and find patterns or solutions that would be difficult for humans"
+              ]
+            },
+            {
+              "heading": "4 Classes of AI",
+              "content": "AI can be classified into four categories based on capability and complexity. These represent a progression from simple reactive systems to fully self-aware machines.",
+              "bullets": []
+            },
+            {
+              "heading": "Class 1: Reactive Machines",
+              "content": "Reactive machines are the simplest form of AI. They respond to current inputs using pre-defined rules but have no memory of past experiences. They cannot learn or adapt.",
+              "bullets": [
+                "No memory or past experience — each decision is independent",
+                "Examples: IBM's Deep Blue (chess computer), simple game AI, basic recommendation filters",
+                "Strength: Consistent and fast responses for specific tasks",
+                "Limitation: Cannot improve over time or handle unfamiliar situations"
+              ]
+            },
+            {
+              "heading": "Class 2: Limited Memory",
+              "content": "Limited Memory AI can use past data to inform current decisions. This is the most common type of AI in use today, powering many everyday applications.",
+              "bullets": [
+                "Can store and use historical data to make better predictions",
+                "Examples: Self-driving cars (using road data), virtual assistants (Siri, Alexa), chatbots (ChatGPT)",
+                "Used in: Image recognition, language translation, recommendation engines, fraud detection",
+                "Limitation: Learning is still limited to the data it was trained on — it does not truly understand"
+              ]
+            },
+            {
+              "heading": "Class 3: Theory of Mind",
+              "content": "Theory of Mind AI would be able to understand and respond to human emotions, beliefs, and social interactions. This level of AI does not yet exist but is an active area of research.",
+              "bullets": [
+                "Would understand that other beings have thoughts, feelings, and intentions",
+                "Could engage in natural, emotionally intelligent conversations",
+                "Applications: Advanced personal assistants, therapy bots, social robots",
+                "Current status: Research stage — some early prototypes in emotional AI"
+              ]
+            },
+            {
+              "heading": "Class 4: Self-Aware AI",
+              "content": "Self-aware AI would possess consciousness, self-awareness, and the ability to understand its own existence. This is the most advanced and theoretical form of AI.",
+              "bullets": [
+                "Would have its own thoughts, feelings, and sense of self",
+                "Could make independent decisions based on self-awareness",
+                "Current status: Purely theoretical — no existing technology approaches this level",
+                "Raises significant ethical questions about rights, responsibilities, and safety"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-analysis",
+      "title": "Data Analysis",
+      "icon": "bar-chart",
+      "description": "Foundations of data types, measurement, and analysis",
+      "materials": [
+        {
+          "slug": "data-analysis-basics",
+          "title": "Data Analysis Basics",
+          "description": "Understanding data types, measurement levels, and fundamental analysis concepts",
+          "difficulty": "Beginner",
+          "readTime": "10 min",
+          "sections": [
+            {
+              "heading": "What is Data Analysis?",
+              "content": "Data analysis is the process of inspecting, cleaning, transforming, and modeling data to discover useful information, draw conclusions, and support decision-making. It is a critical skill in business, science, healthcare, and many other fields.",
+              "bullets": []
+            },
+            {
+              "heading": "Types of Data: Qualitative (Categorical)",
+              "content": "Qualitative data describes qualities or characteristics and cannot be measured numerically. It is expressed in categories or labels and is also called categorical data.",
+              "bullets": [
+                "Nominal data: Categories with no inherent order (e.g., gender, color, country, eye color)",
+                "Ordinal data: Categories with a meaningful order or ranking (e.g., satisfaction rating: poor, fair, good, excellent; education level: primary, secondary, university)",
+                "Qualitative data is often collected through surveys, interviews, and observations",
+                "Analysis methods: Frequency counts, mode, cross-tabulation, chi-square tests"
+              ]
+            },
+            {
+              "heading": "Types of Data: Quantitative (Numerical)",
+              "content": "Quantitative data represents quantities and can be measured or counted numerically. It supports mathematical operations like addition and averaging.",
+              "bullets": [
+                "Discrete data: Can only take specific, separate values — usually whole numbers from counting (e.g., number of students, number of cars, shoe size)",
+                "Continuous data: Can take any value within a range — measured, not counted (e.g., height, weight, temperature, time)",
+                "Quantitative data is collected through measurements, experiments, and sensors",
+                "Analysis methods: Mean, median, standard deviation, regression, t-tests"
+              ]
+            },
+            {
+              "heading": "Levels of Measurement",
+              "content": "The level of measurement determines what statistical operations are appropriate for a dataset. There are four levels, from simplest to most complex.",
+              "bullets": []
+            },
+            {
+              "heading": "Level 1: Nominal",
+              "content": "Nominal data consists of categories with no order, ranking, or numerical value. You can only count or group nominal data.",
+              "bullets": [
+                "Examples: Blood type (A, B, AB, O), marital status, nationality, zip code",
+                "Can count categories and calculate the mode",
+                "Cannot calculate mean or perform mathematical operations",
+                "Visualized with: Bar charts, pie charts"
+              ]
+            },
+            {
+              "heading": "Level 2: Ordinal",
+              "content": "Ordinal data has categories with a meaningful order, but the intervals between categories are not necessarily equal or measurable.",
+              "bullets": [
+                "Examples: Survey rankings (1st, 2nd, 3rd), satisfaction scale (1-5), education level",
+                "Can calculate the mode and median",
+                "Cannot reliably calculate the mean because intervals are not equal",
+                "Visualized with: Bar charts, ordered categories"
+              ]
+            },
+            {
+              "heading": "Level 3: Interval",
+              "content": "Interval data has ordered categories with equal, measurable intervals between them. However, it has no true zero point.",
+              "bullets": [
+                "Examples: Temperature in Celsius or Fahrenheit, calendar years, IQ scores",
+                "Can calculate mean, median, mode, and standard deviation",
+                "No true zero: 0°C does not mean 'no temperature' — it's just a point on the scale",
+                "Cannot say 'twice as hot' because the zero is arbitrary",
+                "Visualized with: Line graphs, histograms"
+              ]
+            },
+            {
+              "heading": "Level 4: Ratio",
+              "content": "Ratio data has all the properties of interval data plus a true zero point, meaning zero represents the complete absence of the quantity.",
+              "bullets": [
+                "Examples: Height, weight, income, age, distance, time, number of items",
+                "Can calculate mean, median, mode, standard deviation, and ratios",
+                "True zero: 0 kg means no weight — it makes sense to say 'twice as heavy'",
+                "All mathematical operations are valid",
+                "Visualized with: Histograms, box plots, scatter plots"
+              ]
+            },
+            {
+              "heading": "Choosing the Right Analysis",
+              "content": "The type of analysis you perform depends on the level of measurement of your data. Using the wrong analysis can lead to misleading or incorrect conclusions.",
+              "bullets": [
+                "Nominal: Frequency counts, percentages, chi-square tests",
+                "Ordinal: Median, percentiles, non-parametric tests (Mann-Whitney, Kruskal-Wallis)",
+                "Interval: Mean, standard deviation, t-tests, ANOVA, correlation",
+                "Ratio: All interval methods plus ratios, geometric mean, coefficient of variation",
+                "Always check your data type before choosing statistical methods"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice-exams",
+      "title": "Practice Exams",
+      "icon": "file-check",
+      "description": "Test your knowledge with practice questions",
+      "materials": [
+        {
+          "slug": "module-1-practice-test",
+          "title": "Module 1 Practice Test",
+          "description": "51 practice questions covering computer fundamentals — use this to study and test your knowledge",
+          "difficulty": "Beginner",
+          "readTime": "30 min",
+          "sections": [
+            {
+              "heading": "Computer Fundamentals",
+              "content": "Answer the following questions to test your understanding of computer basics, hardware, software, and digital literacy.",
+              "bullets": [
+                "1. What does CPU stand for?",
+                "2. What is the difference between hardware and software?",
+                "3. Name three types of input devices.",
+                "4. What is the function of RAM?",
+                "5. What is an operating system? Give two examples.",
+                "6. What is the difference between a hard disk drive (HDD) and a solid-state drive (SSD)?",
+                "7. What does USB stand for?",
+                "8. Name two types of system software.",
+                "9. What is the purpose of a device driver?",
+                "10. What is BIOS?"
+              ]
+            },
+            {
+              "heading": "File Management & Storage",
+              "content": "These questions test your knowledge of file management, storage devices, and file organization.",
+              "bullets": [
+                "11. What is file management?",
+                "12. Name three types of external storage devices.",
+                "13. What is the 3-2-1 backup rule?",
+                "14. What does the file extension .pdf stand for?",
+                "15. What is the difference between a file and a folder?",
+                "16. What is a file extension?",
+                "17. Name two cloud storage services.",
+                "18. What is the difference between Copy and Cut?",
+                "19. What is the Recycle Bin used for?",
+                "20. How do you permanently delete a file in Windows?"
+              ]
+            },
+            {
+              "heading": "Internet & Networking",
+              "content": "Questions about the internet, web browsing, and online safety.",
+              "bullets": [
+                "21. What is the difference between a web browser and a search engine?",
+                "22. What does HTTP stand for?",
+                "23. What is the purpose of a URL?",
+                "24. What is the difference between HTTP and HTTPS?",
+                "25. What are cookies?",
+                "26. What is phishing?",
+                "27. What is Wi-Fi?",
+                "28. What does a modem do?",
+                "29. What is the difference between a LAN and a WAN?",
+                "30. What is Bluetooth used for?"
+              ]
+            },
+            {
+              "heading": "Microsoft Office",
+              "content": "Questions about Microsoft Word, Excel, and PowerPoint.",
+              "bullets": [
+                "31. What is Microsoft Word used for?",
+                "32. What does the file extension .docx indicate?",
+                "33. Name three formatting options in Microsoft Word.",
+                "34. What is Microsoft Excel primarily used for?",
+                "35. What is a cell in Excel?",
+                "36. What does the SUM function do in Excel?",
+                "37. What is Microsoft PowerPoint used for?",
+                "38. What is a slide transition?",
+                "39. What is the difference between a template and a blank document?",
+                "40. What does a spell checker do?"
+              ]
+            },
+            {
+              "heading": "Keyboard Shortcuts & Desktop Navigation",
+              "content": "Questions about using keyboard shortcuts and navigating your computer efficiently.",
+              "bullets": [
+                "41. What does Ctrl + C do?",
+                "42. What does Ctrl + Z do?",
+                "43. What keyboard shortcut opens Task Manager in Windows?",
+                "44. What does the Windows key + L do?",
+                "45. What is the difference between a left-click and a right-click?",
+                "46. What does DPI stand for in relation to a mouse?",
+                "47. What does F5 do in most applications?",
+                "48. What is the shortcut to select all text in a document?",
+                "49. What does Alt + Tab do?",
+                "50. What is the difference between Copy and Cut?",
+                "51. What does the scroll wheel on a mouse do?"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "module-1-retake-practice",
+          "title": "Module 1 Retake Practice",
+          "description": "40 multiple-choice questions for Module 1 review — test your computer fundamentals knowledge",
+          "difficulty": "Beginner",
+          "readTime": "25 min",
+          "sections": [
+            {
+              "heading": "Multiple Choice Questions",
+              "content": "Select the best answer for each question. Use this quiz to assess your understanding and identify areas for further study.",
+              "bullets": [
+                "1. The brain of the computer is the: (a) RAM (b) CPU (c) Hard Drive (d) Monitor",
+                "2. Which of the following is an output device? (a) Keyboard (b) Mouse (c) Monitor (d) Scanner",
+                "3. What does RAM stand for? (a) Read Access Memory (b) Random Access Memory (c) Run All Memory (d) Rapid Access Module",
+                "4. Which file extension is for a Microsoft Word document? (a) .xlsx (b) .pptx (c) .docx (d) .pdf",
+                "5. The operating system is a type of: (a) Application software (b) System software (c) Hardware (d) Database",
+                "6. What is the main function of a CPU? (a) Store data permanently (b) Display images (c) Process instructions (d) Connect to the internet",
+                "7. Which of the following is an example of cloud storage? (a) USB drive (b) Hard disk (c) Google Drive (d) CD-ROM",
+                "8. What does URL stand for? (a) Uniform Resource Locator (b) Universal Reference Link (c) Unified Resource Language (d) Universal Resource List",
+                "9. What is the purpose of antivirus software? (a) Speed up the computer (b) Protect against malware (c) Create documents (d) Browse the internet",
+                "10. Which key combination copies selected text? (a) Ctrl + V (b) Ctrl + X (c) Ctrl + C (d) Ctrl + Z"
+              ]
+            },
+            {
+              "heading": "More Multiple Choice Questions",
+              "content": "Continue answering the following questions.",
+              "bullets": [
+                "11. What does a browser do? (a) Prints documents (b) Displays web pages (c) Plays music (d) Organizes files",
+                "12. Which is NOT a type of system software? (a) Operating system (b) Word processor (c) Device driver (d) Utility program",
+                "13. What is a gigabyte (GB) used to measure? (a) Speed (b) Color (c) Storage capacity (d) Screen size",
+                "14. The shortcut Ctrl + S is used to: (a) Save (b) Select (c) Search (d) Share",
+                "15. What is the full form of USB? (a) Universal Serial Bus (b) Unified System Bus (c) Universal System Bridge (d) United Serial Bus",
+                "16. Which of the following is a web browser? (a) Microsoft Word (b) Google Chrome (c) Excel (d) PowerPoint",
+                "17. What does a firewall do? (b) Backs up files (c) Prints documents (d) Increases storage",
+                "18. Which of the following is a valid email format? (a) user@domain.com (b) user.domain.com (c) domain.com@user (d) user#domain.com",
+                "19. What is the difference between RAM and ROM? (a) RAM is temporary, ROM is permanent (b) RAM is permanent, ROM is temporary (c) Both are permanent (d) Both are temporary",
+                "20. What is the main purpose of a search engine? (a) Send emails (b) Find information on the internet (c) Create documents (d) Play videos"
+              ]
+            },
+            {
+              "heading": "Final Questions",
+              "content": "Complete the remaining questions to finish the practice test.",
+              "bullets": [
+                "21. Which file extension represents a spreadsheet? (a) .docx (b) .pptx (c) .xlsx (d) .txt",
+                "22. What is the function of an ISP? (a) Create websites (b) Provide internet access (c) Store files (d) Design graphics",
+                "23. What does HTML stand for? (a) HyperText Markup Language (b) High Tech Machine Learning (c) Home Tool Management Language (d) Hyper Transfer Markup Language",
+                "24. Which shortcut opens File Explorer? (a) Windows + D (b) Windows + E (c) Windows + R (d) Windows + L",
+                "25. What is phishing? (a) A type of malware (b) A social engineering attack to steal information (c) A file format (d) A network protocol",
+                "26. What is the purpose of a power supply unit (PSU)? (b) Store data (c) Display images (d) Process data",
+                "27. Which of the following is a video file extension? (a) .jpg (b) .mp3 (c) .mp4 (d) .txt",
+                "28. What does DNS stand for? (a) Domain Name System (b) Data Network Service (c) Digital Naming Standard (d) Direct Network Setup",
+                "29. What is the shortcut to paste text? (a) Ctrl + C (b) Ctrl + X (c) Ctrl + V (d) Ctrl + P",
+                "30. Which device is used to connect a computer to a network? (a) Printer (b) Modem (c) Speaker (d) Scanner"
+              ]
+            },
+            {
+              "heading": "Last Set of Questions",
+              "content": "Final 10 questions for the retake practice.",
+              "bullets": [
+                "31. What is the difference between a file and a folder? (a) A file stores data, a folder organizes files (b) A folder stores data, a file organizes folders (c) They are the same thing (d) A file is physical, a folder is digital",
+                "32. What is two-factor authentication? (a) Using two passwords (b) Using a password and a second verification method (c) Logging in twice (d) Using two browsers",
+                "33. Which of the following is NOT a web browser? (a) Firefox (b) Safari (c) Photoshop (d) Edge",
+                "34. What does Wi-Fi stand for? (a) Wireless Fidelity (b) Wide Frequency (c) Wireless Fiber (d) Wi-Fi is not an acronym — it's a trademark name",
+                "35. What is the main purpose of Excel? (a) Word processing (b) Data analysis and calculations (c) Creating presentations (d) Browsing the web",
+                "36. What is a cookie in web browsing? (a) A type of virus (b) A small text file stored on your computer (c) A browser extension (d) A type of malware",
+                "37. What does an SSD use to store data? (a) Magnetic disks (b) Flash memory (c) Optical discs (d) Tape",
+                "38. What is the shortcut for 'Undo'? (a) Ctrl + Y (b) Ctrl + Z (c) Ctrl + X (d) Ctrl + A",
+                "39. What is the primary use of PowerPoint? (a) Email (b) Creating presentations (c) Spreadsheet analysis (d) File management",
+                "40. Which of the following best describes AI? (a) A type of hardware (b) A branch of computer science creating intelligent systems (c) A web browser (d) An operating system"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

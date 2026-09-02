@@ -34,6 +34,12 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
   const [editing, setEditing] = useState<Student | null>(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [showImport, setShowImport] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importCourse, setImportCourse] = useState("Basic Class");
+  const [importIntake, setImportIntake] = useState("");
+  const [preview, setPreview] = useState<null | { validCount: number; invalidCount: number; totalRows: number; preview: any[]; invalid: any[]; unknownHeaders: string[] }>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -82,6 +88,59 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
     a.download = `students-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const previewImport = async (file: File) => {
+    setImporting(true);
+    setPreview(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("dryRun", "1");
+      fd.append("options", JSON.stringify({ course: importCourse, intake: importIntake }));
+      const secret = getAuthSecret();
+      const res = await fetch("/api/admin/import-students", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${secret}` },
+        body: fd,
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Failed to read file");
+      setPreview(j);
+    } catch (e: any) {
+      alert(e.message);
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const confirmImport = async () => {
+    const file = fileRef.current?.files?.[0];
+    if (!file) return;
+    setImporting(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("options", JSON.stringify({ course: importCourse, intake: importIntake }));
+      const secret = getAuthSecret();
+      const res = await fetch("/api/admin/import-students", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${secret}` },
+        body: fd,
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Import failed");
+      setMsg(`Imported ${j.added} new, updated ${j.updated} student(s)${j.invalid ? ` (${j.invalid} invalid phones skipped)` : ""}`);
+      setShowImport(false);
+      setPreview(null);
+      if (fileRef.current) fileRef.current.value = "";
+      fetchStudents();
+      setTimeout(() => setMsg(null), 4000);
+    } catch (e: any) {
+      alert(e.message);
+    } finally {
+      setImporting(false);
+    }
   };
 
   if (editing) {
@@ -161,8 +220,103 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
             <option value="pending">Pending</option>
           </select>
           <button onClick={exportCSV} style={{ padding: "8px 16px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>Export CSV</button>
+          <button onClick={() => { setShowImport(!showImport); setPreview(null); }} style={{ padding: "8px 16px", background: "#16a34a", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>{showImport ? "Close Import" : "Import Excel"}</button>
         </div>
       </div>
+
+      {showImport && (
+        <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "20px", marginBottom: "16px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+            <h3 style={{ fontSize: "1rem", fontWeight: 800, color: "#0B192C", margin: 0 }}>Import Students from Spreadsheet</h3>
+            <span style={{ fontSize: "0.8rem", color: "#6b7280" }}>.xlsx, .xls or .csv</span>
+          </div>
+          <p style={{ fontSize: "0.82rem", color: "#6b7280", marginBottom: "14px" }}>
+            Upload your past-student sheet. Recognised columns: <strong>Name</strong> (or Surname/First Name), <strong>Phone</strong> (11-digit),
+            <strong> Course</strong>/Track/Class, optionally <strong>Email</strong>, <strong>Gender</strong>, <strong>Reg ID</strong>, <strong>Fee</strong>, <strong>Amount Paid</strong>, <strong>Intake</strong>/Session.
+            Students are matched by phone — existing numbers are updated, new ones are added.
+          </p>
+          <div style={{ display: "grid", gap: "14px", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+            <div>
+              <label style={labelStyle}>Course (applies to rows without a Course column)</label>
+              <select value={importCourse} onChange={e => setImportCourse(e.target.value)} style={inputStyle}>
+                <option>Basic Class</option>
+                <option>Master Class</option>
+                <option>Professional Class</option>
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Intake / Session (optional override)</label>
+              <input value={importIntake} onChange={e => setImportIntake(e.target.value)} placeholder="e.g. First Set 2023" style={inputStyle} />
+            </div>
+            <div>
+              <label style={labelStyle}>File</label>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) previewImport(f); }}
+                style={{ padding: "8px", border: "1.5px dashed #d1d5db", borderRadius: "8px", width: "100%", fontSize: "0.8rem" }}
+              />
+            </div>
+          </div>
+
+          {importing && <p style={{ color: "#6b7280", fontSize: "0.85rem", marginTop: "12px" }}>Reading file…</p>}
+
+          {preview && !importing && (
+            <div style={{ marginTop: "16px", borderTop: "1px solid #e5e7eb", paddingTop: "14px" }}>
+              <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap", marginBottom: "12px" }}>
+                <span style={{ fontSize: "0.82rem", color: "#6b7280" }}>
+                  <strong style={{ color: "#166534" }}>{preview.validCount}</strong> valid · <strong style={{ color: "#991b1b" }}>{preview.invalidCount}</strong> invalid phone(s) · {preview.totalRows} row(s)
+                </span>
+                {preview.unknownHeaders.length > 0 && (
+                  <span style={{ fontSize: "0.75rem", color: "#b45309" }}>Unrecognised columns: {preview.unknownHeaders.join(", ")}</span>
+                )}
+                <button onClick={confirmImport} style={{ padding: "8px 18px", background: "#16a34a", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", cursor: "pointer" }}>
+                  Confirm Import {preview.validCount} students
+                </button>
+              </div>
+
+              {preview.preview.length > 0 && (
+                <div style={{ overflowX: "auto", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.78rem" }}>
+                    <thead>
+                      <tr style={{ background: "#f9fafb" }}>
+                        <th style={thStyle}>Name</th>
+                        <th style={thStyle}>Phone</th>
+                        <th style={thStyle}>Course</th>
+                        <th style={thStyle}>Intake</th>
+                        <th style={{ ...thStyle, textAlign: "right" }}>Fee</th>
+                        <th style={{ ...thStyle, textAlign: "right" }}>Paid</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {preview.preview.map((p, i) => (
+                        <tr key={i} style={{ borderTop: "1px solid #f3f4f6" }}>
+                          <td style={{ padding: "8px 10px", fontWeight: 500 }}>{p.name}</td>
+                          <td style={{ padding: "8px 10px", fontFamily: "monospace" }}>{p.phone}</td>
+                          <td style={{ padding: "8px 10px" }}>{p.course}</td>
+                          <td style={{ padding: "8px 10px" }}>{p.intake}</td>
+                          <td style={{ padding: "8px 10px", textAlign: "right" }}>{p.fee}</td>
+                          <td style={{ padding: "8px 10px", textAlign: "right" }}>{p.paid}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {preview.invalid.length > 0 && (
+                <div style={{ marginTop: "10px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "8px", padding: "10px 12px" }}>
+                  <p style={{ margin: 0, fontSize: "0.78rem", color: "#991b1b", fontWeight: 700 }}>Skipped (invalid phone):</p>
+                  {preview.invalid.map((inv, i) => (
+                    <p key={i} style={{ margin: "2px 0", fontSize: "0.75rem", color: "#7f1d1d" }}>{inv.name} — {inv.phone} ({inv.warning})</p>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       {msg && <div style={{ padding: "8px 16px", background: "#dcfce7", color: "#166534", borderRadius: "8px", marginBottom: "12px", fontSize: "0.85rem" }}>{msg}</div>}
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", overflow: "hidden" }}>
         {loading ? (

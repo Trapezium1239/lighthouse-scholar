@@ -233,60 +233,60 @@ const handleChatActivate = async () => {
     setChatLoading(true);
     setChatMsg(null);
 
-    // Exact case-sensitive codes
-    if (v === "Elected") {
-      localStorage.setItem("superSecret", "Elected");
-      localStorage.setItem("adminSecret", "Mary");
-      localStorage.setItem("isTutor", "true");
-      setChatMsg({text:"✅ Super Admin activated.", ok:true});
+    // 18-digit unlock code → registration
+    if (/^\d{18}$/.test(v.replace(/\s/g,""))) {
+      localStorage.setItem("lia_reg_code", v);
+      setChatMsg({text:"Unlock code accepted. Taking you to registration…", ok:true});
       setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
+      setTimeout(()=>{ window.location.href = "/register"; }, 400);
       return;
     }
 
-    if (v === "Mary") {
-      localStorage.setItem("adminSecret", "Mary");
-      setChatMsg({text:"✅ Admin mode activated.", ok:true});
+    // 11-digit phone → student portal
+    if (/^\d{11}$/.test(v)) {
+      localStorage.setItem("lia_portal_phone", v);
+      setChatMsg({text:"Phone number set. Opening your student portal…", ok:true});
       setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
+      setTimeout(()=>{ window.location.href = "/portal/dashboard"; }, 400);
       return;
     }
 
-    if (v === "Superluminous") {
-      localStorage.setItem("superSecret", "Superluminous");
-      localStorage.setItem("adminSecret", "Mary");
-      localStorage.setItem("isTutor", "true");
-      setChatMsg({text:"✅ Super Admin activated.", ok:true});
-      setChatLoading(false);
-      setTimeout(()=>location.reload(), 400);
-      return;
-    }
-
-    if (v.includes("@")) {
-      const email = v.toLowerCase().trim();
-      const allowedEmails = [
-        "elected86@gmail.com",
-        "lighthouseintelacademy@gmail.com",
-        "adebukolasamuel08@gmail.com",
-        "daramolasimiloluwa9@gmail.com",
-        "adelekeestherpecious@gmail.com",
-        "adeyinkamary80@gmail.com"
-      ];
-      if (allowedEmails.includes(v.toLowerCase().trim())) {
-        localStorage.setItem("lia_tutor_email", v.trim());
-        localStorage.setItem("isTutor", "true");
-        setChatMsg({text:`✅ Tutor mode activated for ${v.trim()}`, ok:true});
+    // Name-based roles (case-sensitive). Server verifies tutor names.
+    try {
+      const res = await fetch("/api/auth/check", { headers: { Authorization: `Bearer ${v}` }, cache: "no-store" });
+      const j = await res.json();
+      if (j.role === "super") {
+        localStorage.setItem("superSecret", v);
+        localStorage.setItem("adminSecret", v);
+        localStorage.removeItem("lia_tutor_name");
+        setChatMsg({text:"✅ Super Admin activated.", ok:true});
         setChatLoading(false);
         setTimeout(()=>location.reload(), 400);
         return;
-      } else {
-        setChatMsg({text:"Email not whitelisted. Contact super admin.", ok:false});
+      }
+      if (j.role === "admin") {
+        localStorage.setItem("adminSecret", v);
+        localStorage.removeItem("lia_tutor_name");
+        setChatMsg({text:"✅ Admin mode activated.", ok:true});
         setChatLoading(false);
+        setTimeout(()=>location.reload(), 400);
         return;
       }
+      if (j.role === "tutor") {
+        localStorage.setItem("lia_tutor_name", v);
+        localStorage.setItem("isTutor", "true");
+        setChatMsg({text:`✅ Tutor mode activated for ${v}.`, ok:true});
+        setChatLoading(false);
+        setTimeout(()=>location.reload(), 400);
+        return;
+      }
+    } catch {
+      setChatMsg({text:"Network error checking your name. Try again.", ok:false});
+      setChatLoading(false);
+      return;
     }
 
-    setChatMsg({text:"Not recognized.", ok:false});
+    setChatMsg({text:"Not recognized. Type your staff name exactly (e.g., Elected, Mary, Israel).", ok:false});
     setChatLoading(false);
   };
 
@@ -439,7 +439,7 @@ const handleChatActivate = async () => {
                     value={chatInput}
                     onChange={(e)=>setChatInput(e.target.value)}
                     onKeyDown={(e)=>{ if(e.key==="Enter") handleChatActivate(); }}
-                    placeholder="Enter code..."
+                    placeholder="Name, phone, or unlock code..."
                     className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary bg-white text-sm"
                   />
                   <button onClick={handleChatActivate} disabled={chatLoading || !chatInput.trim()} className="px-5 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium disabled:opacity-50">Send</button>

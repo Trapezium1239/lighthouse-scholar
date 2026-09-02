@@ -3,11 +3,12 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
   isAdmin: boolean;
-  onLogout: () => void;
+  onLogout?: () => void;
 }
 
 const NAV_ITEMS = [
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
 
 export default function AdminLayout({ children, isAdmin, onLogout }: AdminLayoutProps) {
   const pathname = usePathname();
+  const { logoutAll } = useSecretAuth();
   const [secret, setSecret] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -36,9 +38,11 @@ export default function AdminLayout({ children, isAdmin, onLogout }: AdminLayout
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("adminSecret");
+    // Global sign-out — clears admin/super/tutor. No secret required.
+    logoutAll();
     setAuthenticated(false);
-    onLogout();
+    onLogout?.();
+    window.location.href = "/";
   };
 
   if (!authenticated) {
@@ -191,13 +195,14 @@ const styles: Record<string, React.CSSProperties> = {
   },
   footerLink: { color: "rgba(255,255,255,0.6)", textDecoration: "none", fontSize: "0.85rem", padding: "0.5rem" },
   logoutBtn: {
-    background: "rgba(255,255,255,0.1)",
+    background: "linear-gradient(135deg, #ef4444, #b91c1c)",
     color: "#fff",
-    border: "1px solid rgba(255,255,255,0.2)",
+    border: "2px solid rgba(255,255,255,0.35)",
     borderRadius: "8px",
-    padding: "0.5rem",
+    padding: "0.6rem",
     cursor: "pointer",
-    fontSize: "0.85rem",
+    fontSize: "0.9rem",
+    fontWeight: 700,
   },
   main: { flex: 1, padding: "2rem", overflowY: "auto" },
 };

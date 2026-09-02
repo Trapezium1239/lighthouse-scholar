@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, unauthorized } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ export async function POST(request: NextRequest) {
     codes[idx].UsedAt = new Date().toISOString();
     
     await kv.set("unlock_codes", codes);
+    await logEvent("codes", `Revoked code ${code.slice(0, 6)}`, "admin");
     return NextResponse.json({ ok: true });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

@@ -1,29 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { checkSuperAuth, unauthorized } from "@/lib/auth";
-import { kv } from "@/lib/kv";
+import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
-
-const APP_KEY_PREFIXES = [
-  "courses",
-  "instructors",
-  "pages",
-  "reviews",
-  "unlock_codes",
-  "registrations",
-  "tutors_whitelist",
-  "global_alert",
-  "feature_flags",
-  "maintenance_mode",
-  "contact_submissions",
-  "tutor_materials",
-  "certificates",
-];
 
 export async function POST(request: NextRequest) {
   if (!checkSuperAuth(request)) return unauthorized();
   try {
-    // Purge Vercel edge cache
+    // 1) Purge Vercel edge cache (if configured)
     if (process.env.VERCEL_TOKEN && process.env.VERCEL_PROJECT_ID) {
       await fetch(`https://api.vercel.com/v1/purge`, {
         method: "POST",
@@ -34,17 +19,17 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({ deploymentId: process.env.VERCEL_DEPLOYMENT_ID }),
       });
     }
-    
-    // Purge app-specific Upstash cache keys only
-    const deleted: string[] = [];
-    for (const key of APP_KEY_PREFIXES) {
-      try {
-        await kv.del(key);
-        deleted.push(key);
-      } catch {}
+
+    // 2) Revalidate the main ISR/public pages so visitors always see fresh data.
+    //    NOTE: this intentionally does NOT delete data — a purge must never
+    //    be able to wipe registrations/codes/courses.
+    for (const path of ["/", "/courses", "/instructors", "/team", "/reviews", "/community", "/showcase"]) {
+      revalidatePath(path);
     }
 
-    return NextResponse.json({ ok: true, message: "Cache purged", deleted });
+    await logEvent("cache", "Purged edge cache + revalidated public pages", "super");
+
+    return NextResponse.json({ ok: true, message: "Edge cache purged and pages revalidated", revalidated: ["/", "/courses", "/instructors", "/team", "/reviews", "/community", "/showcase"] });
   } catch (e: any) {
     return Response.json({ error: e.message }, { status: 500 });
   }

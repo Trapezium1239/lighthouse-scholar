@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, checkSuperAuth } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -36,12 +37,14 @@ export async function POST(request: NextRequest) {
   await kv.set("global_alert", alert);
   // also set TTL 24h if supported (Upstash set with ex)
   try { await (kv as any).expire?.("global_alert", 86400); } catch {}
+  await logEvent("alert", `Alert posted: ${message.slice(0, 80)}${message.length > 80 ? "…" : ""}`, isSuper ? "super" : "admin");
   return NextResponse.json({ ok: true, ...alert });
 }
 
 export async function DELETE(request: NextRequest) {
   if (!checkSuperAuth(request)) return NextResponse.json({ error: "Only super can delete" }, { status: 403 });
   await kv.del("global_alert");
+  await logEvent("alert", "Alert removed", "super");
   return NextResponse.json({ ok: true });
 }
 
@@ -66,6 +69,7 @@ export async function PATCH(request: NextRequest) {
   };
   await kv.set("global_alert", alert);
   try { await (kv as any).expire?.("global_alert", 86400); } catch {}
+  await logEvent("alert", body.extend ? `Alert extended to fresh 24h: ${newMessage.slice(0, 60)}…` : `Alert edited: ${newMessage.slice(0, 60)}…`, isSuper ? "super" : "admin");
   return NextResponse.json({ ok: true, ...alert });
 }
 

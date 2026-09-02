@@ -7,20 +7,30 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
 
-  const [courses, instructors, pages, reviews] = await Promise.all([
-    kv.get("courses"),
-    kv.get("instructors"),
-    kv.get("pages"),
-    kv.get("reviews"),
+  const [courses, instructors, pages, reviews, registrations, codes, tutors, features, maintenance] = await Promise.all([
+    kv.get("courses").catch(() => []),
+    kv.get("instructors").catch(() => []),
+    kv.get("pages").catch(() => []),
+    kv.get("reviews").catch(() => []),
+    kv.get("registrations").catch(() => []),
+    kv.get("unlock_codes").catch(() => []),
+    kv.get("tutors_whitelist").catch(() => []),
+    kv.get("feature_flags").catch(() => null),
+    kv.get("maintenance_mode").catch(() => null),
   ]);
 
   const backup = {
+    exportedAt: new Date().toISOString(),
+    version: "1.1",
     courses: courses || [],
     instructors: instructors || [],
     pages: pages || [],
     reviews: reviews || [],
-    exportedAt: new Date().toISOString(),
-    version: "1.0",
+    students: registrations || [],
+    unlockCodes: codes || [],
+    tutorsWhitelist: tutors || [],
+    featureFlags: features || null,
+    maintenanceMode: maintenance || null,
   };
 
   return new NextResponse(JSON.stringify(backup, null, 2), {

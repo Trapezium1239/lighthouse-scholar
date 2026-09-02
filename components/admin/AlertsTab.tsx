@@ -151,13 +151,13 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
               <button
                 onClick={startEdit}
                 style={{
-                  flex: "1 1 140px",
-                  padding: "14px 20px",
+                  flex: "1 1 130px",
+                  padding: "16px 12px",
                   background: "linear-gradient(135deg, #0B192C, #1e3a5f)",
                   color: "#fff",
-                  borderRadius: "10px",
+                  borderRadius: "12px",
                   fontWeight: 800,
-                  fontSize: "0.95rem",
+                  fontSize: "1rem",
                   border: "none",
                   cursor: "pointer",
                   boxShadow: "0 4px 14px rgba(11,25,44,0.35)",
@@ -167,13 +167,13 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
               <button
                 onClick={extendAlert}
                 style={{
-                  flex: "1 1 140px",
-                  padding: "14px 20px",
+                  flex: "1 1 130px",
+                  padding: "16px 12px",
                   background: "linear-gradient(135deg, #059669, #047857)",
                   color: "#fff",
-                  borderRadius: "10px",
+                  borderRadius: "12px",
                   fontWeight: 800,
-                  fontSize: "0.95rem",
+                  fontSize: "1rem",
                   border: "none",
                   cursor: "pointer",
                   boxShadow: "0 4px 14px rgba(5,150,105,0.35)",
@@ -183,13 +183,13 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
                 <button
                   onClick={deleteAlert}
                   style={{
-                    flex: "1 1 140px",
-                    padding: "14px 20px",
+                    flex: "1 1 130px",
+                    padding: "16px 12px",
                     background: "linear-gradient(135deg, #dc2626, #b91c1c)",
                     color: "#fff",
-                    borderRadius: "10px",
+                    borderRadius: "12px",
                     fontWeight: 800,
-                    fontSize: "0.95rem",
+                    fontSize: "1rem",
                     border: "none",
                     cursor: "pointer",
                     boxShadow: "0 4px 14px rgba(220,38,38,0.4)",
@@ -223,11 +223,11 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
           <span style={{ fontSize: "0.75rem", color: "#9ca3af" }}>{message.length}/500 characters</span>
           {editing ? (
-            <button onClick={saveEdit} disabled={sending || !message.trim()} style={{ padding: "10px 24px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
+            <button onClick={saveEdit} disabled={sending || !message.trim()} style={{ padding: "14px 28px", background: "#0B192C", color: "#fff", borderRadius: "10px", fontWeight: 800, fontSize: "1rem", border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
               {sending ? "Saving..." : "💾 Save Changes"}
             </button>
           ) : (
-            <button onClick={sendAlert} disabled={sending || !message.trim()} style={{ padding: "10px 24px", background: "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
+            <button onClick={sendAlert} disabled={sending || !message.trim()} style={{ padding: "14px 28px", background: "#dc2626", color: "#fff", borderRadius: "10px", fontWeight: 800, fontSize: "1rem", border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
               {sending ? "Sending..." : "🚨 Send Alert — 24h"}
             </button>
           )}

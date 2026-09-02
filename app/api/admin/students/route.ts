@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, unauthorized } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
     await kv.set("registrations", filtered);
+    await logEvent("students", `Deleted student record ${id}`, "admin");
     return NextResponse.json({ ok: true });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
@@ -80,6 +82,7 @@ export async function PUT(request: NextRequest) {
     all[idx].updatedAt = new Date().toISOString();
     
     await kv.set("registrations", all);
+    await logEvent("students", `Edited student ${all[idx].firstName} ${all[idx].surname || ""}`.trim(), "admin");
     return NextResponse.json({ ok: true, student: all[idx] });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

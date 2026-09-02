@@ -6,6 +6,10 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
   const [stats, setStats] = useState<any>({});
   const [recent, setRecent] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [genCodes, setGenCodes] = useState<any[]>([]);
+  const [generating, setGenerating] = useState(false);
+  const [codesMsg, setCodesMsg] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -21,6 +25,45 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
   }, []);
 
   useEffect(() => { fetchData(); const i = setInterval(fetchData, 30000); return () => clearInterval(i); }, []);
+
+  const generate50 = async () => {
+    setGenerating(true);
+    setCodesMsg(null);
+    try {
+      const res = await fetch("/api/admin/codes/generate", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ count: 50, expiryHours: 24 }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.message || "Failed");
+      setGenCodes(j.codes || []);
+      setCodesMsg(`✅ Generated ${(j.codes || []).length} new 18-digit codes (expire in 24h). Share these — each unlocks one registration form.`);
+      fetchData();
+    } catch (e: any) { setCodesMsg("❌ " + (e.message || "Failed to generate")); }
+    finally { setGenerating(false); }
+  };
+
+  const downloadCodesCsv = () => {
+    if (genCodes.length === 0) return;
+    const rows = genCodes.map((c) => `${c.Code},${c.ExpiresAt || ""}`).join("\n");
+    const blob = new Blob([`Code,ExpiresAt\n${rows}\n`], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `unlock-codes-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const copyCodes = async () => {
+    if (genCodes.length === 0) return;
+    try {
+      await navigator.clipboard.writeText(genCodes.map((c) => c.Code).join("\n"));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch { }
+  };
 
   const statCards = [
     { label: "Registrations Today", value: stats.today || "—", icon: "👤", color: "#0B192C", bg: "#f0f4ff" },
@@ -56,6 +99,74 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
   return (
     <div style={{ padding: "24px" }}>
       <h2 style={{ fontSize: "1.2rem", fontWeight: 800, color: "#0B192C", marginBottom: "20px" }}>Dashboard Overview</h2>
+
+      {/* Unlock Codes quick generator — right on the Super Admin landing */}
+      {isSuper && (
+        <div style={{
+          background: "linear-gradient(135deg, #fef3c7, #fde68a)",
+          border: "2px solid #f59e0b",
+          borderRadius: "14px",
+          padding: "18px 20px",
+          marginBottom: "20px",
+        }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+            <div>
+              <h3 style={{ fontSize: "1rem", fontWeight: 800, color: "#78350f", margin: 0 }}>🔑 Unlock Registration Codes (18-digit)</h3>
+              <p style={{ fontSize: "0.8rem", color: "#92400e", margin: "4px 0 0" }}>Each code unlocks ONE registration form. Expire in 24h.</p>
+            </div>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <button
+                onClick={generate50}
+                disabled={generating}
+                style={{
+                  padding: "10px 20px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "#0B192C",
+                  color: "#fff",
+                  fontWeight: 800,
+                  fontSize: "0.9rem",
+                  cursor: "pointer",
+                  opacity: generating ? 0.6 : 1,
+                }}
+              >{generating ? "Generating…" : "⚡ Generate 50 Codes"}</button>
+              <button onClick={() => onNavigate?.("codes")} style={{ padding: "10px 16px", borderRadius: "8px", border: "1px solid #d97706", background: "#fff", color: "#78350f", fontWeight: 600, fontSize: "0.85rem", cursor: "pointer" }}>Full Codes Tab →</button>
+            </div>
+          </div>
+
+          {codesMsg && <div style={{ marginTop: "10px", fontSize: "0.85rem", fontWeight: 600, color: "#78350f" }}>{codesMsg}</div>}
+
+          {genCodes.length > 0 && (
+            <div style={{ marginTop: "12px" }}>
+              <div style={{ display: "flex", gap: "8px", marginBottom: "8px", flexWrap: "wrap" }}>
+                <button onClick={copyCodes} style={{ padding: "8px 14px", borderRadius: "8px", border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>{copied ? "✓ Copied!" : "📋 Copy All Codes"}</button>
+                <button onClick={downloadCodesCsv} style={{ padding: "8px 14px", borderRadius: "8px", border: "1px solid #d97706", background: "#fff", color: "#78350f", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>⬇️ Download CSV</button>
+              </div>
+              <textarea
+                readOnly
+                spellCheck={false}
+                value={genCodes.map((c) => c.Code).join("\n")}
+                onFocus={(e) => e.currentTarget.select()}
+                style={{
+                  width: "100%",
+                  minHeight: "140px",
+                  maxHeight: "240px",
+                  fontFamily: "monospace",
+                  fontSize: "0.85rem",
+                  lineHeight: 1.65,
+                  padding: "10px 12px",
+                  border: "1px solid #d97706",
+                  borderRadius: "10px",
+                  background: "#fff",
+                  color: "#0B192C",
+                  boxSizing: "border-box",
+                }}
+              />
+              <p style={{ fontSize: "0.75rem", color: "#92400e", margin: "6px 0 0" }}>Click the box to select all → Ctrl+C to copy.</p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Stat Cards */}
       <div style={{
@@ -118,13 +229,6 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
               onClick={() => onNavigate?.("codes")}
               style={{ ...primaryBtn, display: "flex", alignItems: "center", gap: "6px" }}
             >🔑 Generate Codes</button>
-            <button
-              onClick={async () => {
-                const res = await fetch("/api/admin/maintenance", { method: "POST", headers: getAuthHeaders(), body: JSON.stringify({ enabled: true }) });
-                if (res.ok) alert("Maintenance mode toggled!");
-              }}
-              style={{ ...outlineBtn, display: "flex", alignItems: "center", gap: "6px" }}
-            >⚡ Toggle Maintenance</button>
             <button
               onClick={async () => {
                 const res = await fetch("/api/admin/cache", { method: "POST", headers: getAuthHeaders() });

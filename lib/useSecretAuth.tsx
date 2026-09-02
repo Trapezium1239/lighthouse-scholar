@@ -2,27 +2,32 @@
 
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
+import type { StaffRole } from "./roles";
 
 const ADMIN_SECRET_KEY = "adminSecret";
 const SUPER_SECRET_KEY = "superSecret";
 const TUTOR_KEY = "isTutor";
-const TUTOR_EMAIL_KEY = "lia_tutor_email";
+const TUTOR_NAME_KEY = "lia_tutor_name";
 
-export type AuthRole = "super" | "admin" | "tutor" | "none";
+export type AuthRole = StaffRole;
 
 interface AdminState {
   isAdmin: boolean;
   isSuper: boolean;
+  isTutor: boolean;
   secret: string | null;
   superSecret: string | null;
+  tutorName: string | null;
   hydrated: boolean;
 }
 
 type AdminStore = AdminState & {
   login: (secret: string) => Promise<AuthRole>;
+  loginAsTutor: (name: string) => boolean;
   loginSuper: (secret: string) => Promise<boolean>;
   logout: () => void;
   logoutSuper: () => void;
+  logoutAll: () => void;
   checkAuth: () => Promise<void>;
   openLogin: () => void;
 };
@@ -31,13 +36,17 @@ const subscribers = new Set<() => void>();
 let store: AdminStore = {
   isAdmin: false,
   isSuper: false,
+  isTutor: false,
   secret: null,
   superSecret: null,
+  tutorName: null,
   hydrated: false,
   login: async () => "none",
+  loginAsTutor: () => false,
   loginSuper: async () => false,
   logout: () => {},
   logoutSuper: () => {},
+  logoutAll: () => {},
   checkAuth: async () => {},
   openLogin: () => {},
 };
@@ -79,15 +88,25 @@ async function fetchRole(secret: string): Promise<AuthRole> {
 
 store.login = async (secret: string): Promise<AuthRole> => {
   const role = await fetchRole(secret);
-  if (role === "super" || role === "admin") {
+  if (role === "super") {
+    localStorage.setItem(SUPER_SECRET_KEY, secret);
+    localStorage.setItem(ADMIN_SECRET_KEY, secret);
+    update({ isSuper: true, isAdmin: true, superSecret: secret, secret });
+  } else if (role === "admin") {
     localStorage.setItem(ADMIN_SECRET_KEY, secret);
     update({ isAdmin: true, secret });
-    if (role === "super") {
-      localStorage.setItem(SUPER_SECRET_KEY, secret);
-      update({ isSuper: true, superSecret: secret });
-    }
   }
   return role;
+};
+
+// Tutor mode is name-based and stored on the client only (same trust model
+// as the admin secrets). No server secret is involved.
+store.loginAsTutor = (name: string): boolean => {
+  if (!name.trim() || name.includes("@")) return false;
+  localStorage.setItem(TUTOR_KEY, "true");
+  localStorage.setItem(TUTOR_NAME_KEY, name.trim());
+  update({ isTutor: true, tutorName: name.trim() });
+  return true;
 };
 
 store.loginSuper = async (secret: string): Promise<boolean> => {
@@ -117,41 +136,52 @@ store.logoutSuper = () => {
   });
 };
 
+// Full sign-out for any mode (admin, super, tutor) — no secret required.
+store.logoutAll = () => {
+  localStorage.removeItem(ADMIN_SECRET_KEY);
+  localStorage.removeItem(SUPER_SECRET_KEY);
+  localStorage.removeItem(TUTOR_KEY);
+  localStorage.removeItem(TUTOR_NAME_KEY);
+  update({ isAdmin: false, isSuper: false, isTutor: false, secret: null, superSecret: null, tutorName: null });
+};
+
 store.checkAuth = async () => {
   const s = localStorage.getItem(SUPER_SECRET_KEY);
   const a = localStorage.getItem(ADMIN_SECRET_KEY);
   const token = s || a || "";
+  const tutor = localStorage.getItem(TUTOR_KEY) === "true";
+  const tutorName = localStorage.getItem(TUTOR_NAME_KEY);
   if (!token) {
-    update({ hydrated: true });
+    update({ isTutor: tutor, tutorName: tutor ? tutorName : null, hydrated: true });
     return;
   }
   const role = await fetchRole(token);
   if (role === "super") {
-    update({ isSuper: true, isAdmin: true, superSecret: token, secret: token });
+    update({ isSuper: true, isAdmin: true, isTutor: tutor, tutorName: tutor ? tutorName : null, superSecret: token, secret: token });
     localStorage.setItem(ADMIN_SECRET_KEY, token);
   } else if (role === "admin") {
-    update({ isAdmin: true, secret: token });
+    update({ isAdmin: true, isTutor: tutor, tutorName: tutor ? tutorName : null, secret: token });
   } else {
     // Stored secret no longer valid - clear it.
     localStorage.removeItem(SUPER_SECRET_KEY);
     localStorage.removeItem(ADMIN_SECRET_KEY);
-    update({ isAdmin: false, isSuper: false, secret: null, superSecret: null });
+    update({ isAdmin: false, isSuper: false, isTutor: tutor, tutorName: tutor ? tutorName : null, secret: null, superSecret: null });
   }
   update({ hydrated: true });
 };
 
 /**
  * Global auth provider. Renders a single unbranded floating chat bubble on
- * public pages. Typing a valid admin/super secret unlocks the dashboard;
- * typing an email address acts as tutor login. No hints about secret codes
- * are shown anywhere.
+ * public pages. Typing a staff name (case-sensitive) unlocks that person's
+ * dedicated mode: Elected → Super Admin, Mary/Esther → Admin, tutor names →
+ * Tutor uploads. Once authed, the bubble doubles as the 24-hour broadcaster.
  */
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatText, setChatText] = useState("");
   const [chatMsg, setChatMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const { isAdmin, isSuper } = useAdminStore();
+  const { isAdmin, isSuper, isTutor, tutorName } = useAdminStore();
   const pathname = usePathname();
 
   // Hydrate from localStorage (fixes the "lost login" on refresh)
@@ -179,31 +209,39 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     setBusy(true);
     setChatMsg(null);
     try {
-      // Tutor mode: any email address
-      if (v.includes("@")) {
-        localStorage.setItem(TUTOR_KEY, "true");
-        localStorage.setItem(TUTOR_EMAIL_KEY, v.trim());
-        setChatMsg("Tutor mode ready. Taking you to upload...");
-        setTimeout(() => {
-          window.location.href = "/tutor";
-        }, 400);
+      // 18-digit unlock code → registration (start register with the code)
+      if (/^\d{18}$/.test(v)) {
+        localStorage.setItem("lia_reg_code", v);
+        setChatMsg("Unlock code accepted. Taking you to registration…");
+        setChatText("");
+        setTimeout(() => { window.location.href = "/register"; }, 400);
         return;
       }
-      // Try a role code first (works even when already logged in — switches role)
-      const role = await store.login(v);
-      if (role === "super") {
-        setChatMsg("Access granted — Super Admin. Taking you to the dashboard…");
+      // 11-digit phone → student portal
+      if (/^\d{11}$/.test(v)) {
+        localStorage.setItem("lia_portal_phone", v);
+        setChatMsg("Phone number set. Opening your student portal…");
+        setChatText("");
+        setTimeout(() => { window.location.href = "/portal/dashboard"; }, 400);
+        return;
+      }
+      // Try a role/tutor name first (works even when already logged in — switches role)
+      const role = await fetchRole(v);
+      if (role === "super" || role === "admin") {
+        await store.login(v);
+        setChatMsg(role === "super" ? "Access granted — Super Admin. Opening your dashboard…" : "Access granted — Admin. Opening your dashboard…");
         setChatText("");
         setTimeout(() => { window.location.href = "/admin"; }, 400);
         return;
       }
-      if (role === "admin") {
-        setChatMsg("Access granted — Admin. Taking you to the dashboard…");
+      if (role === "tutor") {
+        store.loginAsTutor(v);
+        setChatMsg(`Tutor mode ready — ${v}. Taking you to uploads…`);
         setChatText("");
-        setTimeout(() => { window.location.href = "/admin"; }, 400);
+        setTimeout(() => { window.location.href = "/tutor"; }, 400);
         return;
       }
-      // Not a code: if authed, treat the message as a 24-hour broadcast alert.
+      // Not a name/secret: if authed, treat the message as a 24-hour broadcast alert.
       if (isAdmin || isSuper) {
         const token = store.superSecret || store.secret || "";
         const res = await fetch("/api/alert", {
@@ -219,7 +257,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         }
         return;
       }
-      setChatMsg("Not a valid secret.");
+      setChatMsg("Not recognized. Type your staff name to open your mode, your 11-digit phone for the portal, or your 18-digit code to register.");
       setChatText("");
     } finally {
       setBusy(false);
@@ -230,10 +268,11 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   // (own flow). Once authed it doubles as the 24-hour alert composer.
   const hidden = pathname === "/team" || pathname === "/tutor";
 
+  const authed = isAdmin || isSuper || isTutor;
+
   return (
     <React.Fragment>
       {children}
-      {/* floating bubble rendered below */}
       <FloatingChat
         hidden={hidden}
         chatOpen={chatOpen}
@@ -243,7 +282,9 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         chatMsg={chatMsg}
         busy={busy}
         onSend={handleChat}
-        authed={isAdmin || isSuper}
+        authed={authed}
+        isTutor={isTutor}
+        tutorName={tutorName}
       />
     </React.Fragment>
   );
@@ -259,6 +300,8 @@ function FloatingChat({
   busy,
   onSend,
   authed,
+  isTutor,
+  tutorName,
 }: {
   hidden: boolean;
   chatOpen: boolean;
@@ -269,6 +312,8 @@ function FloatingChat({
   busy: boolean;
   onSend: () => void;
   authed?: boolean;
+  isTutor?: boolean;
+  tutorName?: string | null;
 }) {
   if (hidden) return null;
   return (
@@ -322,7 +367,9 @@ function FloatingChat({
               color: "#fff",
             }}
           >
-            <span style={{ fontWeight: 700, fontSize: "0.85rem" }}>{authed ? "📢 Broadcast" : "Chat"}</span>
+            <span style={{ fontWeight: 700, fontSize: "0.85rem" }}>
+              {isTutor && tutorName ? `📚 Tutor — ${tutorName}` : authed ? "📢 Broadcast" : "Staff Access"}
+            </span>
             <button
               onClick={() => setChatOpen(false)}
               aria-label="Close chat"
@@ -337,22 +384,27 @@ function FloatingChat({
                 style={{
                   padding: "8px 12px",
                   borderRadius: 10,
-                  background: chatMsg.startsWith("Access granted") ? "#dcfce7" : "#fef3c7",
-                  color: chatMsg.startsWith("Access granted") ? "#166534" : "#92400e",
+                  background: chatMsg.startsWith("Access granted") || chatMsg.startsWith("Tutor mode") ? "#dcfce7" : "#fef3c7",
+                  color: chatMsg.startsWith("Access granted") || chatMsg.startsWith("Tutor mode") ? "#166534" : "#92400e",
+                  whiteSpace: "pre-wrap",
+                  wordBreak: "break-word",
                 }}
               >
                 {chatMsg}
               </div>
             ) : (
-              <span>…</span>
+              <span>Type a staff name to open your mode.</span>
             )}
+            <div style={{ marginTop: 10, fontSize: "0.7rem", color: "#9ca3af", lineHeight: 1.6 }}>
+              {!authed ? "Staff use their own name to open their mode." : "Case-sensitive names or codes unlock their own mode."}
+            </div>
           </div>
           <div style={{ borderTop: "1px solid #e5e7eb", padding: "10px 12px", display: "flex", gap: 8 }}>
             <input
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && onSend()}
-              placeholder={authed ? "Type a message to broadcast for 24 hours…" : "Type a message…"}
+              placeholder={authed ? "Type a name to switch mode, or a message to broadcast…" : "Name, phone, or unlock code…"}
               style={{
                 flex: 1,
                 padding: "10px 12px",
@@ -386,21 +438,23 @@ function FloatingChat({
   );
 }
 
-
 export function useSecretAuth() {
   const s = useAdminStore();
   return {
     isAdmin: s.isAdmin,
     isSuper: s.isSuper,
+    isTutor: s.isTutor,
     secret: s.secret,
     superSecret: s.superSecret,
+    tutorName: s.tutorName,
     hydrated: s.hydrated,
     login: s.login,
+    loginAsTutor: s.loginAsTutor,
     loginSuper: s.loginSuper,
     logout: s.logout,
     logoutSuper: s.logoutSuper,
+    logoutAll: s.logoutAll,
     checkAuth: s.checkAuth,
     openLogin: s.openLogin,
   };
 }
-

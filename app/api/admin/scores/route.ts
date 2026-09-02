@@ -1,0 +1,66 @@
+import { NextRequest, NextResponse } from "next/server";
+import { kv } from "@/lib/kv";
+import { checkAuth, unauthorized } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
+import { getCourseConfig, calcTotalEarned, calcPercentage } from "@/lib/scores";
+import { calculateGrade } from "@/lib/grading";
+import { sendWhatsApp, formatPhone, scoreNotification } from "@/lib/whatsapp";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
+  if (!checkAuth(request)) return unauthorized();
+  try {
+    const students = (await kv.get<any[]>("registrations")) || [];
+    return NextResponse.json({ students });
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 500 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  if (!checkAuth(request)) return unauthorized();
+  try {
+    const { phone, course, scores } = await request.json();
+    if (!phone || !course || !scores) {
+      return NextResponse.json({ error: "Missing phone, course, or scores" }, { status: 400 });
+    }
+
+    const all = (await kv.get<any[]>("registrations")) || [];
+    const idx = all.findIndex((r: any) => r.phone === phone);
+    if (idx === -1) {
+      return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    }
+
+    if (!all[idx].scores) all[idx].scores = {};
+    all[idx].scores = scores;
+    if (all[idx].course !== course) all[idx].course = course;
+    all[idx].updatedAt = new Date().toISOString();
+
+    await kv.set("registrations", all);
+
+    const name = `${all[idx].firstName || ""} ${all[idx].surname || ""}`.trim();
+    await logEvent("scores", `Updated scores for ${name} (${course})`, "admin");
+
+    // Send WhatsApp notification to the student (if they have a real phone number)
+    try {
+      const config = getCourseConfig(course);
+      if (config) {
+        const totalEarned = calcTotalEarned(course, scores);
+        const pct = calcPercentage(course, totalEarned);
+        const grade = calculateGrade(pct).grade;
+        const studentPhone = String(all[idx].phone || "");
+        if (/^\d{11}$/.test(studentPhone)) {
+          await sendWhatsApp({
+            to: formatPhone(studentPhone),
+            message: scoreNotification(name || "Student", course, grade, pct),
+          });
+        }
+      }
+    } catch {}
+
+    return NextResponse.json({ ok: true, student: all[idx] });
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 500 });
+  }
+}

@@ -162,7 +162,7 @@ export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
                   <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
                     <button onClick={() => setEditingReview(r)} style={editBtn}>Edit</button>
                     <button onClick={() => togglePublish(r)} style={{ ...editBtn, background: r.isPublished ? "#fef3c7" : "#dcfce7" }}>{r.isPublished ? "Hide" : "Publish"}</button>
-                    <button onClick={() => removeReview(r.id)} style={deleteBtn}>Delete</button>
+                    {isSuper && <button onClick={() => removeReview(r.id)} style={deleteBtn}>Delete</button>}
                   </div>
                 </td>
               </tr>

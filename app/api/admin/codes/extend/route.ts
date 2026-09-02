@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, unauthorized } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export async function POST(request: NextRequest) {
     codes[idx].ExpiresAt = newExpiry.toISOString();
     
     await kv.set("unlock_codes", codes);
+    await logEvent("codes", `Extended code ${code.slice(0, 6)} by ${hours}h`, "admin");
     return NextResponse.json({ ok: true, newExpiry: codes[idx].ExpiresAt });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

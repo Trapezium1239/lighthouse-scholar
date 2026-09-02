@@ -1,11 +1,12 @@
 ﻿"use client";
 import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders, getAuthSecret } from "@/lib/api";
+import { DEFAULT_TUTOR_NAMES } from "@/lib/roles";
 
 export function TutorsTab() {
   const [tutors, setTutors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [newEmail, setNewEmail] = useState("");
+  const [newName, setNewName] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
   const fetchTutors = useCallback(async () => {
@@ -24,28 +25,30 @@ export function TutorsTab() {
   useEffect(() => { fetchTutors(); }, [fetchTutors]);
 
   const addTutor = async () => {
-    if (!newEmail.trim() || !newEmail.includes("@")) { alert("Enter valid email"); return; }
+    const name = newName.trim();
+    if (!name) { alert("Enter a tutor name"); return; }
+    if (name.includes("@")) { alert("Use a name, not an email — e.g. Israel"); return; }
     try {
       const res = await fetch("/api/admin/tutors", {
         method: "POST",
         headers: getAuthHeaders(),
-        body: JSON.stringify({ email: newEmail.trim() })
+        body: JSON.stringify({ name })
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || "Failed");
-      setMsg(`Added ${newEmail}`);
-      setNewEmail("");
+      setMsg(`Added ${name} — they can now sign in with that name`);
+      setNewName("");
       fetchTutors();
     } catch (e: any) { alert(e.message); }
   };
 
-  const removeTutor = async (email: string) => {
-    if (!confirm(`Remove ${email}?`)) return;
+  const removeTutor = async (name: string) => {
+    if (!confirm(`Remove ${name}? They will lose tutor sign-in access.`)) return;
     try {
       const res = await fetch("/api/admin/tutors", {
         method: "DELETE",
         headers: getAuthHeaders(),
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ name })
       });
       if (!res.ok) throw new Error("Failed");
       alert("Removed");
@@ -53,12 +56,12 @@ export function TutorsTab() {
     } catch (e: any) { alert(e.message); }
   };
 
-  const promoteTutor = async (email: string) => {
+  const promoteTutor = async (name: string) => {
     try {
       const res = await fetch("/api/admin/tutors/promote", {
         method: "POST",
         headers: getAuthHeaders(),
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ name })
       });
       if (!res.ok) throw new Error("Failed");
       alert("Promoted to admin");
@@ -69,12 +72,17 @@ export function TutorsTab() {
   return (
     <div style={{ padding: "24px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-        <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}>Tutor Whitelist</h2>
+        <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}>Tutor Roster</h2>
         <div style={{ display: "flex", gap: "8px" }}>
-          <input value={newEmail} onChange={e => setNewEmail(e.target.value)} placeholder="tutor@lighthouse.edu" style={{ padding: "8px 12px", border: "1px solid #e5e7eb", borderRadius: "8px", width: "250px" }} />
+          <input value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => { if (e.key === "Enter") addTutor(); }} placeholder="Tutor name (e.g., Israel)" style={{ padding: "8px 12px", border: "1px solid #e5e7eb", borderRadius: "8px", width: "230px" }} />
           <button onClick={addTutor} style={{ padding: "8px 16px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>Add Tutor</button>
         </div>
       </div>
+
+      <p style={{ fontSize: "0.8rem", color: "#6b7280", marginBottom: "12px" }}>
+        Every name in this roster unlocks the <strong>/tutor</strong> upload portal (typed exactly, case-sensitive). Default tutor names:{" "}
+        <strong>{DEFAULT_TUTOR_NAMES.join(", ")}</strong>.
+      </p>
 
       {msg && <div style={{ padding: "8px 16px", background: "#dcfce7", color: "#166534", borderRadius: "8px", marginBottom: "12px", fontSize: "0.85rem" }}>{msg}</div>}
 
@@ -83,7 +91,7 @@ export function TutorsTab() {
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>
             <thead>
               <tr style={{ background: "#f9fafb" }}>
-                <th style={{ padding: "10px 12px", textAlign: "left", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Email</th>
+                <th style={{ padding: "10px 12px", textAlign: "left", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Name</th>
                 <th style={{ padding: "10px 12px", textAlign: "left", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Added</th>
                 <th style={{ padding: "10px 12px", textAlign: "left", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Role</th>
                 <th style={{ padding: "10px 12px", textAlign: "center", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Actions</th>
@@ -96,13 +104,13 @@ export function TutorsTab() {
                 <tr><td colSpan={4} style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No tutors found</td></tr>
               ) : tutors.map((t: any, i: number) => (
                 <tr key={i} style={{ borderTop: "1px solid #f3f4f6" }}>
-                  <td style={{ padding: "10px 12px" }}>{t.email}</td>
+                  <td style={{ padding: "10px 12px", fontWeight: 600 }}>{t.name}</td>
                   <td style={{ padding: "10px 12px" }}>{t.addedAt ? new Date(t.addedAt).toLocaleDateString() : "—"}</td>
-                  <td style={{ padding: "10px 12px" }}><span style={{ padding: "2px 8px", borderRadius: "999px", fontSize: "0.65rem", fontWeight: 700, background: t.role === "admin" ? "#dbeafe" : "#fef3c7", color: t.role === "admin" ? "#1e40af" : "#92400e" }}>{t.role || "Tutor"}</span></td>
+                  <td style={{ padding: "10px 12px" }}><span style={{ padding: "2px 8px", borderRadius: "999px", fontSize: "0.65rem", fontWeight: 700, background: t.role === "admin" ? "#dbeafe" : "#fef3c7", color: t.role === "admin" ? "#1e40af" : "#92400e" }}>{t.role || "tutor"}</span></td>
                   <td style={{ textAlign: "center" }}>
                     <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
-                      <button onClick={() => promoteTutor(t.email)} style={{ padding: "4px 8px", background: "#dbeafe", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600 }}>Promote</button>
-                      <button onClick={() => removeTutor(t.email)} style={{ padding: "4px 8px", background: "#fee2e2", color: "#991b1b", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600 }}>Remove</button>
+                      {t.role !== "admin" && <button onClick={() => promoteTutor(t.name)} style={{ padding: "4px 8px", background: "#dbeafe", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600 }}>Promote</button>}
+                      <button onClick={() => removeTutor(t.name)} style={{ padding: "4px 8px", background: "#fee2e2", color: "#991b1b", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600 }}>Remove</button>
                     </div>
                   </td>
                 </tr>

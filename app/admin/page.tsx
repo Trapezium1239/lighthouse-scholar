@@ -12,12 +12,17 @@ import { MediaTab } from "@/components/admin/MediaTab";
 import { ContentTab } from "@/components/admin/ContentTab";
 import { AlertsTab } from "@/components/admin/AlertsTab";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
+import { SystemLogTab } from "@/components/admin/SystemLogTab";
 import { SettingsTab } from "@/components/admin/SettingsTab";
+import { ScoresTab } from "@/components/admin/ScoresTab";
+import { PaymentsTab } from "@/components/admin/PaymentsTab";
+import { AttendanceTab } from "@/components/admin/AttendanceTab";
+import { TranscriptsTab } from "@/components/admin/TranscriptsTab";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export default function AdminPage() {
-  const { isAdmin, isSuper, hydrated, openLogin, logout, logoutSuper } = useSecretAuth();
+  const { isAdmin, isSuper, hydrated, openLogin, logoutAll } = useSecretAuth();
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [viewMode, setViewMode] = useState<"super" | "admin" | "tutor">("super");
 
@@ -63,6 +68,10 @@ export default function AdminPage() {
     { id: "students", label: "Students", icon: "👥" },
     { id: "codes", label: "Codes", icon: "🔑", superOnly: true },
     { id: "tutors", label: "Tutors", icon: "👨‍🏫" },
+    { id: "scores", label: "Scores", icon: "📊" },
+    { id: "payments", label: "Payments", icon: "💰" },
+    { id: "attendance", label: "Attendance", icon: "📋" },
+    { id: "transcripts", label: "Transcripts", icon: "📜" },
     { id: "courses", label: "Courses", icon: "📚" },
     { id: "instructors", label: "Instructors", icon: "🧑‍💼" },
     { id: "pages", label: "Pages", icon: "📄" },
@@ -70,7 +79,8 @@ export default function AdminPage() {
     { id: "media", label: "Media", icon: "🖼️" },
     { id: "alerts", label: "Alerts", icon: "🚨" },
     { id: "analytics", label: "Analytics", icon: "📈" },
-    { id: "settings", label: "Settings", icon: "⚙️" },
+    { id: "log", label: "System Log", icon: "🛡️", superOnly: true },
+    { id: "settings", label: "Settings", icon: "⚙️", superOnly: true },
   ];
 
   const tabsToShow = tabs.filter((t) => !t.superOnly || isSuperView);
@@ -89,6 +99,10 @@ export default function AdminPage() {
       case "students": return <StudentsTab isSuper={isSuperView} />;
       case "codes": return isSuperView ? <CodesTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
       case "tutors": return <TutorsTab />;
+      case "scores": return <ScoresTab />;
+      case "payments": return <PaymentsTab />;
+      case "attendance": return <AttendanceTab />;
+      case "transcripts": return <TranscriptsTab />;
       case "courses": return <CoursesTab isSuper={isSuperView} />;
       case "instructors": return <InstructorsTab isSuper={isSuperView} />;
       case "pages": return <ContentTab isSuper={isSuperView} />;
@@ -96,17 +110,15 @@ export default function AdminPage() {
       case "media": return <MediaTab isSuper={isSuperView} />;
       case "alerts": return <AlertsTab isSuper={isSuperView} />;
       case "analytics": return <AnalyticsTab />;
-      case "settings": return <SettingsTab isSuper={isSuperView} />;
+      case "log": return isSuperView ? <SystemLogTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
+      case "settings": return isSuperView ? <SettingsTab isSuper={isSuperView} /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
       default: return <OverviewTab isSuper={isSuperView} onNavigate={setActiveTab} />;
     }
   };
 
 
   const handleLogout = () => {
-    logoutSuper();
-    logout();
-    localStorage.removeItem("isTutor");
-    localStorage.removeItem("lia_tutor_email");
+    logoutAll();
     window.location.href = "/";
   };
 
@@ -135,15 +147,16 @@ export default function AdminPage() {
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Logged in as <strong style={{ color: "#0B192C" }}>{isSuperView ? "Super Admin" : "Admin"}</strong></span>
               <button onClick={handleLogout} style={{
-                padding: "8px 16px",
-                borderRadius: "8px",
-                border: "1px solid #e2e8f0",
-                background: "#fff",
-                color: "#dc2626",
-                fontWeight: 600,
-                fontSize: "0.8rem",
+                padding: "10px 22px",
+                borderRadius: "10px",
+                border: "2px solid #dc2626",
+                background: "linear-gradient(135deg, #ef4444, #b91c1c)",
+                color: "#fff",
+                fontWeight: 800,
+                fontSize: "0.9rem",
                 cursor: "pointer",
-              }}>Logout</button>
+                boxShadow: "0 4px 14px rgba(220,38,38,0.4)",
+              }}>Sign Out</button>
             </div>
           </div>
 

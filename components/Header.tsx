@@ -9,8 +9,9 @@ import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 
 const NAV_LINKS = [
   { href: "/about/", label: "About" },
-  { href: "/team/", label: "Team" },
   { href: "/courses/", label: "Courses" },
+  { href: "/resources/", label: "Resources" },
+  { href: "/team/", label: "Team" },
   { href: "/register/", label: "Register" },
   { href: "/tutor/", label: "Tutor" },
   { href: "/community/", label: "Community" },
@@ -20,8 +21,18 @@ const NAV_LINKS = [
 ];
 
 export function Header() {
-  const { isAdmin } = useSecretAuth();
+  const { isAdmin, isSuper, isTutor, tutorName, logoutAll } = useSecretAuth();
   const [open, setOpen] = useState(false);
+
+  const mode = isSuper ? { label: "⭐ Super Admin", href: "/admin/", color: "linear-gradient(135deg, #f59e0b, #d97706)" }
+    : isAdmin ? { label: "🛡️ Admin", href: "/admin/", color: "linear-gradient(135deg, #0B192C, #1e3a5f)" }
+    : isTutor ? { label: `📚 Tutor${tutorName ? ` — ${tutorName}` : ""}`, href: "/tutor/", color: "linear-gradient(135deg, #047857, #059669)" }
+    : null;
+
+  const handleSignOut = () => {
+    logoutAll();
+    window.location.href = "/";
+  };
 
   return (
     <header className="bg-primary text-white sticky top-0 z-30 shadow-sm" data-admin-trigger>
@@ -63,13 +74,24 @@ export function Header() {
             >
               Register Now
             </Link>
-            {isAdmin && (
-              <Link
-                href="/admin/courses/"
-                className="bg-white/10 text-white px-4 py-2 rounded-lg font-medium hover:bg-white/20 transition-colors whitespace-nowrap"
-              >
-                Admin
-              </Link>
+            {mode && (
+              <>
+                <Link
+                  href={mode.href}
+                  className="text-white px-4 py-2 rounded-lg font-extrabold hover:opacity-90 transition-opacity whitespace-nowrap shadow-lg border-2 border-white/60 text-xs sm:text-sm tracking-wide"
+                  style={{ background: mode.color }}
+                  title={`You are in ${mode.label} mode`}
+                >
+                  {mode.label}
+                </Link>
+                <button
+                  onClick={handleSignOut}
+                  className="bg-red-600 text-white font-extrabold px-5 py-2 rounded-lg hover:bg-red-700 transition-colors whitespace-nowrap text-xs sm:text-sm shadow-lg ring-2 ring-red-300 animate-pulse"
+                  title="Sign out of this mode (no secret needed)"
+                >
+                  Sign Out
+                </button>
+              </>
             )}
             <button
               onClick={() => setOpen(!open)}
@@ -100,6 +122,24 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
+            {mode && (
+              <div className="mt-2 pt-3 border-t border-white/10 flex flex-col gap-2">
+                <Link
+                  href={mode.href}
+                  onClick={() => setOpen(false)}
+                  className="px-3 py-3 rounded-lg text-white font-extrabold text-center hover:opacity-90 transition-opacity border-2 border-white/60 tracking-wide"
+                  style={{ background: mode.color }}
+                >
+                  {mode.label}
+                </Link>
+                <button
+                  onClick={() => { setOpen(false); handleSignOut(); }}
+                  className="px-3 py-3 rounded-lg bg-red-600 text-white font-extrabold hover:bg-red-700 transition-colors animate-pulse"
+                >
+                  Sign Out
+                </button>
+              </div>
+            )}
           </nav>
         </div>
       )}

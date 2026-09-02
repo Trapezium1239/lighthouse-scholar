@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, checkSuperAuth, unauthorized } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export async function POST(request: NextRequest) {
     };
     features[key] = value;
     await kv.set("feature_flags", features);
+    await logEvent("settings", `Feature flag "${key}" set to ${value}`, "super");
     return NextResponse.json({ ok: true, features });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

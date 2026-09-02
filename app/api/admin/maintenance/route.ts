@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, checkSuperAuth, unauthorized } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,8 @@ export async function POST(request: NextRequest) {
       message: message || "System under maintenance. Please check back later.",
       enabledAt: new Date().toISOString()
     });
+    
+    await logEvent("maintenance", `Maintenance mode ${enabled ? "ENABLED" : "disabled"}: ${message || "System under maintenance."}`, "super");
     
     return NextResponse.json({ 
       ok: true, 

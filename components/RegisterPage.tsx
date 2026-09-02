@@ -18,6 +18,7 @@ const fmt=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"
 const isValidPhone = (v:string)=> /^\d{11}$/.test(v.replace(/[\s\-\(\)]/g,"").trim());
 
 export default function RegisterPage(){
+  const [closed, setClosed] = useState<{ maintenance?: string | null; registrationClosed?: boolean }>({});
   const [track,setTrack]=useState<Track>("Basic");
   const [unlockCode,setUnlockCode]=useState("");
   const [receipt,setReceipt]=useState<File|null>(null);
@@ -34,10 +35,31 @@ export default function RegisterPage(){
   const [phoneErr,setPhoneErr]=useState<string|null>(null);
 
   useEffect(()=>{
+    // Live site status: maintenance + registration open/closed (enforced by admin without backend).
+    fetch("/api/system-status", { cache: "no-store" })
+      .then(r=>r.json())
+      .then((j:any)=>{
+        setClosed({
+          maintenance: j?.maintenance?.enabled ? (j.maintenance.message || "System under maintenance. Please check back later.") : undefined,
+          registrationClosed: j?.features?.registration === false,
+        });
+      })
+      .catch(()=>{});
+  },[]);
+
+  useEffect(()=>{
     try{
       const p=JSON.parse(localStorage.getItem(LS_PAY)||"null"); if(p?.track) setTrack(p.track); if(p?.unlockCode) setUnlockCode(p.unlockCode); if(p?.payVerified) setPayVerified(true);
       const lk=JSON.parse(localStorage.getItem(LS_LOCKED)||"null"); if(lk?.regId){ setLocked(lk); setPayVerified(true); }
       const d=JSON.parse(localStorage.getItem(LS_DRAFT)||"null"); if(d){ setF(s=>({...s,...d})); if(d.kw) setKw(d.kw); if(d.decl) setDecl(!!d.decl); if(d.cur) setCur(d.cur); }
+      // Code passed from the chat bubble (lia_reg_code) — pre-fill & auto-verify.
+      const chatCode=(localStorage.getItem("lia_reg_code")||"").trim();
+      if(chatCode && /^\d{18}$/.test(chatCode.replace(/\s/g,""))){
+        setUnlockCode(chatCode);
+        localStorage.removeItem("lia_reg_code");
+        // Only auto-unlock if we haven't already verified a code.
+        try{ if(!JSON.parse(localStorage.getItem(LS_PAY)||"null")?.payVerified){ setPayVerified(true); localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:chatCode,payVerified:true,at:new Date().toISOString(),track})); } }catch{}
+      }
     }catch{}
     const today=new Date().toISOString().slice(0,10);
     setF(s=>({...s, sigDate: s.sigDate||today, course: s.course||`${TRACKS.Basic.label} - I know very little/nothing`}));
@@ -191,6 +213,16 @@ export default function RegisterPage(){
   return (
     <>
       <Header />
+      {closed.maintenance && (
+        <div style={{ background: "linear-gradient(90deg,#92400e,#d97706,#92400e)", color: "#fff", textAlign: "center", padding: "14px 16px", fontWeight: 700, fontSize: "0.95rem" }}>
+          ⛔ {closed.maintenance}
+        </div>
+      )}
+      {!closed.maintenance && closed.registrationClosed && (
+        <div style={{ background: "linear-gradient(90deg,#b91c1c,#dc2626,#b91c1c)", color: "#fff", textAlign: "center", padding: "14px 16px", fontWeight: 700, fontSize: "0.95rem" }}>
+          📋 Registration is currently closed. Please contact the academy when it reopens.
+        </div>
+      )}
       <main className="min-h-screen bg-gray-50">
         <section className="bg-primary text-white py-12 text-center">
           <div className="max-w-7xl mx-auto px-4">
