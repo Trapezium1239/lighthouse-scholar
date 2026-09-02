@@ -1,6 +1,6 @@
 ﻿"use client";
 import { useState, useEffect, useCallback } from "react";
-import { getAuthHeaders, getAuthHeaderOnly , getAuthSecret } from "@/lib/api";
+import { getAuthHeaders, getAuthSecret } from "@/lib/api";
 
 export function TutorsTab() {
   const [tutors, setTutors] = useState<any[]>([]);

@@ -1,6 +1,6 @@
 ﻿"use client";
 import { useState, useEffect, useCallback } from "react";
-import { getAuthHeaders , getAuthSecret } from "@/lib/api";
+import { getAuthHeaders, getAuthSecret } from "@/lib/api";
 
 // Map API code object to component-friendly format
 function mapCode(c: any) {
