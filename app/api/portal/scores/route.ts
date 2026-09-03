@@ -34,6 +34,7 @@ export async function GET(request: Request) {
       const earned = subjectEarned(subject, subjectScores);
       const components = subject.components.map((comp) => ({
         name: comp.name,
+        label: comp.label || comp.name,
         max: comp.max,
         earned: Math.min(subjectScores[comp.name] || 0, comp.max),
       }));

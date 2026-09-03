@@ -6,6 +6,7 @@
 export interface ScoreComponent {
   name: string;
   max: number;
+  label?: string;
 }
 
 export interface SubjectConfig {
@@ -26,35 +27,35 @@ export const BASIC_CLASS: CourseScoreConfig = {
     {
       name: "Computer & File Management",
       components: [
-        { name: "test", max: 40 },
-        { name: "exam", max: 60 },
+        { name: "test", max: 40, label: "Test (40)" },
+        { name: "exam", max: 60, label: "Exam (/60)" },
       ],
       max: 100,
     },
     {
       name: "Microsoft Word",
       components: [
-        { name: "component1", max: 30 },
-        { name: "component2", max: 30 },
-        { name: "component3", max: 40 },
+        { name: "component1", max: 30, label: "Test 1" },
+        { name: "component2", max: 30, label: "Test 2" },
+        { name: "component3", max: 40, label: "Test 3" },
       ],
       max: 100,
     },
     {
       name: "PowerPoint",
       components: [
-        { name: "component1", max: 30 },
-        { name: "component2", max: 30 },
-        { name: "component3", max: 40 },
+        { name: "component1", max: 30, label: "Test 1" },
+        { name: "component2", max: 30, label: "Test 2" },
+        { name: "component3", max: 40, label: "Test 3" },
       ],
       max: 100,
     },
     {
       name: "Excel",
       components: [
-        { name: "component1", max: 30 },
-        { name: "component2", max: 30 },
-        { name: "component3", max: 40 },
+        { name: "component1", max: 30, label: "Test 1" },
+        { name: "component2", max: 30, label: "Test 2" },
+        { name: "component3", max: 40, label: "Test 3" },
       ],
       max: 100,
     },

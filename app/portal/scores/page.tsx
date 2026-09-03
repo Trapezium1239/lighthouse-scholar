@@ -85,7 +85,7 @@ export default function PortalScoresPage() {
                         <tr className="text-left text-xs uppercase tracking-widest text-gray-400 border-b border-gray-200">
                           <th className="py-2 pr-4">Subject</th>
                           {data.subjects[0]?.components.map((comp: any, i: number) => (
-                            <th key={i} className="py-2 pr-4">{comp.name}</th>
+                            <th key={i} className="py-2 pr-4">{comp.label || comp.name}</th>
                           ))}
                           <th className="py-2 pr-4">Total</th>
                           <th className="py-2 pr-4">%</th>
