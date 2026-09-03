@@ -126,9 +126,9 @@ export function subjectEarned(
   }
   let sum = 0;
   for (const comp of subject.components) {
-    sum += Math.min(subjectScores[comp.name] || 0, comp.max);
+    sum += subjectScores[comp.name] || 0;
   }
-  return sum;
+  return Math.min(sum, subject.max);
 }
 
 /** Calculate total earned across all subjects from a scores object. */
