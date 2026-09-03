@@ -57,7 +57,7 @@ export default async function MaterialsPage() {
     live = [];
   }
 
-  const uploaded = (live || []).filter((m) => m && m.link && String(m.link).startsWith("http"));
+  const uploaded = (live || []).filter((m) => m && m.link && (String(m.link).startsWith("http") || String(m.link).startsWith("/api/materials/file/")));
 
   return (
     <>
@@ -85,8 +85,7 @@ export default async function MaterialsPage() {
                     <a
                       key={m.id}
                       href={m.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      download
                       className="bg-white rounded-2xl border border-amber-200 p-6 hover:border-amber-500 hover:shadow-md transition-all flex flex-col"
                     >
                       <div className="flex items-center justify-between mb-4">
@@ -105,7 +104,10 @@ export default async function MaterialsPage() {
                       <h3 className="font-bold text-gray-900 mb-1">{m.name}</h3>
                       <p className="text-sm text-gray-500 mb-4">{m.description || "Tutor-shared class material."}</p>
                       <span className="mt-auto inline-flex items-center gap-2 text-amber-700 font-semibold text-sm">
-                        Open Material →
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        Download Material
                       </span>
                     </a>
                   ))}
