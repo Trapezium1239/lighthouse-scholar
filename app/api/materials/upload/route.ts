@@ -46,6 +46,8 @@ export async function POST(request: NextRequest) {
     description?: string;
     fileName?: string;
     fileBase64?: string;
+    videoLink?: string;
+    audioLink?: string;
   };
   try {
     body = await request.json();
@@ -91,6 +93,8 @@ export async function POST(request: NextRequest) {
     fileName,
     mimeType: mime || MIME_BY_EXT[ext] || "application/octet-stream",
     description: String(body.description || "").trim(),
+    videoLink: String(body.videoLink || "").trim(),
+    audioLink: String(body.audioLink || "").trim(),
     tutorName,
     approved: true,
     createdAt: new Date().toISOString(),

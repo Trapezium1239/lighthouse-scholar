@@ -80,7 +80,7 @@ export default function TutorPage() {
     try {
       const b64 = await new Promise<string>((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = rej; fr.readAsDataURL(file); });
       const token = tutorName || "";
-      const payload = { tutorName: tutor, course, week, title, description: desc, fileName: file.name, mimeType: file.type, fileBase64: b64 };
+      const payload = { tutorName: tutor, course, week, title, description: desc, fileName: file.name, mimeType: file.type, fileBase64: b64, videoLink, audioLink };
       const res = await fetch("/api/materials/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },

@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders, getAuthSecret } from "@/lib/api";
 import { DEFAULT_TUTOR_NAMES } from "@/lib/roles";
 
-export function TutorsTab() {
+export function TutorsTab({ isSuper = false }: { isSuper?: boolean }) {
   const [tutors, setTutors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [newName, setNewName] = useState("");
@@ -109,7 +109,7 @@ export function TutorsTab() {
                   <td style={{ padding: "10px 12px" }}><span style={{ padding: "2px 8px", borderRadius: "999px", fontSize: "0.65rem", fontWeight: 700, background: t.role === "admin" ? "#dbeafe" : "#fef3c7", color: t.role === "admin" ? "#1e40af" : "#92400e" }}>{t.role || "tutor"}</span></td>
                   <td style={{ textAlign: "center" }}>
                     <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
-                      {t.role !== "admin" && <button onClick={() => promoteTutor(t.name)} style={{ padding: "4px 8px", background: "#dbeafe", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600 }}>Promote</button>}
+                      {isSuper && t.role !== "admin" && <button onClick={() => promoteTutor(t.name)} style={{ padding: "4px 8px", background: "#dbeafe", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600 }}>Promote</button>}
                       <button onClick={() => removeTutor(t.name)} style={{ padding: "4px 8px", background: "#fee2e2", color: "#991b1b", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600 }}>Remove</button>
                     </div>
                   </td>

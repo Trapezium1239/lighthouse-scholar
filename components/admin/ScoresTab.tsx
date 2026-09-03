@@ -102,7 +102,7 @@ export function ScoresTab() {
       let total = 0;
       for (const subject of config.subjects) {
         for (const comp of subject.components) {
-          total += getStudentScore(phone, subject.name, comp.name) || 0;
+          total += Math.min(getStudentScore(phone, subject.name, comp.name) || 0, comp.max);
         }
       }
       return total;

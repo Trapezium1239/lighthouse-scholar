@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { kv } from "./kv";
-import { isSuperName, isAdminName, isDefaultTutorName, DEFAULT_TUTOR_NAMES } from "./roles";
+import { isSuperName, isAdminName, DEFAULT_TUTOR_NAMES } from "./roles";
 import type { StaffRole } from "./roles";
 
 /**

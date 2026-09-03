@@ -103,6 +103,16 @@ export default async function MaterialsPage() {
                       </div>
                       <h3 className="font-bold text-gray-900 mb-1">{m.name}</h3>
                       <p className="text-sm text-gray-500 mb-4">{m.description || "Tutor-shared class material."}</p>
+                      {(m.videoLink || m.audioLink) && (
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          {m.videoLink && (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-lg" title={m.videoLink}>▶ Video</span>
+                          )}
+                          {m.audioLink && (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg" title={m.audioLink}>♪ Audio</span>
+                          )}
+                        </div>
+                      )}
                       <span className="mt-auto inline-flex items-center gap-2 text-amber-700 font-semibold text-sm">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />

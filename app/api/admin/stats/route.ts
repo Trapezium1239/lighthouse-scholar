@@ -9,10 +9,9 @@ const DAY = 24 * 60 * 60 * 1000;
 export async function GET(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
   try {
-    const [registrations, codes, tutorMaterials, tutorWhitelist, alert] = await Promise.all([
+    const [registrations, codes, tutorWhitelist, alert] = await Promise.all([
       kv.get<any[]>("registrations").catch(() => []),
       kv.get<any[]>("unlock_codes").catch(() => []),
-      kv.get<any[]>("tutor_materials").catch(() => []),
       kv.get<any[]>("tutors_whitelist").catch(() => []),
       kv.get<any>("global_alert").catch(() => null),
     ]);
@@ -33,8 +32,8 @@ export async function GET(request: NextRequest) {
     const codeList = (codes || []) as any[];
     const unusedCodes = codeList.filter((c: any) => !c.Used && (!c.ExpiresAt || new Date(c.ExpiresAt).getTime() > now)).length;
 
-    const tutorList = (tutorMaterials || []) as any[];
-    const pendingTutors = tutorList.filter((t: any) => t.Status === "Pending").length;
+    const whitelist = (tutorWhitelist || []) as any[];
+    const pendingTutors = whitelist.filter((t: any) => t.role !== "admin").length;
 
     // Real active alert (was previously hardcoded to true)
     const hasAlert = !!(alert && alert.expiresAt && new Date(alert.expiresAt).getTime() > now && alert.message);
@@ -72,10 +71,8 @@ export async function GET(request: NextRequest) {
     const used = codeList.filter((c: any) => c.Used).length;
     const expired = codeList.filter((c: any) => !c.Used && c.ExpiresAt && new Date(c.ExpiresAt).getTime() <= now).length;
 
-    const whitelist = (tutorWhitelist || []) as any[];
     const approvedTutors = whitelist.filter((t: any) => t.role === "admin").length;
     const registeredTutors = whitelist.filter((t: any) => t.role !== "admin").length;
-    const rejectedTutors = tutorList.filter((t: any) => t.Status === "Rejected").length;
 
     // Estimated revenue from tracked course fees by track (no payments are stored)
     const priceFor = (r: any): number => {
@@ -101,7 +98,7 @@ export async function GET(request: NextRequest) {
       },
       revenue: { labels: ["Week 1", "Week 2", "Week 3", "Week 4"], data: revenueWeeks.reverse() },
       codeUsage: { labels: ["Unused", "Used", "Expired"], data: [Math.max(0, codeList.length - used - expired), used, expired] },
-      tutors: { labels: ["Approved", "Registered", "Rejected"], data: [approvedTutors, registeredTutors, rejectedTutors] },
+      tutors: { labels: ["Admins", "Tutors"], data: [approvedTutors, registeredTutors] },
     };
 
     // ---- Recent activity: most recent registrations + active alert ----

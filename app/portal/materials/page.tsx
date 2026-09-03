@@ -139,6 +139,16 @@ export default function PortalMaterials() {
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: "0.92rem", fontWeight: 600, color: "#0B192C" }}>{m.name || m.title}</div>
                   <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: 2 }}>{m.description || (m as any).type}</div>
+                  {(m.videoLink || m.audioLink) && (
+                    <div style={{ display: "flex", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
+                      {m.videoLink && (
+                        <a href={m.videoLink} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={{ fontSize: "0.72rem", fontWeight: 700, color: "#dc2626", background: "#fee2e2", padding: "3px 10px", borderRadius: 999, textDecoration: "none" }}>▶ Video</a>
+                      )}
+                      {m.audioLink && (
+                        <a href={m.audioLink} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={{ fontSize: "0.72rem", fontWeight: 700, color: "#4338ca", background: "#e0e7ff", padding: "3px 10px", borderRadius: 999, textDecoration: "none" }}>♪ Audio</a>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" style={{ flexShrink: 0 }}>
                   <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>

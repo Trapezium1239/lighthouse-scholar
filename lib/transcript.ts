@@ -66,21 +66,24 @@ export function computeTranscript(
         const isBms = subject.name === "Computer & File Management";
         const groups: TranscriptRowGroup[] = [];
 
-        // When an imported result provides only a subject-level total, show it
-        // directly as a single "SCORE" row (e.g. "BASIC: 83/100").
-        if (typeof subjectScores.total === "number" && Number.isFinite(subjectScores.total)) {
+        // When an imported result provides only a subject-level total (and the
+        // score config has no "total" component), show it directly as a single
+        // "SCORE" row (e.g. "BASIC: 83/100").
+        const hasTotalComponent = subject.components.some((c) => c.name === "total");
+        if (!hasTotalComponent && typeof subjectScores.total === "number" && Number.isFinite(subjectScores.total)) {
           groups.push({ label: isBms ? "TOTAL MARK" : "SCORE", earned: clamp(subjectScores.total), max: subject.max });
-        } else if (isBms) {
-          groups.push({ label: "TEST SCORE", earned: clamp(round2(subjectScores.test || 0)), max: 40 });
-          groups.push({ label: "EXAM SCORE", earned: clamp(round2(subjectScores.exam || 0)), max: 60 });
         } else {
-          groups.push({ label: "TEST ONE: 30 MKS", earned: clamp(round2(subjectScores.component1 || 0)), max: 30 });
-          groups.push({ label: "TEST TWO: 30 MKS", earned: clamp(round2(subjectScores.component2 || 0)), max: 30 });
-          groups.push({ label: "TEST THREE: 40 MKS", earned: clamp(round2(subjectScores.component3 || 0)), max: 40 });
+          subject.components.forEach((comp) => {
+            groups.push({
+              label: componentLabel(isBms, comp.name),
+              earned: clamp(round2(subjectScores[comp.name] || 0), comp.max),
+              max: comp.max,
+            });
+          });
         }
 
         const earnedTotal = groups.reduce((s, g) => s + g.earned, 0);
-        let percentage = Math.round((earnedTotal / subject.max) * 1000) / 10;
+        let percentage = Math.round((earnedTotal / subject.max) * 10000) / 100;
         if (!Number.isFinite(percentage)) percentage = 0;
 
         subjects.push({
@@ -119,9 +122,21 @@ export function computeTranscript(
   };
 }
 
-function clamp(v: number): number {
+function clamp(v: number, max?: number): number {
   v = Number(v) || 0;
-  return v < 0 ? 0 : v;
+  if (v < 0) v = 0;
+  if (max !== undefined && v > max) v = max;
+  return v;
+}
+
+function componentLabel(isBms: boolean, name: string): string {
+  if (name === "test") return "TEST SCORE";
+  if (name === "exam") return "EXAM SCORE";
+  if (name === "total") return "TOTAL SCORE";
+  if (name === "component1") return "TEST ONE: 30 MKS";
+  if (name === "component2") return "TEST TWO: 30 MKS";
+  if (name === "component3") return "TEST THREE: 40 MKS";
+  return (name || "").toUpperCase();
 }
 
 function round2(v: number): number {
