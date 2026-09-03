@@ -36,7 +36,7 @@ export async function GET(request: Request) {
         name: comp.name,
         label: comp.label || comp.name,
         max: comp.max,
-        earned: Math.min(subjectScores[comp.name] || 0, comp.max),
+        earned: Math.round((Math.min(subjectScores[comp.name] || 0, comp.max)) * 100) / 100,
       }));
       const percentage = Math.round((earned / subject.max) * 10000) / 100;
       const grade = calculateGrade(percentage);

@@ -71,12 +71,12 @@ export function computeTranscript(
         if (typeof subjectScores.total === "number" && Number.isFinite(subjectScores.total)) {
           groups.push({ label: isBms ? "TOTAL MARK" : "SCORE", earned: clamp(subjectScores.total), max: subject.max });
         } else if (isBms) {
-          groups.push({ label: "TEST SCORE", earned: clamp(subjectScores.test || 0), max: 40 });
-          groups.push({ label: "EXAM SCORE", earned: clamp(subjectScores.exam || 0), max: 60 });
+          groups.push({ label: "TEST SCORE", earned: clamp(round2(subjectScores.test || 0)), max: 40 });
+          groups.push({ label: "EXAM SCORE", earned: clamp(round2(subjectScores.exam || 0)), max: 60 });
         } else {
-          groups.push({ label: "TEST ONE: 30 MKS", earned: clamp(subjectScores.component1 || 0), max: 30 });
-          groups.push({ label: "TEST TWO: 30 MKS", earned: clamp(subjectScores.component2 || 0), max: 30 });
-          groups.push({ label: "TEST THREE: 40 MKS", earned: clamp(subjectScores.component3 || 0), max: 40 });
+          groups.push({ label: "TEST ONE: 30 MKS", earned: clamp(round2(subjectScores.component1 || 0)), max: 30 });
+          groups.push({ label: "TEST TWO: 30 MKS", earned: clamp(round2(subjectScores.component2 || 0)), max: 30 });
+          groups.push({ label: "TEST THREE: 40 MKS", earned: clamp(round2(subjectScores.component3 || 0)), max: 40 });
         }
 
         const earnedTotal = groups.reduce((s, g) => s + g.earned, 0);
@@ -122,6 +122,10 @@ export function computeTranscript(
 function clamp(v: number): number {
   v = Number(v) || 0;
   return v < 0 ? 0 : v;
+}
+
+function round2(v: number): number {
+  return Math.round((Number(v) || 0) * 100) / 100;
 }
 
 /** Nice display title for a subject row (matches the DOCX headings). */
