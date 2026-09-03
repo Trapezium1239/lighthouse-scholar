@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 
-const TUTOR_SCRIPT_URL = (process.env.NEXT_PUBLIC_TUTOR_SCRIPT_URL as string) || "https://script.google.com/macros/s/XXXXX_TUTOR/exec";
 const DRIVE_FOLDER = "https://drive.google.com/drive/folders/1LnfiyKLC-vF0r18NYKVZdfyzeFvxSrTm";
 
 export default function TutorPage() {
@@ -74,23 +73,26 @@ export default function TutorPage() {
     if (blocked.includes(ext)) { setMsg("Video/audio files not allowed. Only pptx, word, pdf, or text formats. Use video/audio links fields for links."); setMsgOk(false); return; }
     const allowed = ["pdf", "doc", "docx", "ppt", "pptx", "txt", "rtf", "odt", "csv"];
     if (!allowed.includes(ext)) { setMsg("Only allowed: pdf, doc, docx, ppt, pptx, txt, rtf, odt, csv. No videos/audio files."); setMsgOk(false); return; }
-    if (file.size > 5 * 1024 * 1024) { setMsg("File too large. Maximum size is 5MB."); setMsgOk(false); return; }
+    if (file.size > 15 * 1024 * 1024) { setMsg("File too large. Maximum size is 15MB."); setMsgOk(false); return; }
     if (!title.trim()) { setMsg("Enter a Title."); setMsgOk(false); return; }
     const tutor = tutorName || "Super Admin";
-    setUploading(true); setMsg("Uploading…"); setMsgOk(false);
+    setUploading(true); setMsg("Uploading, please wait…"); setMsgOk(false);
     try {
-      const b64 = await new Promise<string>((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(file); });
-      const payload: any = { tutorName: tutor, tutorEmail: "", tutorPhone: "", course, week, title, description: desc, videoLink, audioLink, fileName: file.name, mimeType: file.type, fileBase64: b64 };
-      if (TUTOR_SCRIPT_URL.includes("XXXXX")) {
-        setMsg(`✅ Preview: ${file.name} would be tagged ${course.replace(" ", "_")}_${week.replace(" ", "")}_${title.replace(/\s+/g, "_")}__${tutor}.ext and saved to Drive ${DRIVE_FOLDER} as Pending (connect TUTOR_SCRIPT_URL for real).`);
-        setMsgOk(true);
-        setUploading(false);
-        return;
+      const b64 = await new Promise<string>((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = rej; fr.readAsDataURL(file); });
+      const token = tutorName || "";
+      const payload = { tutorName: tutor, course, week, title, description: desc, fileName: file.name, mimeType: file.type, fileBase64: b64 };
+      const res = await fetch("/api/materials/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok && j.ok) {
+        setMsg(`✅ Uploaded "${j.material?.name}" — it is now live for everyone to view. Open: ${j.material?.link}`); setMsgOk(true);
+        setTitle(""); setDesc(""); setVideoLink(""); setAudioLink(""); setFile(null);
+      } else {
+        setMsg(j.error || "Upload failed."); setMsgOk(false);
       }
-      const res = await fetch(TUTOR_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-      const txt = await res.text(); let j: any; try { j = JSON.parse(txt); } catch { j = { result: "error", message: txt }; }
-      if (j.result === "success") { setMsg(`✅ Uploaded — ${j.fileName} → ${j.folder} as Pending. Await admin Approve. Drive: ${j.fileUrl}`); setMsgOk(true); }
-      else { setMsg(j.message || "Upload failed."); setMsgOk(false); }
     } catch (e: any) { setMsg("Network error: " + (e?.message || e)); setMsgOk(false); }
     setUploading(false);
   }
@@ -105,7 +107,7 @@ export default function TutorPage() {
           <button onClick={() => { logoutAll(); window.location.href = "/"; }} style={{ padding: "10px 22px", background: "linear-gradient(135deg, #ef4444, #b91c1c)", color: "#fff", borderRadius: 10, fontWeight: 800, border: "2px solid #dc2626", cursor: "pointer", fontSize: ".9rem", boxShadow: "0 4px 14px rgba(220,38,38,0.4)" }}>Sign Out</button>
         )}
       </div>
-      <p style={{ color: "#6b7280", fontSize: ".9rem", marginTop: 4 }}>Recognised tutors upload here. Files are <strong>Pending</strong> until admin approves. Only <strong>pptx, word, pdf, or any text format</strong> — no video/audio files (use links fields for video/audio URLs).</p>
+      <p style={{ color: "#6b7280", fontSize: ".9rem", marginTop: 4 }}>Recognised tutors upload here and their materials go <strong>live immediately</strong> for everyone to view. Only <strong>pptx, word, pdf, or any text format</strong> — no video/audio files (use links fields for video/audio URLs).</p>
 
       {uploadsPaused && (
         <div style={{ marginTop: 16, padding: "16px", background: "#fef3c7", border: "1.5px solid #f59e0b", borderRadius: 12, color: "#92400e", fontWeight: 600 }}>
@@ -130,7 +132,7 @@ export default function TutorPage() {
           {msg && <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: msgOk ? "#dcfce7" : "#fef3c7", color: msgOk ? "#166534" : "#92400e", fontSize: ".85rem" }}>{msg}</div>}
           <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
             <a href={DRIVE_FOLDER} target="_blank" rel="noopener" style={{ fontSize: ".8rem", color: "#0B192C", fontWeight: 700 }}>View Drive Folder →</a>
-            <span style={{ fontSize: ".8rem", color: "#9ca3af" }}>Students see only Approved materials.</span>
+            <span style={{ fontSize: ".8rem", color: "#9ca3af" }}>Uploaded materials are live for everyone.</span>
           </div>
         </div>
       )}
@@ -150,8 +152,8 @@ export default function TutorPage() {
               <label style={{ fontSize: ".82rem", fontWeight: 600 }}>Video Link (optional)<input value={videoLink} onChange={e => setVideoLink(e.target.value)} placeholder="https://youtube.com/..." style={{ width: "100%", marginTop: 4, padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 10 }} /></label>
               <label style={{ fontSize: ".82rem", fontWeight: 600 }}>Audio Link (optional)<input value={audioLink} onChange={e => setAudioLink(e.target.value)} placeholder="https://...mp3" style={{ width: "100%", marginTop: 4, padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 10 }} /></label>
             </div>
-            <label style={{ fontSize: ".82rem", fontWeight: 600, display: "block", marginTop: 12 }}>File * — pdf/doc/docx/ppt/pptx/txt… (no video/audio)<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.rtf,.odt,.csv" onChange={e => setFile(e.target.files?.[0] || null)} style={{ width: "100%", marginTop: 4, padding: "8px", border: "1.5px solid #e5e7eb", borderRadius: 10 }} />{file && <span style={{ fontSize: ".75rem", color: "#16a34a" }}>✓ {file.name} — {(file.size / 1024).toFixed(0)} KB → will be tagged COURSE_WEEK_TITLE__Tutor.ext</span>}</label>
-            <button onClick={handleUpload} disabled={uploading} style={{ marginTop: 14, width: "100%", padding: "12px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 800, opacity: uploading ? 0.6 : 1 }}>{uploading ? "Uploading…" : "Upload → Pending (Admin Approve)"}</button>
+            <label style={{ fontSize: ".82rem", fontWeight: 600, display: "block", marginTop: 12 }}>File * — pdf/doc/docx/ppt/pptx/txt… (no video/audio)<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.rtf,.odt,.csv" onChange={e => setFile(e.target.files?.[0] || null)} style={{ width: "100%", marginTop: 4, padding: "8px", border: "1.5px solid #e5e7eb", borderRadius: 10 }} />{file && <span style={{ fontSize: ".75rem", color: "#16a34a" }}>✓ {file.name} — {(file.size / 1024).toFixed(0)} KB ready to upload</span>}</label>
+            <button onClick={handleUpload} disabled={uploading} style={{ marginTop: 14, width: "100%", padding: "12px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 800, opacity: uploading ? 0.6 : 1 }}>{uploading ? "Uploading…" : "Upload Material → It Goes Live"}</button>
             <p style={{ fontSize: ".75rem", color: "#9ca3af", marginTop: 6 }}>Blocked: mp4, mov, avi, mkv, webm, mp3, wav, m4a… Use links fields for those.</p>
           </div>
         </>
