@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { getCourseConfig, calcTotalEarned, calcPercentage } from "@/lib/scores";
+import { getCourseConfig, calcTotalEarned, calcPercentage, subjectEarned } from "@/lib/scores";
 import { calculateGrade, gradeColor } from "@/lib/grading";
 
 export const dynamic = "force-dynamic";
@@ -31,12 +31,12 @@ export async function GET(request: Request) {
     const scores = student.scores || {};
     const subjects = config.subjects.map((subject) => {
       const subjectScores = scores[subject.name] || {};
-      let earned = 0;
-      const components = subject.components.map((comp) => {
-        const value = Math.min(subjectScores[comp.name] || 0, comp.max);
-        earned += value;
-        return { name: comp.name, max: comp.max, earned: value };
-      });
+      const earned = subjectEarned(subject, subjectScores);
+      const components = subject.components.map((comp) => ({
+        name: comp.name,
+        max: comp.max,
+        earned: Math.min(subjectScores[comp.name] || 0, comp.max),
+      }));
       const percentage = Math.round((earned / subject.max) * 10000) / 100;
       const grade = calculateGrade(percentage);
       return {
@@ -53,19 +53,27 @@ export async function GET(request: Request) {
 
     const totalEarned = calcTotalEarned(course, scores);
     const percentage = calcPercentage(course, totalEarned);
-    const grade = calculateGrade(percentage);
+    // When the final result mark is provided (imported results), use it as the
+    // authoritative average instead of the recomputed component total.
+    const finalAverageRaw = Number(student.resultsTotal);
+    const average = Number.isFinite(finalAverageRaw) && finalAverageRaw > 0 ? finalAverageRaw : percentage;
+    const grade = calculateGrade(average);
 
     return NextResponse.json({
       course,
       subjects,
       totalEarned,
       totalMax: config.totalMax,
-      average: percentage,
+      average,
+      averageIsOfficial: Number.isFinite(finalAverageRaw) && finalAverageRaw > 0,
       grade: grade.grade,
       label: grade.label,
       gpa: grade.gpa,
       color: gradeColor(grade.grade),
       isBasic: course === "Basic Class",
+      position: student.position ?? null,
+      typingSpeed: student.typingSpeed || null,
+      typingAccuracy: student.typingAccuracy || null,
     });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

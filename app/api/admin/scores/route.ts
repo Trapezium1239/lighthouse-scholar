@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
   try {
-    const { phone, course, scores } = await request.json();
+    const { phone, course, scores, typingSpeed, typingAccuracy, position, resultsTotal } = await request.json();
     if (!phone || !course || !scores) {
       return NextResponse.json({ error: "Missing phone, course, or scores" }, { status: 400 });
     }
@@ -35,6 +35,10 @@ export async function POST(request: NextRequest) {
     if (!all[idx].scores) all[idx].scores = {};
     all[idx].scores = scores;
     if (all[idx].course !== course) all[idx].course = course;
+    if (typingSpeed !== undefined) all[idx].typingSpeed = String(typingSpeed);
+    if (typingAccuracy !== undefined) all[idx].typingAccuracy = String(typingAccuracy);
+    if (position !== undefined) all[idx].position = position;
+    if (resultsTotal !== undefined) all[idx].resultsTotal = resultsTotal;
     all[idx].updatedAt = new Date().toISOString();
 
     await kv.set("registrations", all);

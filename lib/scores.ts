@@ -111,6 +111,25 @@ export function getCourseConfig(course: string): CourseScoreConfig | null {
   return COURSE_CONFIGS[course] || null;
 }
 
+/**
+ * Earned points for one subject. Honors a pre-computed subject-level `total`
+ * (used for imported results where only the subject mark is known) and falls
+ * back to summing the configured components when no `total` is present.
+ */
+export function subjectEarned(
+  subject: { name: string; components: ScoreComponent[]; max: number },
+  subjectScores: Record<string, number>
+): number {
+  if (typeof subjectScores.total === "number" && Number.isFinite(subjectScores.total)) {
+    return Math.min(subjectScores.total, subject.max);
+  }
+  let sum = 0;
+  for (const comp of subject.components) {
+    sum += Math.min(subjectScores[comp.name] || 0, comp.max);
+  }
+  return sum;
+}
+
 /** Calculate total earned across all subjects from a scores object. */
 export function calcTotalEarned(
   course: string,
@@ -120,10 +139,7 @@ export function calcTotalEarned(
   if (!config) return 0;
   let total = 0;
   for (const subject of config.subjects) {
-    const subjectScores = scores[subject.name] || {};
-    for (const comp of subject.components) {
-      total += Math.min(subjectScores[comp.name] || 0, comp.max);
-    }
+    total += subjectEarned(subject, scores[subject.name] || {});
   }
   return total;
 }

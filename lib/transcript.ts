@@ -66,7 +66,11 @@ export function computeTranscript(
         const isBms = subject.name === "Computer & File Management";
         const groups: TranscriptRowGroup[] = [];
 
-        if (isBms) {
+        // When an imported result provides only a subject-level total, show it
+        // directly as a single "SCORE" row (e.g. "BASIC: 83/100").
+        if (typeof subjectScores.total === "number" && Number.isFinite(subjectScores.total)) {
+          groups.push({ label: isBms ? "TOTAL MARK" : "SCORE", earned: clamp(subjectScores.total), max: subject.max });
+        } else if (isBms) {
           groups.push({ label: "TEST SCORE", earned: clamp(subjectScores.test || 0), max: 40 });
           groups.push({ label: "EXAM SCORE", earned: clamp(subjectScores.exam || 0), max: 60 });
         } else {
@@ -91,7 +95,10 @@ export function computeTranscript(
       });
   }
 
-  const cumulative = config ? Math.round(calcPercentage(course, calcTotalEarned(course, scores)) * 10) / 10 : Number(student.average || 0);
+  const official = Number(student.resultsTotal);
+  const cumulative = Number.isFinite(official) && official > 0
+    ? Math.round(official * 10) / 10
+    : config ? Math.round(calcPercentage(course, calcTotalEarned(course, scores)) * 10) / 10 : Number(student.average || 0);
 
   return {
     phone: String(student.phone || ""),
