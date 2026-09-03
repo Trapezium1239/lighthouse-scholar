@@ -50,6 +50,10 @@ export async function DELETE(request: NextRequest) {
     const target = materials.find((m: any) => m.id === id);
     materials = materials.filter((m: any) => m.id !== id);
     await kv.set("course_materials", materials);
+    // Clean up the stored file blob for tutor uploads (internal /api/materials/file links).
+    if (target && target.link && String(target.link).startsWith("/api/materials/file/")) {
+      await kv.del(`material_file:${id}`).catch(() => {});
+    }
     await logEvent("materials", `Removed course material: ${target?.name || id}`, "admin");
     return NextResponse.json({ ok: true });
   } catch (e: any) {
