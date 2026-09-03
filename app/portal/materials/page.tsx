@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PHONE_KEY, getPortalToken } from "@/lib/portalSession";
 
-const PHONE_KEY = "lia_portal_phone";
 const MAT_KEY = "course_materials";
 
 interface Student {
@@ -35,10 +35,16 @@ export default function PortalMaterials() {
     fetch("/api/portal/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone: p }),
+      body: JSON.stringify({ phone: p, token: getPortalToken() }),
       cache: "no-store",
     })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (r.status === 401) {
+          router.replace("/portal/login");
+          return null;
+        }
+        return r.ok ? r.json() : null;
+      })
       .then((j) => {
         if (j?.student) {
           setStudent(j.student);

@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-
-const PHONE_KEY = "lia_portal_phone";
+import { getPortalToken, getPortalPhone, clearPortalSession } from "@/lib/portalSession";
 
 const CARDS = [
   {
@@ -69,7 +68,7 @@ export default function PortalDashboardPage() {
   useEffect(() => {
     let phone: string | null = null;
     try {
-      phone = localStorage.getItem(PHONE_KEY);
+      phone = getPortalPhone();
     } catch {}
     if (!phone) {
       router.replace("/portal/login");
@@ -78,11 +77,16 @@ export default function PortalDashboardPage() {
     fetch(`/api/portal/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify({ phone, token: getPortalToken() }),
       cache: "no-store",
     })
       .then(async (res) => {
         const data = await res.json();
+        if (res.status === 401) {
+          clearPortalSession();
+          router.replace("/portal/login");
+          throw new Error("Session expired. Please sign in again.");
+        }
         if (!res.ok) throw new Error(data.error || "Not found");
         return data;
       })
@@ -93,7 +97,7 @@ export default function PortalDashboardPage() {
 
   function signOut() {
     try {
-      localStorage.removeItem(PHONE_KEY);
+      clearPortalSession();
     } catch {}
     router.replace("/portal/login");
   }

@@ -40,9 +40,3 @@ export function isDefaultTutorName(name: string): boolean {
   return DEFAULT_TUTOR_NAMES.includes(name as any);
 }
 
-/** Ordered hint groups used by login UIs. */
-export const ROLE_HINTS: { role: StaffRole; label: string; names: readonly string[] }[] = [
-  { role: "super", label: "Super Admin", names: SUPER_NAMES },
-  { role: "admin", label: "Admin", names: ADMIN_NAMES },
-  { role: "tutor", label: "Tutor", names: DEFAULT_TUTOR_NAMES },
-];

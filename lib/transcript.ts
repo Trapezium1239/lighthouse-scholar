@@ -36,7 +36,7 @@ export interface StudentTranscript {
 }
 
 /** Map a course label to the transcript "CLASS:" display string. */
-export function classLabel(course: string): string {
+function classLabel(course: string): string {
   const c = (course || "").toLowerCase();
   if (c.includes("master")) return "MASTER CLASS";
   if (c.includes("professional")) return "PROFESSIONAL CLASS";
@@ -144,7 +144,7 @@ function round2(v: number): number {
 }
 
 /** Nice display title for a subject row (matches the DOCX headings). */
-export function courseTitle(name: string): string {
+function courseTitle(name: string): string {
   switch (name) {
     case "Computer & File Management": return "BASIC COMPUTER MANAGEMENT";
     case "Microsoft Word": return "MICROSOFT OFFICE: (MS WORD)";

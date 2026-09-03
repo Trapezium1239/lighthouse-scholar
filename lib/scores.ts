@@ -102,7 +102,7 @@ export const PROFESSIONAL_CLASS: CourseScoreConfig = {
   totalMax: 200,
 };
 
-export const COURSE_CONFIGS: Record<string, CourseScoreConfig> = {
+const COURSE_CONFIGS: Record<string, CourseScoreConfig> = {
   "Basic Class": BASIC_CLASS,
   "Master Class": MASTER_CLASS,
   "Professional Class": PROFESSIONAL_CLASS,

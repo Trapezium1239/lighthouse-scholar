@@ -44,10 +44,4 @@ export function gradeColor(grade: string): { bg: string; text: string } {
   }
 }
 
-/** Position label (1st, 2nd, 3rd, etc.). */
-export function positionLabel(pos: number): string {
-  if (pos === 1) return "1st";
-  if (pos === 2) return "2nd";
-  if (pos === 3) return "3rd";
-  return `${pos}th`;
-}
+

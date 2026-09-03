@@ -44,10 +44,3 @@ export async function getLog(limit = 100): Promise<LogEntry[]> {
   }
 }
 
-export async function clearLog(): Promise<void> {
-  try {
-    await kv.del("system_log");
-  } catch {
-    /* ignore */
-  }
-}

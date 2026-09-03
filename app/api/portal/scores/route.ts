@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { getCourseConfig, calcTotalEarned, calcPercentage, subjectEarned } from "@/lib/scores";
 import { calculateGrade, gradeColor } from "@/lib/grading";
+import { authedPhone } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -10,8 +11,8 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const phone = String(searchParams.get("phone") || "").trim();
 
-    if (!/^\d{11}$/.test(phone)) {
-      return NextResponse.json({ error: "Invalid phone number." }, { status: 400 });
+    if (!authedPhone(request, phone)) {
+      return NextResponse.json({ error: "Not authorized. Please sign in again." }, { status: 401 });
     }
 
     const all = (await kv.get<any[]>("registrations")) || [];

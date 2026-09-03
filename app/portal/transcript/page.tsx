@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-
-const PHONE_KEY = "lia_portal_phone";
+import { PHONE_KEY, withToken, clearPortalSession } from "@/lib/portalSession";
 
 export default function PortalTranscriptPage() {
   const router = useRouter();
@@ -22,9 +21,13 @@ export default function PortalTranscriptPage() {
       return;
     }
     setPhone(p);
-    fetch(`/api/portal/transcript?phone=${encodeURIComponent(p)}`, { cache: "no-store" })
+    fetch(withToken(`/api/portal/transcript?phone=${encodeURIComponent(p)}`), { cache: "no-store" })
       .then(async (res) => {
         const j = await res.json();
+        if (res.status === 401) {
+          router.replace("/portal/login");
+          throw new Error("Session expired. Please sign in again.");
+        }
         if (!res.ok) throw new Error(j.error || "Could not load transcript");
         return j;
       })
@@ -34,7 +37,7 @@ export default function PortalTranscriptPage() {
   }, [router]);
 
   function signOut() {
-    try { localStorage.removeItem(PHONE_KEY); } catch {}
+    try { clearPortalSession(); } catch {}
     router.replace("/portal");
   }
 

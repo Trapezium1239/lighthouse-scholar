@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PHONE_KEY, withToken } from "@/lib/portalSession";
 
-const PHONE_KEY = "lia_portal_phone";
 const fmt = (n: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(n || 0);
 
 export default function PortalPaymentsPage() {
@@ -23,9 +23,13 @@ export default function PortalPaymentsPage() {
       router.replace("/portal/login");
       return;
     }
-    fetch(`/api/portal/payments?phone=${encodeURIComponent(phone)}`, { cache: "no-store" })
+    fetch(withToken(`/api/portal/payments?phone=${encodeURIComponent(phone)}`), { cache: "no-store" })
       .then(async (res) => {
         const d = await res.json();
+        if (res.status === 401) {
+          router.replace("/portal/login");
+          throw new Error("Session expired. Please sign in again.");
+        }
         if (!res.ok) throw new Error(d.error || "Could not load payments.");
         return d;
       })

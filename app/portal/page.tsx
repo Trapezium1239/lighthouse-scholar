@@ -3,12 +3,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-
-const PHONE_KEY = "lia_portal_phone";
+import { setPortalSession } from "@/lib/portalSession";
 
 export default function PortalLoginPage() {
   const router = useRouter();
   const [phone, setPhone] = useState("");
+  const [pin, setPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -18,22 +19,30 @@ export default function PortalLoginPage() {
       setError("Please enter a valid 11-digit Nigerian phone number (e.g., 08012345678).");
       return;
     }
+    if (!/^\d{4}$/.test(pin)) {
+      setError("Please enter the 4-digit PIN provided by the school.");
+      return;
+    }
+    if (pin !== confirmPin) {
+      setError("The two PIN entries do not match. Please re-enter your PIN.");
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/portal/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: digits }),
+        body: JSON.stringify({ phone: digits, pin }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "No record found. Please check your phone number and try again.");
         return;
       }
-      try {
-        localStorage.setItem(PHONE_KEY, digits);
-      } catch {}
+      if (data.token) {
+        setPortalSession(data.token, digits);
+      }
       router.push("/portal/dashboard");
     } catch (e: any) {
       setError("Network error. Please try again.");
@@ -83,6 +92,43 @@ export default function PortalLoginPage() {
               />
               <p className="text-xs text-gray-400 mt-1">{phone.length}/11 digits — enter the phone number you registered with.</p>
 
+              <label className="block text-sm font-medium text-gray-700 mt-4">4-Digit PIN</label>
+              <input
+                value={pin}
+                onChange={(e) => {
+                  setPin(e.target.value.replace(/\D/g, "").slice(0, 4));
+                  if (error) setError(null);
+                }}
+                inputMode="numeric"
+                maxLength={4}
+                type="password"
+                placeholder="••••"
+                className={`mt-1 w-full px-4 py-3 border rounded-xl bg-white focus:outline-none focus:ring-2 ${
+                  error ? "border-red-400 focus:ring-red-300" : "border-gray-300 focus:ring-primary/30"
+                }`}
+              />
+              <p className="text-xs text-gray-400 mt-1">Enter the 4-digit PIN provided by the school.</p>
+
+              <label className="block text-sm font-medium text-gray-700 mt-4">Confirm PIN</label>
+              <input
+                value={confirmPin}
+                onChange={(e) => {
+                  setConfirmPin(e.target.value.replace(/\D/g, "").slice(0, 4));
+                  if (error) setError(null);
+                }}
+                inputMode="numeric"
+                maxLength={4}
+                type="password"
+                placeholder="••••"
+                className={`mt-1 w-full px-4 py-3 border rounded-xl bg-white focus:outline-none focus:ring-2 ${
+                  error ? "border-red-400 focus:ring-red-300" : "border-gray-300 focus:ring-primary/30"
+                }`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleLogin();
+                }}
+              />
+              <p className="text-xs text-gray-400 mt-1">Re-enter your PIN to confirm.</p>
+
               {error && (
                 <p className="mt-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
                   {error}
@@ -95,14 +141,14 @@ export default function PortalLoginPage() {
                 className="mt-5 w-full py-3.5 rounded-xl text-white font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
                 style={{ background: "linear-gradient(90deg,#0B192C,#1a2d4a)" }}
               >
-                {loading ? "Searching…" : "Find My Record"}
+                {loading ? "Signing in…" : "Sign In"}
               </button>
 
               <div className="mt-5 flex items-center justify-center gap-2 text-xs text-gray-400">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                Your record is private — only your own phone number can access it.
+                Protected by a 4-digit PIN — your record is private. If you don&apos;t have a PIN, ask the school to set one for you.
               </div>
             </div>
           </div>

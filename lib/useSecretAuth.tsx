@@ -217,12 +217,14 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         setTimeout(() => { window.location.href = "/register"; }, 400);
         return;
       }
-      // 11-digit phone → student portal
+      // 11-digit phone → student portal (PIN required — take them to the login page)
       if (/^\d{11}$/.test(v)) {
-        localStorage.setItem("lia_portal_phone", v);
-        setChatMsg("Phone number set. Opening your student portal…");
+        try {
+          localStorage.setItem("lia_portal_phone", v);
+        } catch {}
+        setChatMsg("Phone number set. Enter your 4-digit PIN to open your portal.");
         setChatText("");
-        setTimeout(() => { window.location.href = "/portal/dashboard"; }, 400);
+        setTimeout(() => { window.location.href = "/portal"; }, 400);
         return;
       }
       // Try a role/tutor name first (works even when already logged in — switches role)

@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-
-const PHONE_KEY = "lia_portal_phone";
+import { PHONE_KEY, withToken } from "@/lib/portalSession";
 
 export default function PortalAttendancePage() {
   const router = useRouter();
@@ -22,9 +21,13 @@ export default function PortalAttendancePage() {
       router.replace("/portal/login");
       return;
     }
-    fetch(`/api/portal/attendance?phone=${encodeURIComponent(phone)}`, { cache: "no-store" })
+    fetch(withToken(`/api/portal/attendance?phone=${encodeURIComponent(phone)}`), { cache: "no-store" })
       .then(async (res) => {
         const d = await res.json();
+        if (res.status === 401) {
+          router.replace("/portal/login");
+          throw new Error("Session expired. Please sign in again.");
+        }
         if (!res.ok) throw new Error(d.error || "Could not load attendance.");
         return d;
       })
