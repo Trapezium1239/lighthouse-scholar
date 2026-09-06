@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { getCourseConfig, calcTotalEarned, calcPercentage, subjectEarned } from "@/lib/scores";
+import { calcTotalEarned, calcPercentage, subjectEarned } from "@/lib/scores";
+import { getCourseConfig } from "@/lib/classConfig";
 import { calculateGrade, gradeColor } from "@/lib/grading";
 import { authedPhone } from "@/lib/session";
 
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
     }
 
     const course = student.course || student.track || "";
-    const config = getCourseConfig(course);
+    const config = await getCourseConfig(course);
 
     if (!config) {
       return NextResponse.json({ course, subjects: [], totalMax: 0, average: 0, grade: null, gpa: 0, isBasic: false });
@@ -53,8 +54,8 @@ export async function GET(request: Request) {
       };
     });
 
-    const totalEarned = calcTotalEarned(course, scores);
-    const percentage = calcPercentage(course, totalEarned);
+    const totalEarned = calcTotalEarned(config, scores);
+    const percentage = calcPercentage(config, totalEarned);
     // When the final result mark is provided (imported results), use it as the
     // authoritative average instead of the recomputed component total.
     const finalAverageRaw = Number(student.resultsTotal);

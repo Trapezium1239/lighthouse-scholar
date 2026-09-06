@@ -38,7 +38,7 @@ export async function GET(request: Request) {
       });
     }
 
-    const transcript = computeTranscript(
+    const transcript = await computeTranscript(
       student,
       idx,
       true,

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
-import { getCourseConfig, calcTotalEarned, calcPercentage } from "@/lib/scores";
+import { calcTotalEarned, calcPercentage } from "@/lib/scores";
+import { getCourseConfig } from "@/lib/classConfig";
 import { calculateGrade } from "@/lib/grading";
 import { sendWhatsApp, formatPhone, scoreNotification } from "@/lib/whatsapp";
 
@@ -48,10 +49,10 @@ export async function POST(request: NextRequest) {
 
     // Send WhatsApp notification to the student (if they have a real phone number)
     try {
-      const config = getCourseConfig(course);
+      const config = await getCourseConfig(course);
       if (config) {
-        const totalEarned = calcTotalEarned(course, scores);
-        const pct = calcPercentage(course, totalEarned);
+        const totalEarned = calcTotalEarned(config, scores);
+        const pct = calcPercentage(config, totalEarned);
         const grade = calculateGrade(pct).grade;
         const studentPhone = String(all[idx].phone || "");
         if (/^\d{11}$/.test(studentPhone)) {

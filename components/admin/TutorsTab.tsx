@@ -3,10 +3,13 @@ import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders, getAuthSecret } from "@/lib/api";
 import { DEFAULT_TUTOR_NAMES } from "@/lib/roles";
 
+const COURSES = ["Basic Class", "Master Class", "Professional Class"];
+
 export function TutorsTab({ isSuper = false }: { isSuper?: boolean }) {
   const [tutors, setTutors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [newName, setNewName] = useState("");
+  const [newCourse, setNewCourse] = useState("Basic Class");
   const [msg, setMsg] = useState<string | null>(null);
 
   const fetchTutors = useCallback(async () => {
@@ -32,12 +35,25 @@ export function TutorsTab({ isSuper = false }: { isSuper?: boolean }) {
       const res = await fetch("/api/admin/tutors", {
         method: "POST",
         headers: getAuthHeaders(),
-        body: JSON.stringify({ name })
+        body: JSON.stringify({ name, course: newCourse })
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || "Failed");
       setMsg(`Added ${name} — they can now sign in with that name`);
       setNewName("");
+      fetchTutors();
+    } catch (e: any) { alert(e.message); }
+  };
+
+  const setTutorCourse = async (name: string, course: string) => {
+    try {
+      const res = await fetch("/api/admin/tutors", {
+        method: "PUT",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ name, course })
+      });
+      if (!res.ok) throw new Error("Failed");
+      setMsg(`Assigned ${name} → ${course}`);
       fetchTutors();
     } catch (e: any) { alert(e.message); }
   };
@@ -71,17 +87,20 @@ export function TutorsTab({ isSuper = false }: { isSuper?: boolean }) {
 
   return (
     <div style={{ padding: "24px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
         <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}>Tutor Roster</h2>
-        <div style={{ display: "flex", gap: "8px" }}>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <select value={newCourse} onChange={e => setNewCourse(e.target.value)} style={{ padding: "8px 12px", border: "1px solid #e5e7eb", borderRadius: "8px", background: "#fff" }}>
+            {COURSES.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
           <input value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => { if (e.key === "Enter") addTutor(); }} placeholder="Tutor name (e.g., Israel)" style={{ padding: "8px 12px", border: "1px solid #e5e7eb", borderRadius: "8px", width: "230px" }} />
           <button onClick={addTutor} style={{ padding: "8px 16px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>Add Tutor</button>
         </div>
       </div>
 
       <p style={{ fontSize: "0.8rem", color: "#6b7280", marginBottom: "12px" }}>
-        Every name in this roster unlocks the <strong>/tutor</strong> upload portal (typed exactly, case-sensitive). Default tutor names:{" "}
-        <strong>{DEFAULT_TUTOR_NAMES.join(", ")}</strong>.
+        Every name in this roster unlocks the <strong>/tutor</strong> portal. Assign each tutor the <strong>course track</strong> they
+        teach — they will then only see and edit the students in that class, and their charts/attendance will be scoped to it.
       </p>
 
       {msg && <div style={{ padding: "8px 16px", background: "#dcfce7", color: "#166534", borderRadius: "8px", marginBottom: "12px", fontSize: "0.85rem" }}>{msg}</div>}
@@ -92,7 +111,7 @@ export function TutorsTab({ isSuper = false }: { isSuper?: boolean }) {
             <thead>
               <tr style={{ background: "#f9fafb" }}>
                 <th style={{ padding: "10px 12px", textAlign: "left", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Name</th>
-                <th style={{ padding: "10px 12px", textAlign: "left", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Added</th>
+                <th style={{ padding: "10px 12px", textAlign: "left", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Course Track</th>
                 <th style={{ padding: "10px 12px", textAlign: "left", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Role</th>
                 <th style={{ padding: "10px 12px", textAlign: "center", fontSize: "0.7rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Actions</th>
               </tr>
@@ -105,7 +124,16 @@ export function TutorsTab({ isSuper = false }: { isSuper?: boolean }) {
               ) : tutors.map((t: any, i: number) => (
                 <tr key={i} style={{ borderTop: "1px solid #f3f4f6" }}>
                   <td style={{ padding: "10px 12px", fontWeight: 600 }}>{t.name}</td>
-                  <td style={{ padding: "10px 12px" }}>{t.addedAt ? new Date(t.addedAt).toLocaleDateString() : "—"}</td>
+                  <td style={{ padding: "10px 12px" }}>
+                    <select
+                      value={typeof t.course === "string" ? t.course : ""}
+                      onChange={e => setTutorCourse(t.name, e.target.value)}
+                      style={{ padding: "6px 8px", border: "1px solid #e5e7eb", borderRadius: "6px", fontSize: "0.8rem", background: "#fff" }}
+                    >
+                      <option value="">Unassigned</option>
+                      {COURSES.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </td>
                   <td style={{ padding: "10px 12px" }}><span style={{ padding: "2px 8px", borderRadius: "999px", fontSize: "0.65rem", fontWeight: 700, background: t.role === "admin" ? "#dbeafe" : "#fef3c7", color: t.role === "admin" ? "#1e40af" : "#92400e" }}>{t.role || "tutor"}</span></td>
                   <td style={{ textAlign: "center" }}>
                     <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>

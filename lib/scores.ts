@@ -133,10 +133,10 @@ export function subjectEarned(
 
 /** Calculate total earned across all subjects from a scores object. */
 export function calcTotalEarned(
-  course: string,
+  course: string | CourseScoreConfig,
   scores: Record<string, Record<string, number>>
 ): number {
-  const config = getCourseConfig(course);
+  const config = typeof course === "string" ? getCourseConfig(course) : course;
   if (!config) return 0;
   let total = 0;
   for (const subject of config.subjects) {
@@ -146,8 +146,11 @@ export function calcTotalEarned(
 }
 
 /** Calculate percentage (0-100) from total earned. */
-export function calcPercentage(course: string, totalEarned: number): number {
-  const config = getCourseConfig(course);
+export function calcPercentage(
+  course: string | CourseScoreConfig,
+  totalEarned: number
+): number {
+  const config = typeof course === "string" ? getCourseConfig(course) : course;
   if (!config || config.totalMax === 0) return 0;
   return Math.round((totalEarned / config.totalMax) * 10000) / 100;
 }

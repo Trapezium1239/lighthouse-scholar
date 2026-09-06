@@ -103,9 +103,14 @@ export default function TutorPage() {
     <main style={{ maxWidth: 720, margin: "0 auto", padding: "24px 14px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#0B192C" }}>Tutor Materials — Upload</h1>
-        {(isTutor || isSuper) && (
-          <button onClick={() => { logoutAll(); window.location.href = "/"; }} style={{ padding: "10px 22px", background: "linear-gradient(135deg, #ef4444, #b91c1c)", color: "#fff", borderRadius: 10, fontWeight: 800, border: "2px solid #dc2626", cursor: "pointer", fontSize: ".9rem", boxShadow: "0 4px 14px rgba(220,38,38,0.4)" }}>Sign Out</button>
-        )}
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          {(isTutor || isSuper) && (
+            <>
+              <a href="/tutor/dashboard" style={{ padding: "10px 18px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 800, textDecoration: "none", fontSize: ".9rem" }}>📊 Open Dashboard</a>
+              <button onClick={() => { logoutAll(); window.location.href = "/"; }} style={{ padding: "10px 18px", background: "linear-gradient(135deg, #ef4444, #b91c1c)", color: "#fff", borderRadius: 10, fontWeight: 800, border: "2px solid #dc2626", cursor: "pointer", fontSize: ".9rem", boxShadow: "0 4px 14px rgba(220,38,38,0.4)" }}>Sign Out</button>
+            </>
+          )}
+        </div>
       </div>
       <p style={{ color: "#6b7280", fontSize: ".9rem", marginTop: 4 }}>Recognised tutors upload here and their materials go <strong>live immediately</strong> for everyone to view. Only <strong>pptx, word, pdf, or any text format</strong> — no video/audio files (use links fields for video/audio URLs).</p>
 

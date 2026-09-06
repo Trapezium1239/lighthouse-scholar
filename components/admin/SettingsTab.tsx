@@ -1,6 +1,7 @@
 ﻿"use client";
 import { getAuthSecret, getAuthHeaders } from '@/lib/api';
 import { useState, useCallback, useEffect } from "react";
+import { ScoringPatterns } from './ScoringPatterns';
 
 export function SettingsTab({ isSuper }: { isSuper: boolean }) {
   const [message, setMessage] = useState("");
@@ -110,6 +111,8 @@ export function SettingsTab({ isSuper }: { isSuper: boolean }) {
   return (
     <div style={{ padding: "24px" }}>
       <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: "16px" }}>⚙️ System Settings</h2>
+
+      <ScoringPatterns />
 
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px", marginBottom: "16px" }}>
         <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "12px" }}>Feature Flags</h3>

@@ -10,8 +10,10 @@ export async function GET(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
   try {
     const all = (await kv.get<any[]>("registrations")) || [];
-    const transcripts = all.map((r, i) =>
-      computeTranscript(r, i, !!r.transcriptReleased, r.transcriptReleasedAt || null)
+    const transcripts = await Promise.all(
+      all.map((r, i) =>
+        computeTranscript(r, i, !!r.transcriptReleased, r.transcriptReleasedAt || null)
+      )
     );
     return NextResponse.json({ count: transcripts.length, transcripts });
   } catch (e: any) {

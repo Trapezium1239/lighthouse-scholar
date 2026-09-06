@@ -1,4 +1,5 @@
-import { getCourseConfig, calcPercentage, calcTotalEarned } from "./scores";
+import { calcPercentage, calcTotalEarned } from "./scores";
+import { getCourseConfig } from "./classConfig";
 import { calculateGrade } from "./grading";
 
 export interface TranscriptSubjectRow {
@@ -47,14 +48,14 @@ function classLabel(course: string): string {
  * Compute the transcript payload for a student from their raw stored scores.
  * Uses the course score config so component names/maxes drive the output.
  */
-export function computeTranscript(
+export async function computeTranscript(
   student: any,
   index: number,
   released: boolean,
   releasedAt: string | null
-): StudentTranscript {
+): Promise<StudentTranscript> {
   const course = student.course || student.track || "Basic Class";
-  const config = getCourseConfig(course);
+  const config = await getCourseConfig(course);
   const scores = student.scores || {};
   const subjects: TranscriptSubjectRow[] = [];
 
@@ -101,7 +102,7 @@ export function computeTranscript(
   const official = Number(student.resultsTotal);
   const cumulative = Number.isFinite(official) && official > 0
     ? Math.round(official * 10) / 10
-    : config ? Math.round(calcPercentage(course, calcTotalEarned(course, scores)) * 10) / 10 : Number(student.average || 0);
+    : config ? Math.round(calcPercentage(config, calcTotalEarned(config, scores)) * 10) / 10 : Number(student.average || 0);
 
   return {
     phone: String(student.phone || ""),
