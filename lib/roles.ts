@@ -36,7 +36,3 @@ export function isAdminName(name: string): boolean {
   return ADMIN_NAMES.includes(name as any);
 }
 
-export function isDefaultTutorName(name: string): boolean {
-  return DEFAULT_TUTOR_NAMES.includes(name as any);
-}
-

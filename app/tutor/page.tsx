@@ -1,6 +1,9 @@
 ﻿"use client";
 import { useState, useEffect } from "react";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
+import { RosterPaymentTab } from "@/components/admin/RosterPaymentTab";
+import { AttendanceTrackerTab } from "@/components/admin/AttendanceTrackerTab";
+import { ScoreSheetTab } from "@/components/admin/ScoreSheetTab";
 
 const DRIVE_FOLDER = "https://drive.google.com/drive/folders/1LnfiyKLC-vF0r18NYKVZdfyzeFvxSrTm";
 
@@ -19,6 +22,7 @@ export default function TutorPage() {
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadsPaused, setUploadsPaused] = useState(false);
+  const [tab, setTab] = useState<"materials" | "roster" | "tracker" | "scoresheet">("materials");
 
   // Respect the tutorUpload feature flag (admin can pause uploads without the backend).
   useEffect(() => {
@@ -102,7 +106,7 @@ export default function TutorPage() {
   return (
     <main style={{ maxWidth: 720, margin: "0 auto", padding: "24px 14px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#0B192C" }}>Tutor Materials — Upload</h1>
+        <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#0B192C" }}>Tutor Portal</h1>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {(isTutor || isSuper) && (
             <>
@@ -114,6 +118,29 @@ export default function TutorPage() {
       </div>
       <p style={{ color: "#6b7280", fontSize: ".9rem", marginTop: 4 }}>Recognised tutors upload here and their materials go <strong>live immediately</strong> for everyone to view. Only <strong>pptx, word, pdf, or any text format</strong> — no video/audio files (use links fields for video/audio URLs).</p>
 
+      {/* Staff workspace tabs */}
+      {(isTutor || isSuper) && (
+        <div style={{ display: "flex", gap: 4, background: "#fff", border: "1.5px solid #e5e7eb", borderRadius: 12, padding: 4, marginTop: 16, overflowX: "auto" }}>
+          {([
+            ["materials", "📚 Materials"],
+            ["roster",    "📋 Roster & Pay"],
+            ["tracker",   "📅 Attendance"],
+            ["scoresheet","📊 Scores"],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              style={{ flex: 1, minWidth: 90, padding: "10px 8px", borderRadius: 8, border: "none", background: tab === id ? "#0B192C" : "transparent", color: tab === id ? "#fff" : "#64748b", fontWeight: tab === id ? 700 : 500, fontSize: ".8rem", cursor: "pointer", whiteSpace: "nowrap" }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {tab === "roster" && (isTutor || isSuper) && <div style={{ marginTop: 16 }}><RosterPaymentTab /></div>}
+      {tab === "tracker" && (isTutor || isSuper) && <div style={{ marginTop: 16 }}><AttendanceTrackerTab /></div>}
+      {tab === "scoresheet" && (isTutor || isSuper) && <div style={{ marginTop: 16 }}><ScoreSheetTab /></div>}
+
       {uploadsPaused && (
         <div style={{ marginTop: 16, padding: "16px", background: "#fef3c7", border: "1.5px solid #f59e0b", borderRadius: 12, color: "#92400e", fontWeight: 600 }}>
           ⏸️ Tutor uploads are currently paused by the school. Please check back later.
@@ -121,7 +148,7 @@ export default function TutorPage() {
       )}
 
       {/* Sign-in (name-based) */}
-      {!canUpload && !uploadsPaused && (
+      {tab === "materials" && !canUpload && !uploadsPaused && (
         <div style={{ background: "#fff", border: "1.5px solid #e5e7eb", borderRadius: 16, padding: 16, marginTop: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <label style={{ fontSize: ".82rem", fontWeight: 700, color: "#374151" }}>Your Tutor Name *</label>
@@ -142,7 +169,7 @@ export default function TutorPage() {
         </div>
       )}
 
-      {canUpload && (
+      {tab === "materials" && canUpload && (
         <>
           {(msg || (isTutor && tutorName)) && <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: msgOk ? "#dcfce7" : "#fef3c7", color: msgOk ? "#166534" : "#92400e", fontSize: ".85rem" }}>{msg || `Signed in as ${tutorName}`}</div>}
           <div style={{ background: "#fff", border: "1.5px solid #e5e7eb", borderRadius: 16, padding: 16, marginTop: 16 }}>

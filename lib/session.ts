@@ -50,7 +50,7 @@ export function verifyToken(token: string | null | undefined): string | null {
 }
 
 /** Pull the Bearer token from a request (authorization header or ?token=). */
-export function bearerToken(request: Request): string | null {
+function bearerToken(request: Request): string | null {
   const auth = request.headers.get("authorization") || "";
   const m = auth.match(/^Bearer\s+(.+)$/i);
   if (m) return m[1].trim();

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { checkAuth, unauthorized } from "@/lib/auth";
+import { checkStaffAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
 import { calcTotalEarned, calcPercentage } from "@/lib/scores";
 import { getCourseConfig } from "@/lib/classConfig";
@@ -10,7 +10,7 @@ import { sendWhatsApp, formatPhone, scoreNotification } from "@/lib/whatsapp";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  if (!checkAuth(request)) return unauthorized();
+  if (!(await checkStaffAuth(request))) return unauthorized();
   try {
     const students = (await kv.get<any[]>("registrations")) || [];
     return NextResponse.json({ students });
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) return unauthorized();
+  if (!(await checkStaffAuth(request))) return unauthorized();
   try {
     const { phone, course, scores, typingSpeed, typingAccuracy, position, resultsTotal } = await request.json();
     if (!phone || !course || !scores) {

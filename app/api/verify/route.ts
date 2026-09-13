@@ -18,15 +18,14 @@ export async function GET(request: NextRequest) {
     );
 
     if (cert) {
-      return NextResponse.json({
-        found: true,
-        data: {
-          name: cert.studentName || cert.name || "N/A",
-          course: cert.course || "N/A",
-          date: cert.completionDate || cert.date || "N/A",
-          status: "Verified",
-        },
-      });
+      const data: Record<string, string> = {
+        name: cert.studentName || cert.name || "N/A",
+        course: cert.course || "N/A",
+        date: cert.completionDate || cert.date || "N/A",
+        status: "Verified",
+      };
+      if (cert.link) data.file = cert.link;
+      return NextResponse.json({ found: true, data });
     }
 
     return NextResponse.json({ found: false });

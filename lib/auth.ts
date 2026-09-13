@@ -43,6 +43,19 @@ export function checkSuperToken(token: string): boolean {
 }
 
 /**
+ * Staff-level auth: admins and supers (via checkAuthToken) PLUS tutor
+ * whitelist names. Used by the shared record-keeping routes (attendance,
+ * payments, scores) so tutors can enter sheets from /tutor without an
+ * admin secret.
+ */
+export async function checkStaffAuth(request: NextRequest): Promise<boolean> {
+  const token = bearerToken(request);
+  if (checkAuthToken(token)) return true;
+  const names = await getTutorNames();
+  return names.includes(token);
+}
+
+/**
  * Live tutor whitelist from Redis (name-based). Falls back to the seeded
  * default names when the whitelist has never been written to.
  */
@@ -61,16 +74,10 @@ export async function getTutorNames(): Promise<string[]> {
  * Resolve what a typed name/secret unlocks for a given token.
  * Always matches super → admin → tutor in that order.
  */
-export async function resolveRoleFromToken(token: string): Promise<StaffRole> {
-  if (checkSuperToken(token)) return "super";
-  if (checkAuthToken(token)) return "admin";
-  const names = await getTutorNames();
-  if (names.includes(token)) return "tutor";
-  return "none";
-}
-
-export function resolveRoleFromRequest(request: NextRequest): Promise<StaffRole> {
-  return resolveRoleFromToken(bearerToken(request));
+export function resolveRoleFromToken(token: string): Promise<StaffRole> {
+  if (checkSuperToken(token)) return Promise.resolve("super");
+  if (checkAuthToken(token)) return Promise.resolve("admin");
+  return getTutorNames().then((names) => (names.includes(token) ? "tutor" : "none"));
 }
 
 function bearerToken(request: NextRequest): string {

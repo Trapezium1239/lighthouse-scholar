@@ -1,0 +1,407 @@
+"use client";
+import { useState, useEffect, useCallback } from "react";
+import { getAuthHeaders } from "@/lib/api";
+
+// ─── types ────────────────────────────────────────────────────────────────────
+
+interface Student {
+  id: string;
+  regId?: string;
+  firstName: string;
+  surname: string;
+  course: string;
+  phone: string;
+  totalFee: number;
+  paidAmount: number;
+  payments?: Payment[];
+  locked?: boolean;
+}
+
+interface Payment {
+  id: string;
+  amount: number;
+  reference: string;
+  date: string;
+}
+
+// ─── helpers ──────────────────────────────────────────────────────────────────
+
+function statusBadge(total: number, paid: number): { label: string; bg: string; text: string } {
+  const bal = total - paid;
+  if (bal <= 0) return { label: "Paid", bg: "#dcfce7", text: "#166534" };
+  if (paid > 0) return { label: "Partial", bg: "#fef9c3", text: "#854d0e" };
+  return { label: "Pending", bg: "#fee2e2", text: "#991b1b" };
+}
+
+function fmt(n: number) {
+  return "₦" + Number(n || 0).toLocaleString();
+}
+
+/**
+ * Record key for payment lookups: phone when unique across the roster, else
+ * the id (two students may share one phone number).
+ */
+function recKeyOf(students: Student[], s: Student): string {
+  if (!s.phone) return s.id;
+  const dup = students.filter((x) => x.phone === s.phone).length > 1;
+  return dup ? s.id : s.phone;
+}
+
+const CELL_STYLE: React.CSSProperties = {
+  padding: "8px 10px",
+  fontSize: ".82rem",
+  borderBottom: "1px solid #f1f5f9",
+  verticalAlign: "middle",
+};
+
+// ─── inline-edit cell ─────────────────────────────────────────────────────────
+
+function EditCell({
+  value,
+  numeric,
+  onSave,
+}: {
+  value: string | number;
+  numeric?: boolean;
+  onSave: (v: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  if (!editing) {
+    return (
+      <span
+        onClick={() => setEditing(true)}
+        title="Click to edit"
+        style={{ cursor: "text", borderBottom: "1px dashed #cbd5e1", display: "inline-block", minWidth: 40 }}
+      >
+        {numeric ? fmt(Number(value)) : value || <span style={{ color: "#9ca3af" }}>—</span>}
+      </span>
+    );
+  }
+
+  return (
+    <input
+      autoFocus
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") { onSave(draft); setEditing(false); }
+        if (e.key === "Escape") { setDraft(String(value)); setEditing(false); }
+      }}
+      onBlur={() => { onSave(draft); setEditing(false); }}
+      style={{ width: numeric ? 90 : 110, padding: "2px 6px", border: "1.5px solid #0B192C", borderRadius: 6, fontSize: ".82rem" }}
+    />
+  );
+}
+
+// ─── component ────────────────────────────────────────────────────────────────
+
+export function RosterPaymentTab() {
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [toast, setToast]       = useState<string | null>(null);
+  const [history, setHistory]   = useState<Student[][]>([]);          // undo stack (last 10)
+  const [expanded, setExpanded] = useState<string | null>(null);      // expanded student id
+  const [payAmt, setPayAmt]     = useState<Record<string, string>>({});
+  const [payRef, setPayRef]     = useState<Record<string, string>>({});
+  const [saving, setSaving]     = useState<Record<string, boolean>>({});
+
+  // ── load ──────────────────────────────────────────────────────────────────
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/payments", { headers: getAuthHeaders(), cache: "no-store" });
+      const j   = await res.json();
+      setStudents(j.students || []);
+    } catch {
+      showToast("Failed to load students.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  // ── helpers ───────────────────────────────────────────────────────────────
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  }
+
+  function pushHistory(current: Student[]) {
+    setHistory((h) => [...h.slice(-9), current.map((s) => ({ ...s }))]);
+  }
+
+  function undo() {
+    if (history.length === 0) return;
+    const prev = history[history.length - 1];
+    setHistory((h) => h.slice(0, -1));
+    setStudents(prev);
+    showToast("Undo applied.");
+  }
+
+  // ── field edit (inline cell) ──────────────────────────────────────────────
+  async function saveField(id: string, field: keyof Student, raw: string) {
+    const value = ["totalFee", "paidAmount"].includes(field as string)
+      ? Number(raw.replace(/[^0-9.]/g, ""))
+      : raw;
+
+    pushHistory(students);
+    const updated = students.map((s) => s.id === id ? { ...s, [field]: value } : s);
+    setStudents(updated);
+
+    setSaving((p) => ({ ...p, [id]: true }));
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "PUT",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ id, [field]: value }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Save failed");
+      showToast("Saved ✓");
+    } catch (e: any) {
+      showToast("Error: " + e.message);
+    } finally {
+      setSaving((p) => ({ ...p, [id]: false }));
+    }
+  }
+
+  // ── record payment ────────────────────────────────────────────────────────
+  async function recordPayment(student: Student) {
+    const amount = Number(payAmt[student.id] || 0);
+    if (!amount || amount <= 0) { showToast("Enter a valid amount."); return; }
+
+    setSaving((p) => ({ ...p, [student.id]: true }));
+    try {
+      const res = await fetch("/api/admin/payments", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ phone: recKeyOf(students, student), amount, reference: payRef[student.id] || "" }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Failed");
+      pushHistory(students);
+      setStudents((prev) =>
+        prev.map((s) =>
+          s.id === student.id
+            ? { ...s, paidAmount: j.student.paidAmount, payments: j.student.payments }
+            : s
+        )
+      );
+      setPayAmt((p) => ({ ...p, [student.id]: "" }));
+      setPayRef((p) => ({ ...p, [student.id]: "" }));
+      setExpanded(null);
+      showToast("Payment recorded ✓");
+    } catch (e: any) {
+      showToast("Error: " + e.message);
+    } finally {
+      setSaving((p) => ({ ...p, [student.id]: false }));
+    }
+  }
+
+  // ── add blank student ────────────────────────────────────────────────────
+  async function addStudent() {
+    const blank: Student = {
+      id: "new-" + Date.now(),
+      firstName: "New",
+      surname: "Student",
+      course: "Basic Class",
+      phone: "",
+      totalFee: 15000,
+      paidAmount: 0,
+    };
+    pushHistory(students);
+    // Create via the students POST endpoint; server assigns the real id.
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          firstName: blank.firstName,
+          surname: blank.surname,
+          course: blank.course,
+          phone: blank.phone,
+          totalFee: blank.totalFee,
+        }),
+      });
+      const j = await res.json();
+      if (res.ok && j.student) {
+        setStudents((prev) => [...prev, j.student]);
+        showToast("Student added — edit the row to fill details.");
+      } else {
+        showToast(j.error || "Add failed.");
+      }
+    } catch (e: any) {
+      showToast("Error: " + e.message);
+    }
+  }
+
+  // ── delete ────────────────────────────────────────────────────────────────
+  async function deleteStudent(id: string) {
+    if (!confirm("Delete this student record? This cannot be undone.")) return;
+    pushHistory(students);
+    try {
+      const res = await fetch(`/api/admin/students?id=${id}`, { method: "DELETE", headers: getAuthHeaders() });
+      if (!res.ok) throw new Error((await res.json()).error || "Delete failed");
+      setStudents((prev) => prev.filter((s) => s.id !== id));
+      showToast("Deleted.");
+    } catch (e: any) {
+      showToast("Error: " + e.message);
+    }
+  }
+
+  // ─── render ───────────────────────────────────────────────────────────────
+  if (loading) {
+    return <div style={{ padding: 32, color: "#6b7280", textAlign: "center" }}>Loading roster…</div>;
+  }
+
+  return (
+    <div style={{ padding: "20px 16px" }}>
+      {/* header */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📋 Roster &amp; Payment</h2>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button onClick={undo} disabled={history.length === 0}
+            style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: history.length ? "pointer" : "default", opacity: history.length ? 1 : 0.4 }}>
+            ↩ Undo
+          </button>
+          <button onClick={addStudent}
+            style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: "#0B192C", color: "#fff", fontSize: ".8rem", fontWeight: 700, cursor: "pointer" }}>
+            + Add Student
+          </button>
+        </div>
+      </div>
+
+      {/* table */}
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: ".82rem" }}>
+          <thead>
+            <tr style={{ background: "#f8fafc" }}>
+              {["S/N", "Student Name", "Class", "Phone", "Total Fee", "Amount Paid", "Balance", "Status", ""].map((h) => (
+                <th key={h} style={{ ...CELL_STYLE, fontWeight: 700, color: "#374151", textAlign: "left", borderBottom: "2px solid #e5e7eb" }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {students.map((s, i) => {
+              const balance = (s.totalFee || 0) - (s.paidAmount || 0);
+              const badge   = statusBadge(s.totalFee || 0, s.paidAmount || 0);
+              const isExp   = expanded === s.id;
+              const isSav   = saving[s.id];
+
+              return (
+                <>
+                  <tr key={s.id} style={{ background: isExp ? "#f0f9ff" : i % 2 === 0 ? "#fff" : "#fafafa" }}>
+                    <td style={CELL_STYLE}>{i + 1}</td>
+                    <td style={CELL_STYLE}>
+                      <div style={{ display: "flex", gap: 4, flexDirection: "column" }}>
+                        <EditCell value={s.firstName} onSave={(v) => saveField(s.id, "firstName", v)} />
+                        <EditCell value={s.surname}   onSave={(v) => saveField(s.id, "surname", v)} />
+                      </div>
+                    </td>
+                    <td style={CELL_STYLE}>
+                      <EditCell value={s.course} onSave={(v) => saveField(s.id, "course", v)} />
+                    </td>
+                    <td style={CELL_STYLE}>
+                      <EditCell value={s.phone} onSave={(v) => saveField(s.id, "phone", v)} />
+                    </td>
+                    <td style={CELL_STYLE}>
+                      <EditCell value={s.totalFee} numeric onSave={(v) => saveField(s.id, "totalFee", v)} />
+                    </td>
+                    <td style={CELL_STYLE}>
+                      <EditCell value={s.paidAmount} numeric onSave={(v) => saveField(s.id, "paidAmount", v)} />
+                    </td>
+                    <td style={{ ...CELL_STYLE, fontWeight: 700, color: balance <= 0 ? "#166534" : "#991b1b" }}>
+                      {fmt(Math.max(0, balance))}
+                    </td>
+                    <td style={CELL_STYLE}>
+                      <span style={{ background: badge.bg, color: badge.text, padding: "3px 10px", borderRadius: 999, fontWeight: 700, fontSize: ".75rem" }}>
+                        {badge.label}
+                      </span>
+                    </td>
+                    <td style={CELL_STYLE}>
+                      <div style={{ display: "flex", gap: 4 }}>
+                        <button
+                          onClick={() => setExpanded(isExp ? null : s.id)}
+                          style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #0B192C", background: isExp ? "#0B192C" : "#fff", color: isExp ? "#fff" : "#0B192C", fontSize: ".75rem", fontWeight: 700, cursor: "pointer" }}>
+                          {isExp ? "▲" : "💳"}
+                        </button>
+                        <button
+                          onClick={() => deleteStudent(s.id)}
+                          style={{ padding: "4px 8px", borderRadius: 6, border: "1px solid #fca5a5", background: "#fff", color: "#dc2626", fontSize: ".75rem", cursor: "pointer" }}>
+                          🗑️
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  {/* expanded payment panel */}
+                  {isExp && (
+                    <tr key={s.id + "-exp"}>
+                      <td colSpan={9} style={{ background: "#f0f9ff", padding: "12px 16px", borderBottom: "1px solid #bae6fd" }}>
+                        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
+                          <label style={{ fontSize: ".8rem", fontWeight: 600 }}>
+                            Amount (₦)
+                            <input
+                              type="number"
+                              value={payAmt[s.id] || ""}
+                              onChange={(e) => setPayAmt((p) => ({ ...p, [s.id]: e.target.value }))}
+                              placeholder="e.g. 5000"
+                              style={{ display: "block", marginTop: 4, padding: "7px 10px", border: "1.5px solid #e5e7eb", borderRadius: 8, width: 130, fontSize: ".82rem" }}
+                            />
+                          </label>
+                          <label style={{ fontSize: ".8rem", fontWeight: 600 }}>
+                            Reference (optional)
+                            <input
+                              value={payRef[s.id] || ""}
+                              onChange={(e) => setPayRef((p) => ({ ...p, [s.id]: e.target.value }))}
+                              placeholder="e.g. transfer ref"
+                              style={{ display: "block", marginTop: 4, padding: "7px 10px", border: "1.5px solid #e5e7eb", borderRadius: 8, width: 180, fontSize: ".82rem" }}
+                            />
+                          </label>
+                          <button
+                            onClick={() => recordPayment(s)}
+                            disabled={isSav}
+                            style={{ padding: "8px 18px", borderRadius: 8, border: "none", background: "#0B192C", color: "#fff", fontWeight: 700, fontSize: ".82rem", cursor: "pointer", opacity: isSav ? 0.6 : 1 }}>
+                            {isSav ? "Saving…" : "Record Payment"}
+                          </button>
+                        </div>
+                        {/* payment history */}
+                        {s.payments && s.payments.length > 0 && (
+                          <div style={{ marginTop: 10 }}>
+                            <div style={{ fontSize: ".75rem", fontWeight: 700, color: "#64748b", marginBottom: 4 }}>Payment History</div>
+                            {s.payments.map((p) => (
+                              <div key={p.id} style={{ fontSize: ".75rem", color: "#374151", marginBottom: 2 }}>
+                                {new Date(p.date).toLocaleDateString()} — {fmt(p.amount)}{p.reference ? ` (${p.reference})` : ""}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {students.length === 0 && (
+        <p style={{ textAlign: "center", color: "#9ca3af", marginTop: 32 }}>No students found. Add one or run the seed script.</p>
+      )}
+
+      {/* toast */}
+      {toast && (
+        <div style={{ position: "fixed", bottom: 24, right: 24, background: "#0B192C", color: "#fff", padding: "10px 18px", borderRadius: 10, fontWeight: 600, fontSize: ".85rem", zIndex: 9999, boxShadow: "0 4px 20px rgba(0,0,0,0.25)" }}>
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

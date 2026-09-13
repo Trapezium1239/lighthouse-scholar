@@ -14,13 +14,14 @@ import { AlertsTab } from "@/components/admin/AlertsTab";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { SystemLogTab } from "@/components/admin/SystemLogTab";
 import { SettingsTab } from "@/components/admin/SettingsTab";
-import { ScoresTab } from "@/components/admin/ScoresTab";
-import { PaymentsTab } from "@/components/admin/PaymentsTab";
-import { AttendanceTab } from "@/components/admin/AttendanceTab";
+import { RosterPaymentTab } from "@/components/admin/RosterPaymentTab";
+import { AttendanceTrackerTab } from "@/components/admin/AttendanceTrackerTab";
+import { ScoreSheetTab } from "@/components/admin/ScoreSheetTab";
 import { TranscriptsTab } from "@/components/admin/TranscriptsTab";
 import { MaterialsTab } from "@/components/admin/MaterialsTab";
 import { ContactsTab } from "@/components/admin/ContactsTab";
 import { CertificatesTab } from "@/components/admin/CertificatesTab";
+import { ShowcaseTab } from "@/components/admin/ShowcaseTab";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
@@ -71,11 +72,12 @@ export default function AdminPage() {
     { id: "students", label: "Students", icon: "👥" },
     { id: "codes", label: "Codes", icon: "🔑", superOnly: true },
     { id: "tutors", label: "Tutors", icon: "👨‍🏫" },
-    { id: "scores", label: "Scores", icon: "📊" },
-    { id: "payments", label: "Payments", icon: "💰" },
-    { id: "attendance", label: "Attendance", icon: "📋" },
+    { id: "roster", label: "Roster & Payment", icon: "📋" },
+    { id: "tracker", label: "Attendance", icon: "📅" },
+    { id: "scoresheet", label: "Scores", icon: "📊" },
     { id: "transcripts", label: "Transcripts", icon: "📜" },
     { id: "certificates", label: "Certificates", icon: "🏅" },
+    { id: "showcase", label: "Showcase", icon: "🎨" },
     { id: "materials", label: "Materials", icon: "📚" },
     { id: "contacts", label: "Messages", icon: "📬" },
     { id: "courses", label: "Courses", icon: "📚" },
@@ -94,6 +96,9 @@ export default function AdminPage() {
   const quickActions = [
     { label: "Generate Codes", icon: "🔑", onClick: () => setActiveTab("codes"), superOnly: true },
     { label: "View Students", icon: "👥", onClick: () => setActiveTab("students") },
+    { label: "Enter Scores", icon: "📊", onClick: () => setActiveTab("scoresheet") },
+    { label: "Record Payments", icon: "💰", onClick: () => setActiveTab("roster") },
+    { label: "Mark Attendance", icon: "📅", onClick: () => setActiveTab("tracker") },
     { label: "Send Alert", icon: "🚨", onClick: () => setActiveTab("alerts") },
     { label: "View Analytics", icon: "📈", onClick: () => setActiveTab("analytics") },
     { label: "Settings", icon: "⚙️", onClick: () => setActiveTab("settings"), superOnly: true },
@@ -105,11 +110,12 @@ export default function AdminPage() {
       case "students": return <StudentsTab isSuper={isSuperView} />;
       case "codes": return isSuperView ? <CodesTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
       case "tutors": return <TutorsTab isSuper={isSuperView} />;
-      case "scores": return <ScoresTab />;
-      case "payments": return <PaymentsTab />;
-      case "attendance": return <AttendanceTab />;
+      case "roster": return <RosterPaymentTab />;
+      case "tracker": return <AttendanceTrackerTab />;
+      case "scoresheet": return <ScoreSheetTab />;
       case "transcripts": return <TranscriptsTab />;
       case "certificates": return <CertificatesTab isSuper={isSuperView} />;
+      case "showcase": return <ShowcaseTab />;
       case "materials": return <MaterialsTab />;
       case "contacts": return <ContactsTab />;
       case "courses": return <CoursesTab isSuper={isSuperView} />;

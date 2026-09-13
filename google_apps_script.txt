@@ -1,0 +1,27 @@
+/**
+ * Lighthouse Intel Academy - Attendance Tracking Google Apps Script
+ * 
+ * Paste this into Google Sheet via: Extensions > Apps Script
+ * 
+ * This script automatically logs who ticked attendance checkboxes and when.
+ */
+
+function onEdit(e) {
+  var sheet = e.source.getActiveSheet();
+  var range = e.range;
+  
+  // Check if edit happened on the Attendance sheet within weekly columns (Columns D through I, rows >= 2)
+  if (sheet.getName().indexOf("Attendance") > -1 && range.columnStart >= 4 && range.columnStart <= 9 && range.rowStart >= 2) {
+    var user = Session.getActiveUser().getEmail();
+    var timestamp = new Date();
+    
+    // Set 'Last Updated By' in Column K (11) and 'Timestamp' in Column L (12) for that row
+    sheet.getRange(range.rowStart, 11).setValue(user ? user : "Admin / Instructor");
+    sheet.getRange(range.rowStart, 12).setValue(timestamp);
+  }
+  
+  // Additional: Payment tracking formula recalculation
+  if (sheet.getName().indexOf("Payments") > -1) {
+    // You can add payment formula recalculation logic here if needed
+  }
+}

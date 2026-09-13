@@ -1,20 +1,10 @@
 "use client";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { getAuthHeaders, getAuthSecret } from "@/lib/api";
-import { BASIC_CLASS, MASTER_CLASS, PROFESSIONAL_CLASS, type CourseScoreConfig, type SubjectConfig } from "@/lib/scores";
+import { BASIC_CLASS, MASTER_CLASS, PROFESSIONAL_CLASS, type CourseScoreConfig } from "@/lib/scores";
+import { gradeColor } from "@/lib/grading";
 
 const COURSES = [BASIC_CLASS, MASTER_CLASS, PROFESSIONAL_CLASS];
-
-function gradeColor(grade: string): { bg: string; text: string } {
-  switch (grade) {
-    case "A": return { bg: "#dcfce7", text: "#166534" };
-    case "B": return { bg: "#dbeafe", text: "#1e40af" };
-    case "C": return { bg: "#fef9c3", text: "#854d0e" };
-    case "D": return { bg: "#fed7aa", text: "#9a3412" };
-    case "F": return { bg: "#fee2e2", text: "#991b1b" };
-    default: return { bg: "#f3f4f6", text: "#374151" };
-  }
-}
 
 function calcGrade(totalEarned: number, totalMax: number): { grade: string; pct: number } {
   if (totalMax === 0) return { grade: "F", pct: 0 };

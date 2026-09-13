@@ -98,32 +98,6 @@ export interface Review {
   updatedAt: string;
 }
 
-export interface ApiResponse<T> {
-  data?: T;
-  error?: string;
-  message?: string;
-}
-
-export interface AuthState {
-  isAdmin: boolean;
-  secret: string | null;
-}
-
-export interface CloudinaryUploadResult {
-  url: string;
-  public_id: string;
-  width: number;
-  height: number;
-  format: string;
-  bytes: number;
-}
-
-export interface NetlifyBlobStore {
-  get<T>(key: string, options?: { type: "json" }): Promise<T | null>;
-  set(key: string, value: string): Promise<void>;
-  delete(key: string): Promise<void>;
-  list(): Promise<{ blobs: Array<{ key: string; size: number }> }>;
-}
 
 export interface Certificate {
   id: string;
@@ -133,6 +107,25 @@ export interface Certificate {
   course?: string;
   completionDate?: string;
   date?: string;
+  fileName?: string;
+  mimeType?: string;
+  link?: string; // URL to the certificate file (PDF)
+  chunkCount?: number; // number of Redis blob chunks the file is stored as (>=1)
+}
+
+export type ShowcaseCategory = "Word Processing" | "Presentations" | "Spreadsheets";
+
+export interface ShowcaseItem {
+  id: string;
+  serial: string; // sequential unique serial, e.g. LIA-0001
+  initials: string; // student initials, e.g. "A.B."
+  subject: string; // Word / PowerPoint / Excel
+  category: ShowcaseCategory;
+  title: string;
+  fileName: string;
+  mimeType: string;
+  link: string; // /api/showcase/file/{id}
+  createdAt: string;
 }
 
 export interface ContactSubmission {

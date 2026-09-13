@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { checkAuth, unauthorized } from "@/lib/auth";
+import { checkStaffAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
 import { sendWhatsApp, formatPhone, paymentReceived } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  if (!checkAuth(request)) return unauthorized();
+  if (!(await checkStaffAuth(request))) return unauthorized();
   try {
     const students = (await kv.get<any[]>("registrations")) || [];
     return NextResponse.json({ students });
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) return unauthorized();
+  if (!(await checkStaffAuth(request))) return unauthorized();
   try {
     const { phone, amount, reference } = await request.json();
     if (!phone || !amount) {
@@ -25,7 +25,9 @@ export async function POST(request: NextRequest) {
     }
 
     const all = (await kv.get<any[]>("registrations")) || [];
-    const idx = all.findIndex((r: any) => r.phone === phone);
+    // Records are keyed by phone; students without a phone fall back to id
+    // (mirrors the recKey logic in the roster/attendance/scores components).
+    const idx = all.findIndex((r: any) => (r.phone || r.id) === phone);
     if (idx === -1) {
       return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }

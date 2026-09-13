@@ -1,6 +1,6 @@
 ﻿"use client";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTrash, faFloppyDisk, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faTrash, faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
 import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
 import { Instructor } from "@/types";
