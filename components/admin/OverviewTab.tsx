@@ -202,7 +202,7 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
         ))}
       </div>
 
-      {/* Action Buttons Row */}
+      {/* Action Buttons Row — only the two buttons that serve a purpose */}
       <div style={{
         display: "flex",
         gap: "10px",
@@ -210,33 +210,14 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
         flexWrap: "wrap",
       }}>
         <button
-          onClick={async () => {
-            const message = prompt("Enter alert message:");
-            if (!message) return;
-            const res = await fetch("/api/alert", { method: "POST", headers: getAuthHeaders(), body: JSON.stringify({ message }) });
-            if (res.ok) alert("Alert posted!");
-            else alert("Failed to post alert");
-          }}
-          style={{ ...primaryBtn, display: "flex", alignItems: "center", gap: "6px" }}
-        >🚨 Post Alert</button>
-        <button
           onClick={() => onNavigate?.("students")}
           style={{ ...outlineBtn, display: "flex", alignItems: "center", gap: "6px" }}
         >👥 View Students</button>
         {isSuper && (
-          <>
-            <button
-              onClick={() => onNavigate?.("codes")}
-              style={{ ...primaryBtn, display: "flex", alignItems: "center", gap: "6px" }}
-            >🔑 Generate Codes</button>
-            <button
-              onClick={async () => {
-                const res = await fetch("/api/admin/cache", { method: "POST", headers: getAuthHeaders() });
-                if (res.ok) alert("Cache purged!");
-              }}
-              style={{ ...outlineBtn, display: "flex", alignItems: "center", gap: "6px" }}
-            >🗑️ Purge Cache</button>
-          </>
+          <button
+            onClick={() => onNavigate?.("codes")}
+            style={{ ...primaryBtn, display: "flex", alignItems: "center", gap: "6px" }}
+          >🔑 Generate Codes</button>
         )}
       </div>
 

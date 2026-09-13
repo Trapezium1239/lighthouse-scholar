@@ -65,7 +65,7 @@ const TD: React.CSSProperties = {
   verticalAlign: "middle",
 };
 
-// ─── inline editable cell ─────────────────────────────────────────────────────
+// ─── one-tap cell: tap cycles ✓ → ✗ → back ──────────────────────────────────
 
 function AttCell({
   value,
@@ -74,10 +74,7 @@ function AttCell({
   value: string;
   onSave: (v: string) => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft]     = useState(value);
-
-  useEffect(() => { setDraft(value); }, [value]);
+  const next = value === "1" ? "0" : "1";
 
   const bg =
     value === "1" ? "#dcfce7" :
@@ -86,42 +83,29 @@ function AttCell({
 
   const display = value === "1" ? "✓" : value === "0" ? "✗" : value || "—";
 
-  if (!editing) {
-    return (
-      <span
-        onClick={() => setEditing(true)}
-        title="Click to edit (1=present, 0=absent)"
-        style={{ display: "inline-block", minWidth: 26, padding: "2px 6px", borderRadius: 6, background: bg, cursor: "text", fontWeight: 700, fontSize: ".75rem", color: value === "1" ? "#166534" : value === "0" ? "#991b1b" : "#92400e" }}
-      >
-        {display}
-      </span>
-    );
-  }
-
+  // Everything stays one tap, notes still possible via right-click.
   return (
-    <input
-      autoFocus
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter")  { onSave(draft); setEditing(false); }
-        if (e.key === "Escape") { setDraft(value); setEditing(false); }
-      }}
-      onBlur={() => { onSave(draft); setEditing(false); }}
-      style={{ width: 42, padding: "2px 4px", border: "1.5px solid #0B192C", borderRadius: 6, fontSize: ".78rem", textAlign: "center" }}
-    />
+    <span
+      onClick={() => onSave(next)}
+      onContextMenu={(e) => { e.preventDefault(); onSave(prompt("Attendance note (leave blank to keep):", value) ?? value); }}
+      title="Tap: ✓ in ⇄ ✗ out · Right-click: type a note"
+      style={{ display: "inline-block", minWidth: 30, padding: "4px 8px", borderRadius: 8, background: bg, cursor: "pointer", fontWeight: 800, fontSize: ".85rem", color: value === "1" ? "#166534" : value === "0" ? "#991b1b" : "#92400e", userSelect: "none" }}
+    >
+      {display}
+    </span>
   );
 }
 
 // ─── component ────────────────────────────────────────────────────────────────
 
 export function AttendanceTrackerTab() {
-  const [students,  setStudents]  = useState<Student[]>([]);
-  const [store,     setStore]     = useState<AttendanceStore>({});
-  const [numWeeks,  setNumWeeks]  = useState(12);
-  const [loading,   setLoading]   = useState(true);
-  const [toast,     setToast]     = useState<string | null>(null);
-  const [history,   setHistory]   = useState<AttendanceStore[]>([]);
+  const [students, setStudents]   = useState<Student[]>([]);
+  const [store, setStore]         = useState<AttendanceStore>({});
+  const [numWeeks, setNumWeeks]   = useState(2);
+  const [storeWeeks, setStoreWeeks] = useState<Set<string>>(new Set());
+  const [loading, setLoading]     = useState(true);
+  const [toast, setToast]         = useState<string | null>(null);
+  const [history, setHistory]     = useState<AttendanceStore[]>([]);
   const [pendingSaves, setPending] = useState<Array<{ week: string; day: string; records: Record<string, string> }>>([]);
 
   // ── load ─────────────────────────────────────────────────────────────────
@@ -134,10 +118,10 @@ export function AttendanceTrackerTab() {
 
       const serverStore: AttendanceStore = j.attendance || {};
 
-      // Pre-fill Weeks 1–12 Sat+Sun with "1" for all students where not yet set
+      // Pre-fill weeks 1–2 (Sat+Sun) as present for all students; later weeks appear via "+ Add Week"
       const filled: AttendanceStore = { ...serverStore };
       const allStudents: Student[] = j.students || [];
-      for (let w = 1; w <= 12; w++) {
+      for (let w = 1; w <= 2; w++) {
         const wk = `Week ${w}`;
         for (const day of ["Saturday", "Sunday"]) {
           if (!filled[wk]) filled[wk] = {};
@@ -153,12 +137,21 @@ export function AttendanceTrackerTab() {
 
       setStore(filled);
 
-      // Determine numWeeks from data
+      // Weeks that exist in the stored register (so later weeks appear as the term grows)
+      const storedWeekSet = new Set(
+        Object.keys(filled)
+          .map((k) => parseInt(k.replace("Week ", ""), 10))
+          .filter((n) => !isNaN(n))
+          .map((n) => `Week ${n}`)
+      );
+      setStoreWeeks(storedWeekSet);
+
+      // Never shrink below the current term week (we are in week 2)
       const storedWeeks = Object.keys(filled)
         .map((k) => parseInt(k.replace("Week ", ""), 10))
         .filter((n) => !isNaN(n));
       if (storedWeeks.length > 0) {
-        setNumWeeks(Math.max(12, ...storedWeeks));
+        setNumWeeks(Math.max(2, ...storedWeeks));
       }
     } catch {
       showToast("Failed to load attendance.");
@@ -227,6 +220,32 @@ export function AttendanceTrackerTab() {
   }
 
   const sessions = buildSessions(numWeeks);
+  // We are in week 2 — show only Weeks 1–2 (Sat+Sun each). Stored later
+  // weeks appear automatically as the term grows.
+  const visibleSessions = sessions.filter(
+    (s) =>
+      storeWeeks.has(s.week) ||
+      parseInt(s.week.replace("Week ", ""), 10) <= 2
+  );
+
+  // One tap: mark every student present for Weeks 1–2 (both days)
+  function markWeekPresent() {
+    pushHistory();
+    const next = JSON.parse(JSON.stringify(store)) as AttendanceStore;
+    for (const sess of visibleSessions) {
+      if (!next[sess.week]) next[sess.week] = {};
+      if (!next[sess.week][sess.day]) next[sess.week][sess.day] = {};
+      const dayRecords: Record<string, string> = {};
+      for (const s of students) {
+        const key = recKeyOf(students, s);
+        next[sess.week][sess.day][key] = "1";
+        dayRecords[key] = "1";
+      }
+      setPending((p) => [...p, { week: sess.week, day: sess.day, records: dayRecords }]);
+    }
+    setStore(next);
+    showToast("Weeks 1–2 marked present ✓");
+  }
 
   // ── render ────────────────────────────────────────────────────────────────
   if (loading) {
@@ -237,19 +256,22 @@ export function AttendanceTrackerTab() {
     <div style={{ padding: "20px 16px" }}>
       {/* header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
-        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📅 Attendance Tracker</h2>
+        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📅 Attendance — Week 2</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button onClick={undo} disabled={history.length === 0}
             style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: history.length ? "pointer" : "default", opacity: history.length ? 1 : 0.4 }}>
             ↩ Undo
           </button>
           <button
-            onClick={() => setNumWeeks((n) => n + 1)}
+            onClick={markWeekPresent}
             style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: "#0B192C", color: "#fff", fontSize: ".8rem", fontWeight: 700, cursor: "pointer" }}>
-            + Add Week {numWeeks + 1}
+            ✓ Mark present
           </button>
         </div>
       </div>
+      <p style={{ fontSize: ".78rem", color: "#9ca3af", marginBottom: 12 }}>
+        Tap <strong>✓ Mark present</strong> for everyone, or tap any cell (✓ ⇄ ✗). Attendance counts over 100 in Scores.
+      </p>
       <p style={{ fontSize: ".78rem", color: "#9ca3af", marginBottom: 12 }}>
         Click any cell to edit. 1 = present, 0 = absent, or type a note. Saves automatically.
       </p>
@@ -260,7 +282,7 @@ export function AttendanceTrackerTab() {
             <tr>
               <th style={{ ...TH, textAlign: "left", minWidth: 160, position: "sticky", left: 0, zIndex: 1, background: "#f8fafc" }}>Student</th>
               <th style={{ ...TH, textAlign: "left", minWidth: 120 }}>Class</th>
-              {sessions.map((s) => (
+              {visibleSessions.map((s) => (
                 <th key={`${s.week}-${s.day}`} style={TH}>
                   <div>Wk{s.week.replace("Week ", "")}</div>
                   <div style={{ fontWeight: 500, fontSize: ".65rem", color: "#6b7280" }}>{s.day.slice(0, 3)}</div>
@@ -272,14 +294,14 @@ export function AttendanceTrackerTab() {
           <tbody>
             {students.map((s, i) => {
               const recKey = recKeyOf(students, s);
-              const total = presentCount(store, sessions, recKey);
+              const total = visibleSessions.filter((sess) => getVal(store, sess.week, sess.day, recKey) === "1").length;
               return (
                 <tr key={s.id} style={{ background: i % 2 === 0 ? "#fff" : "#fafafa" }}>
                   <td style={{ ...TD, textAlign: "left", fontWeight: 600, position: "sticky", left: 0, background: i % 2 === 0 ? "#fff" : "#fafafa", zIndex: 1 }}>
                     {s.firstName} {s.surname}
                   </td>
                   <td style={{ ...TD, textAlign: "left", color: "#6b7280", fontSize: ".72rem" }}>{s.course}</td>
-                  {sessions.map((sess) => (
+                  {visibleSessions.map((sess) => (
                     <td key={`${sess.week}-${sess.day}`} style={TD}>
                       <AttCell
                         value={getVal(store, sess.week, sess.day, recKey)}
@@ -288,7 +310,7 @@ export function AttendanceTrackerTab() {
                     </td>
                   ))}
                   <td style={{ ...TD, fontWeight: 800, color: "#3730a3", background: "#eef2ff" }}>
-                    {total}/{sessions.length}
+                    {total}/{visibleSessions.length} · {visibleSessions.length > 0 ? Math.round((total / visibleSessions.length) * 100) : 0}%
                   </td>
                 </tr>
               );

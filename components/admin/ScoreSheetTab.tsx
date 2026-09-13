@@ -67,7 +67,12 @@ function localTotal(student: Student, entry: ScoreEntry): number {
   let earned = 0;
   for (const subj of config.subjects) {
     if (subj.name === "Attendance") {
-      earned += Math.min(Number(entry.attendance ?? 0), 100);
+      // Prefer an explicit override (subjects.Attendance.total), else the register %
+      const overridden = Number(entry.subjects?.["Attendance"]?.total);
+      const attMark = Number.isFinite(overridden) && entry.subjects?.["Attendance"]?.total !== undefined
+        ? overridden
+        : Number(entry.attendance ?? 0);
+      earned += Math.min(attMark, 100);
     } else {
       const subjScores = entry.subjects?.[subj.name] || {};
       let subjEarned = 0;
@@ -341,11 +346,15 @@ export function ScoreSheetTab() {
                                 </div>
 
                                 {isAttendance ? (
-                                  /* Attendance — read-only, auto from weekly-attendance */
+                                  /* Attendance — auto from weekly-attendance (over 100), tap to override */
                                   <div>
-                                    <div style={{ fontSize: ".75rem", color: "#6b7280", marginBottom: 4 }}>Auto-computed from weekly attendance</div>
-                                    <div style={{ fontWeight: 800, fontSize: "1rem", color: "#0B192C" }}>{attPct}%</div>
-                                    <div style={{ fontSize: ".72rem", color: "#6b7280", marginTop: 2 }}>Score: {attPct}/100</div>
+                                    <div style={{ fontSize: ".75rem", color: "#6b7280", marginBottom: 4 }}>Auto — tap to override</div>
+                                    <ScoreCell
+                                      value={entry.subjects?.[subj.name]?.total ?? attPct}
+                                      max={subj.max}
+                                      onSave={(v) => saveComponent(recKey, subj.name, "total", v)}
+                                    />
+                                    <div style={{ fontSize: ".72rem", color: "#6b7280", marginTop: 2 }}>Register says {attPct}/100</div>
                                   </div>
                                 ) : (
                                   /* Editable subject components */

@@ -45,8 +45,12 @@ function computeTotals(
 
   for (const subj of config.subjects) {
     if (subj.name === "Attendance") {
-      // Attendance mark comes from the stored attendance field, not subjects
-      earned += Math.min(Number(entry.attendance ?? 0), 100);
+      // Prefer an explicit override (subjects.Attendance.total), else the register %
+      const overridden = Number(subjects["Attendance"]?.total);
+      const attMark = Number.isFinite(overridden) && subjects["Attendance"]?.total !== undefined
+        ? overridden
+        : Number(entry.attendance ?? 0);
+      earned += Math.min(attMark, 100);
     } else {
       earned += subjectEarned(subj, subjects[subj.name] || {});
     }

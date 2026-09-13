@@ -28,19 +28,13 @@ import { Footer } from "@/components/Footer";
 export default function AdminPage() {
   const { isAdmin, isSuper, hydrated, openLogin, logoutAll } = useSecretAuth();
   const [activeTab, setActiveTab] = useState<string>("overview");
-  const [viewMode, setViewMode] = useState<"super" | "admin" | "tutor">("super");
 
-  // Deep-link support: /admin?tab=codes opens that tab directly
+  // Deep-link support: /admin?tab=roster opens that tab directly
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
     if (tab) setActiveTab(tab);
   }, []);
-
-  useEffect(() => {
-    if (isSuper) setViewMode("super");
-    else if (isAdmin) setViewMode("admin");
-  }, [isSuper, isAdmin]);
 
   if (!hydrated) {
     return (
@@ -65,69 +59,75 @@ export default function AdminPage() {
     );
   }
 
-  const isSuperView = viewMode === "super";
+  // Super admins see every tab; admins see all except super-only tabs.
 
   const tabs = [
-    { id: "overview", label: "Overview", icon: "📊" },
-    { id: "students", label: "Students", icon: "👥" },
-    { id: "codes", label: "Codes", icon: "🔑", superOnly: true },
-    { id: "tutors", label: "Tutors", icon: "👨‍🏫" },
-    { id: "roster", label: "Roster & Payment", icon: "📋" },
-    { id: "tracker", label: "Attendance", icon: "📅" },
-    { id: "scoresheet", label: "Scores", icon: "📊" },
-    { id: "transcripts", label: "Transcripts", icon: "📜" },
-    { id: "certificates", label: "Certificates", icon: "🏅" },
-    { id: "showcase", label: "Showcase", icon: "🎨" },
-    { id: "materials", label: "Materials", icon: "📚" },
-    { id: "contacts", label: "Messages", icon: "📬" },
-    { id: "courses", label: "Courses", icon: "📚" },
-    { id: "instructors", label: "Instructors", icon: "🧑‍💼" },
-    { id: "pages", label: "Pages", icon: "📄" },
-    { id: "reviews", label: "Reviews", icon: "⭐" },
-    { id: "media", label: "Media", icon: "🖼️" },
-    { id: "alerts", label: "Alerts", icon: "🚨" },
-    { id: "analytics", label: "Analytics", icon: "📈" },
-    { id: "log", label: "System Log", icon: "🛡️", superOnly: true },
-    { id: "settings", label: "Settings", icon: "⚙️", superOnly: true },
+    // Daily records — the heart of the dashboard
+    { id: "overview", label: "Overview", icon: "🏠", group: "Records" },
+    { id: "roster", label: "Roster & Payment", icon: "📋", group: "Records" },
+    { id: "tracker", label: "Attendance", icon: "📅", group: "Records" },
+    { id: "scoresheet", label: "Scores", icon: "📊", group: "Records" },
+    { id: "transcripts", label: "Transcripts", icon: "📜", group: "Records" },
+    { id: "certificates", label: "Certificates", icon: "🎓", superOnly: true, group: "Records" },
+    // People & access
+    { id: "tutors", label: "Tutors", icon: "👨‍🏫", group: "People" },
+    { id: "students", label: "Students", icon: "👥", group: "People" },
+    { id: "codes", label: "Codes", icon: "🔑", superOnly: true, group: "People" },
+    { id: "contacts", label: "Messages", icon: "✉️", group: "People" },
+    // Website content
+    { id: "materials", label: "Materials", icon: "📚", group: "Website" },
+    { id: "courses", label: "Courses", icon: "🎯", superOnly: true, group: "Website" },
+    { id: "showcase", label: "Showcase", icon: "🌟", group: "Website" },
+    { id: "pages", label: "Pages", icon: "📄", superOnly: true, group: "Website" },
+    { id: "reviews", label: "Reviews", icon: "⭐", group: "Website" },
+    { id: "media", label: "Media", icon: "🖼️", superOnly: true, group: "Website" },
+    { id: "instructors", label: "Team", icon: "🧑‍💼", superOnly: true, group: "Website" },
+    // System
+    { id: "alerts", label: "Alerts", icon: "🚨", group: "System" },
+    { id: "analytics", label: "Analytics", icon: "📈", group: "System" },
+    { id: "log", label: "Log", icon: "📝", superOnly: true, group: "System" },
+    { id: "settings", label: "Settings", icon: "⚙️", superOnly: true, group: "System" },
   ];
 
-  const tabsToShow = tabs.filter((t) => !t.superOnly || isSuperView);
+  const groups: { id: string; label: string }[] = [
+    { id: "Records", label: "Records" },
+    { id: "People", label: "People" },
+    { id: "Website", label: "Website" },
+    { id: "System", label: "System" },
+  ];
+
+  const tabsToShow = tabs.filter((t) => !t.superOnly || isSuper);
 
   const quickActions = [
-    { label: "Generate Codes", icon: "🔑", onClick: () => setActiveTab("codes"), superOnly: true },
-    { label: "View Students", icon: "👥", onClick: () => setActiveTab("students") },
     { label: "Enter Scores", icon: "📊", onClick: () => setActiveTab("scoresheet") },
     { label: "Record Payments", icon: "💰", onClick: () => setActiveTab("roster") },
     { label: "Mark Attendance", icon: "📅", onClick: () => setActiveTab("tracker") },
-    { label: "Send Alert", icon: "🚨", onClick: () => setActiveTab("alerts") },
-    { label: "View Analytics", icon: "📈", onClick: () => setActiveTab("analytics") },
-    { label: "Settings", icon: "⚙️", onClick: () => setActiveTab("settings"), superOnly: true },
   ];
 
   const renderTab = () => {
     switch (activeTab) {
-      case "overview": return <OverviewTab isSuper={isSuperView} onNavigate={setActiveTab} />;
-      case "students": return <StudentsTab isSuper={isSuperView} />;
-      case "codes": return isSuperView ? <CodesTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
-      case "tutors": return <TutorsTab isSuper={isSuperView} />;
+      case "overview": return <OverviewTab isSuper={isSuper} onNavigate={setActiveTab} />;
+      case "students": return <StudentsTab isSuper={isSuper} />;
+      case "codes": return isSuper ? <CodesTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
+      case "tutors": return <TutorsTab isSuper={isSuper} />;
       case "roster": return <RosterPaymentTab />;
       case "tracker": return <AttendanceTrackerTab />;
       case "scoresheet": return <ScoreSheetTab />;
       case "transcripts": return <TranscriptsTab />;
-      case "certificates": return <CertificatesTab isSuper={isSuperView} />;
+      case "certificates": return <CertificatesTab isSuper={isSuper} />;
       case "showcase": return <ShowcaseTab />;
       case "materials": return <MaterialsTab />;
       case "contacts": return <ContactsTab />;
-      case "courses": return <CoursesTab isSuper={isSuperView} />;
-      case "instructors": return <InstructorsTab isSuper={isSuperView} />;
-      case "pages": return <ContentTab isSuper={isSuperView} />;
-      case "reviews": return <ReviewsTab isSuper={isSuperView} />;
-      case "media": return <MediaTab isSuper={isSuperView} />;
-      case "alerts": return <AlertsTab isSuper={isSuperView} />;
+      case "courses": return <CoursesTab isSuper={isSuper} />;
+      case "instructors": return <InstructorsTab isSuper={isSuper} />;
+      case "pages": return <ContentTab isSuper={isSuper} />;
+      case "reviews": return <ReviewsTab isSuper={isSuper} />;
+      case "media": return <MediaTab isSuper={isSuper} />;
+      case "alerts": return <AlertsTab isSuper={isSuper} />;
       case "analytics": return <AnalyticsTab />;
-      case "log": return isSuperView ? <SystemLogTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
-      case "settings": return isSuperView ? <SettingsTab isSuper={isSuperView} /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
-      default: return <OverviewTab isSuper={isSuperView} onNavigate={setActiveTab} />;
+      case "log": return isSuper ? <SystemLogTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
+      case "settings": return isSuper ? <SettingsTab isSuper={isSuper} /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
+      default: return <OverviewTab isSuper={isSuper} onNavigate={setActiveTab} />;
     }
   };
 
@@ -147,7 +147,7 @@ export default function AdminPage() {
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#0B192C", margin: 0 }}>Dashboard</h1>
               <span style={{
-                background: isSuperView ? "linear-gradient(135deg, #f59e0b, #d97706)" : "linear-gradient(135deg, #0B192C, #1e3a5f)",
+                background: isSuper ? "linear-gradient(135deg, #f59e0b, #d97706)" : "linear-gradient(135deg, #0B192C, #1e3a5f)",
                 color: "#fff",
                 padding: "4px 14px",
                 borderRadius: "999px",
@@ -156,11 +156,11 @@ export default function AdminPage() {
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
               }}>
-                {isSuperView ? "⭐ Super Admin" : "Admin"}
+                {isSuper ? "⭐ Super Admin" : "Admin"}
               </span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Logged in as <strong style={{ color: "#0B192C" }}>{isSuperView ? "Super Admin" : "Admin"}</strong></span>
+              <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Logged in as <strong style={{ color: "#0B192C" }}>{isSuper ? "Super Admin" : "Admin"}</strong></span>
               <button onClick={handleLogout} style={{
                 padding: "10px 22px",
                 borderRadius: "10px",
@@ -175,61 +175,9 @@ export default function AdminPage() {
             </div>
           </div>
 
-          {/* Super Admin Mode Switcher */}
-          {isSuper && (
-            <div style={{
-              display: "flex",
-              gap: "0",
-              background: "#fff",
-              borderRadius: "12px",
-              padding: "4px",
-              marginBottom: "20px",
-              border: "2px solid #e2e8f0",
-              maxWidth: "fit-content",
-            }}>
-              {[
-                { id: "super", label: "⭐ Super Admin", desc: "Full access" },
-                { id: "admin", label: "🛡️ Admin View", desc: "Standard access" },
-                { id: "tutor", label: "📚 Tutor View", desc: "Upload materials" },
-              ].map((mode) => (
-                <button
-                  key={mode.id}
-                  onClick={() => {
-                    if (mode.id === "tutor") {
-                      window.location.href = "/tutor";
-                    } else {
-                      setViewMode(mode.id as "super" | "admin");
-                      // Codes tab is super-only: reset to overview when an admin
-                      // switches to the limited view so nothing looks broken.
-                      if (mode.id === "admin" && activeTab === "codes") setActiveTab("overview");
-                    }
-                  }}
-                  style={{
-                    padding: "10px 20px",
-                    borderRadius: "8px",
-                    border: "none",
-                    background: viewMode === mode.id ? "#0B192C" : "transparent",
-                    color: viewMode === mode.id ? "#fff" : "#64748b",
-                    fontWeight: viewMode === mode.id ? 700 : 500,
-                    fontSize: "0.8rem",
-                    cursor: "pointer",
-                    transition: "all 0.15s",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: "2px",
-                  }}
-                >
-                  <span>{mode.label}</span>
-                  <span style={{ fontSize: "0.65rem", opacity: 0.7 }}>{mode.desc}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Quick Actions */}
+          {/* Quick Actions — the 3 daily record actions, always one tap away */}
           <div style={{ display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
-            {quickActions.filter((a) => !a.superOnly || isSuperView).map((a, i) => (
+            {quickActions.map((a, i) => (
               <button
                 key={i}
                 onClick={a.onClick}
@@ -255,43 +203,55 @@ export default function AdminPage() {
             ))}
           </div>
 
-          {/* Tab Bar */}
-          <div style={{
-            display: "flex",
-            gap: "0",
-            background: "#fff",
-            borderRadius: "12px",
-            padding: "4px",
-            marginBottom: "20px",
-            border: "1px solid #e2e8f0",
-            overflowX: "auto",
-          }}>
-            {tabsToShow.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id)}
-                style={{
-                  flex: 1,
-                  minWidth: "80px",
-                  padding: "10px 10px",
-                  borderRadius: "8px",
-                  border: "none",
-                  background: activeTab === t.id ? "#0B192C" : "transparent",
-                  color: activeTab === t.id ? "#fff" : "#64748b",
-                  fontWeight: activeTab === t.id ? 700 : 500,
-                  fontSize: "0.75rem",
-                  cursor: "pointer",
-                  transition: "all 0.15s",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "4px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                <span style={{ fontSize: "0.9rem" }}>{t.icon}</span> {t.label}
-              </button>
-            ))}
+          {/* Grouped Tab Navigation */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
+            {groups.map((g) => {
+              const groupTabs = tabsToShow.filter((t) => t.group === g.id);
+              if (groupTabs.length === 0) return null;
+              return (
+                <div key={g.id}>
+                  <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#94a3b8", marginBottom: "4px", paddingLeft: "4px" }}>
+                    {g.label}
+                  </div>
+                  <div style={{
+                    display: "flex",
+                    gap: "0",
+                    background: "#fff",
+                    borderRadius: "12px",
+                    padding: "4px",
+                    border: "1px solid #e2e8f0",
+                    overflowX: "auto",
+                  }}>
+                    {groupTabs.map((t) => (
+                      <button
+                        key={t.id}
+                        onClick={() => setActiveTab(t.id)}
+                        style={{
+                          flex: 1,
+                          minWidth: groupTabs.length > 5 ? "90px" : "120px",
+                          padding: "10px 10px",
+                          borderRadius: "8px",
+                          border: "none",
+                          background: activeTab === t.id ? "#0B192C" : "transparent",
+                          color: activeTab === t.id ? "#fff" : "#64748b",
+                          fontWeight: activeTab === t.id ? 700 : 500,
+                          fontSize: "0.78rem",
+                          cursor: "pointer",
+                          transition: "all 0.15s",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: "5px",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        <span style={{ fontSize: "0.9rem" }}>{t.icon}</span> {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Tab Content */}
