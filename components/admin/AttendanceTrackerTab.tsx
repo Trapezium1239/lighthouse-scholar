@@ -65,6 +65,40 @@ const TD: React.CSSProperties = {
   verticalAlign: "middle",
 };
 
+// ─── inline name edit — updates the student everywhere ───────────────────────
+
+function NameCell({ value, onSave }: { value: string; onSave: (v: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft]     = useState(value);
+
+  useEffect(() => { setDraft(value); }, [value]);
+
+  if (!editing) {
+    return (
+      <span
+        onClick={() => setEditing(true)}
+        title="Tap to rename (updates everywhere)"
+        style={{ cursor: "text", borderBottom: "1px dashed #cbd5e1" }}
+      >
+        {value || "—"}
+      </span>
+    );
+  }
+  return (
+    <input
+      autoFocus
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter")  { onSave(draft.trim()); setEditing(false); }
+        if (e.key === "Escape") { setDraft(value); setEditing(false); }
+      }}
+      onBlur={() => { onSave(draft.trim()); setEditing(false); }}
+      style={{ width: 120, padding: "2px 6px", border: "1.5px solid #0B192C", borderRadius: 6, fontSize: ".8rem", fontWeight: 600 }}
+    />
+  );
+}
+
 // ─── one-tap cell: tap cycles ✓ → ✗ → back ──────────────────────────────────
 
 function AttCell({
@@ -219,13 +253,13 @@ export function AttendanceTrackerTab() {
     setPending((p) => [...p, { week, day, records: { [phone]: val } }]);
   }
 
-  const sessions = buildSessions(numWeeks);
-  // We are in week 2 — show only Weeks 1–2 (Sat+Sun each). Stored later
-  // weeks appear automatically as the term grows.
+  const sessions = buildSessions(12);
+  // Show only weeks up to the current term week (default 2) plus any later
+  // week that already holds marks (added on another device).
   const visibleSessions = sessions.filter(
     (s) =>
       storeWeeks.has(s.week) ||
-      parseInt(s.week.replace("Week ", ""), 10) <= 2
+      parseInt(s.week.replace("Week ", ""), 10) <= numWeeks
   );
 
   // One tap: mark every student present for Weeks 1–2 (both days)
@@ -244,8 +278,26 @@ export function AttendanceTrackerTab() {
       setPending((p) => [...p, { week: sess.week, day: sess.day, records: dayRecords }]);
     }
     setStore(next);
-    showToast("Weeks 1–2 marked present ✓");
+    showToast("Marked present ✓");
   }
+
+  // Inline rename — updates the student everywhere (roster, scores, portal)
+  const saveStudentField = useCallback(async (id: string, field: "firstName" | "surname", value: string) => {
+    const v = value.trim();
+    if (!v || v === "") return;
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "PUT",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ id, [field]: v }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Save failed");
+      setStudents((prev) => prev.map((x) => (x.id === id ? { ...x, [field]: v } : x)));
+      showToast("Saved ✓");
+    } catch (e: any) {
+      showToast("Save error: " + e.message);
+    }
+  }, []);
 
   // ── render ────────────────────────────────────────────────────────────────
   if (loading) {
@@ -261,6 +313,11 @@ export function AttendanceTrackerTab() {
           <button onClick={undo} disabled={history.length === 0}
             style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: history.length ? "pointer" : "default", opacity: history.length ? 1 : 0.4 }}>
             ↩ Undo
+          </button>
+          <button
+            onClick={() => setNumWeeks(numWeeks + 1)}
+            style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", color: "#0B192C", fontSize: ".8rem", fontWeight: 700, cursor: "pointer" }}>
+            + Add Week {numWeeks + 1}
           </button>
           <button
             onClick={markWeekPresent}
@@ -298,7 +355,9 @@ export function AttendanceTrackerTab() {
               return (
                 <tr key={s.id} style={{ background: i % 2 === 0 ? "#fff" : "#fafafa" }}>
                   <td style={{ ...TD, textAlign: "left", fontWeight: 600, position: "sticky", left: 0, background: i % 2 === 0 ? "#fff" : "#fafafa", zIndex: 1 }}>
-                    {s.firstName} {s.surname}
+                    <NameCell value={s.firstName} onSave={(v) => saveStudentField(s.id, "firstName", v)} />{" "}
+                    <NameCell value={s.surname} onSave={(v) => saveStudentField(s.id, "surname", v)} />
+                    {s.phone && <div style={{ fontWeight: 400, fontSize: ".66rem", color: "#8fa3b5" }}>{s.phone}</div>}
                   </td>
                   <td style={{ ...TD, textAlign: "left", color: "#6b7280", fontSize: ".72rem" }}>{s.course}</td>
                   {visibleSessions.map((sess) => (

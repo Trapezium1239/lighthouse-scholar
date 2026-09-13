@@ -54,6 +54,40 @@ function recKeyOf(students: Student[], s: Student): string {
   return dup ? s.id : s.phone;
 }
 
+// ─── inline name edit — updates the student everywhere ───────────────────────
+
+function NameCell({ value, onSave }: { value: string; onSave: (v: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft]     = useState(value);
+
+  useEffect(() => { setDraft(value); }, [value]);
+
+  if (!editing) {
+    return (
+      <span
+        onClick={() => setEditing(true)}
+        title="Tap to rename (updates everywhere)"
+        style={{ cursor: "text", borderBottom: "1px dashed #cbd5e1" }}
+      >
+        {value || "—"}
+      </span>
+    );
+  }
+  return (
+    <input
+      autoFocus
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter")  { onSave(draft.trim()); setEditing(false); }
+        if (e.key === "Escape") { setDraft(value); setEditing(false); }
+      }}
+      onBlur={() => { onSave(draft.trim()); setEditing(false); }}
+      style={{ width: 120, padding: "2px 6px", border: "1.5px solid #0B192C", borderRadius: 6, fontSize: ".82rem", fontWeight: 600 }}
+    />
+  );
+}
+
 // ─── score helpers ────────────────────────────────────────────────────────────
 
 /**
@@ -225,6 +259,24 @@ export function ScoreSheetTab() {
     showToast("Undo applied.");
   }
 
+  // Inline rename — updates the student everywhere (roster, attendance, portal)
+  const saveStudentField = useCallback(async (id: string, field: "firstName" | "surname", value: string) => {
+    const v = value.trim();
+    if (!v || v === "") return;
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "PUT",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ id, [field]: v }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Save failed");
+      setStudents((prev) => prev.map((x) => (x.id === id ? { ...x, [field]: v } : x)));
+      showToast("Saved ✓");
+    } catch (e: any) {
+      showToast("Save error: " + e.message);
+    }
+  }, []);
+
   // ── update a single component value ──────────────────────────────────────
   async function saveComponent(phone: string, subjName: string, compName: string, value: number) {
     if (!phone) return;
@@ -306,7 +358,9 @@ export function ScoreSheetTab() {
                   {/* summary row */}
                   <tr key={recKey} style={{ background: isExp ? "#f0f9ff" : i % 2 === 0 ? "#fff" : "#fafafa" }}>
                     <td style={{ padding: "10px 12px", fontWeight: 600, fontSize: ".85rem" }}>
-                      {s.firstName} {s.surname}
+                      <NameCell value={s.firstName} onSave={(v) => saveStudentField(s.id, "firstName", v)} />{" "}
+                      <NameCell value={s.surname} onSave={(v) => saveStudentField(s.id, "surname", v)} />
+                      {s.phone && <span style={{ marginLeft: 6, fontSize: ".68rem", color: "#8fa3b5" }}>{s.phone}</span>}
                       {isSav && <span style={{ marginLeft: 6, fontSize: ".7rem", color: "#6b7280" }}>saving…</span>}
                     </td>
                     <td style={{ padding: "10px 12px", fontSize: ".8rem", color: "#6b7280" }}>{s.course}</td>
