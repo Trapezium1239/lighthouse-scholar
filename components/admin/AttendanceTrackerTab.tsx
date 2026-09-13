@@ -262,7 +262,8 @@ export function AttendanceTrackerTab() {
       parseInt(s.week.replace("Week ", ""), 10) <= numWeeks
   );
 
-  // One tap: mark every student present for Weeks 1–2 (both days)
+  // One tap: mark every student present — only fills cells that are still
+  // unmarked, so it never overwrites an existing ✓ (present) or ✗ (absent).
   function markWeekPresent() {
     pushHistory();
     const next = JSON.parse(JSON.stringify(store)) as AttendanceStore;
@@ -272,13 +273,15 @@ export function AttendanceTrackerTab() {
       const dayRecords: Record<string, string> = {};
       for (const s of students) {
         const key = recKeyOf(students, s);
-        next[sess.week][sess.day][key] = "1";
-        dayRecords[key] = "1";
+        if (next[sess.week][sess.day][key] === undefined) {
+          next[sess.week][sess.day][key] = "1";
+          dayRecords[key] = "1";
+        }
       }
       setPending((p) => [...p, { week: sess.week, day: sess.day, records: dayRecords }]);
     }
     setStore(next);
-    showToast("Marked present ✓");
+    showToast("Marked unmarked cells present ✓");
   }
 
   // Inline rename — updates the student everywhere (roster, scores, portal)
@@ -308,7 +311,7 @@ export function AttendanceTrackerTab() {
     <div style={{ padding: "20px 16px" }}>
       {/* header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
-        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📅 Attendance — Week 2</h2>
+        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📅 Attendance — Week {numWeeks}</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button onClick={undo} disabled={history.length === 0}
             style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: history.length ? "pointer" : "default", opacity: history.length ? 1 : 0.4 }}>
@@ -327,10 +330,7 @@ export function AttendanceTrackerTab() {
         </div>
       </div>
       <p style={{ fontSize: ".78rem", color: "#9ca3af", marginBottom: 12 }}>
-        Tap <strong>✓ Mark present</strong> for everyone, or tap any cell (✓ ⇄ ✗). Attendance counts over 100 in Scores.
-      </p>
-      <p style={{ fontSize: ".78rem", color: "#9ca3af", marginBottom: 12 }}>
-        Click any cell to edit. 1 = present, 0 = absent, or type a note. Saves automatically.
+        Tap <strong>✓ Mark present</strong> to fill unmarked cells, or tap any cell (✓ ⇄ ✗). Attendance counts over 100 in Scores.
       </p>
 
       <div style={{ overflowX: "auto" }}>
