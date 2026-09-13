@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
-import { computeTranscript } from "@/lib/transcript";
+import { computeTranscript, scoresFromSimpleStore } from "@/lib/transcript";
 
 export const dynamic = "force-dynamic";
 
@@ -10,9 +10,12 @@ export async function GET(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
   try {
     const all = (await kv.get<any[]>("registrations")) || [];
+    // New-style marks live in `simple-scores` (keyed by phone||id); merge them
+    // in so transcripts show the same marks staff enter on the Scores tab.
+    const simple = (await kv.get<Record<string, any>>("simple-scores")) || {};
     const transcripts = await Promise.all(
       all.map((r, i) =>
-        computeTranscript(r, i, !!r.transcriptReleased, r.transcriptReleasedAt || null)
+        computeTranscript(r, i, !!r.transcriptReleased, r.transcriptReleasedAt || null, scoresFromSimpleStore(r, simple))
       )
     );
     return NextResponse.json({ count: transcripts.length, transcripts });

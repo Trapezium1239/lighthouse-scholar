@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { computeTranscript } from "@/lib/transcript";
+import { computeTranscript, scoresFromSimpleStore } from "@/lib/transcript";
 import { authedPhone } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -38,11 +38,13 @@ export async function GET(request: Request) {
       });
     }
 
+    const simple = (await kv.get<Record<string, any>>("simple-scores")) || {};
     const transcript = await computeTranscript(
       student,
       idx,
       true,
-      student.transcriptReleasedAt || null
+      student.transcriptReleasedAt || null,
+      scoresFromSimpleStore(student, simple)
     );
 
     return NextResponse.json({

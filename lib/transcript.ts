@@ -45,6 +45,38 @@ function classLabel(course: string): string {
 }
 
 /**
+ * Merge a student's new-style score entry (Redis `simple-scores`, keyed by
+ * phone||id) into the legacy `scores` object shape that transcripts consume.
+ * Returns undefined when the student has no simple-scores entry so callers
+ * fall back to the student's own `scores` field untouched.
+ */
+export function scoresFromSimpleStore(
+  student: any,
+  simpleScores: Record<string, any>
+): Record<string, Record<string, number>> | undefined {
+  const key = String(student.phone || student.id || "");
+  if (!key) return undefined;
+  const entry = simpleScores[key];
+  if (!entry || typeof entry !== "object") return undefined;
+
+  const scores: Record<string, Record<string, number>> = {};
+  const subjects: Record<string, Record<string, number>> = entry.subjects || {};
+  for (const [subject, comps] of Object.entries(subjects)) {
+    if (comps && typeof comps === "object") {
+      const out: Record<string, number> = {};
+      for (const [comp, val] of Object.entries(comps)) out[comp] = Number(val) || 0;
+      scores[subject] = out;
+    }
+  }
+  // Fold the auto-computed attendance % into the Attendance subject when the
+  // entry didn't save an explicit Attendance.total.
+  if (scores.Attendance === undefined && entry.attendance !== undefined) {
+    scores.Attendance = { total: Number(entry.attendance) || 0 };
+  }
+  return Object.keys(scores).length > 0 ? scores : undefined;
+}
+
+/**
  * Compute the transcript payload for a student from their raw stored scores.
  * Uses the course score config so component names/maxes drive the output.
  */
@@ -52,11 +84,12 @@ export async function computeTranscript(
   student: any,
   index: number,
   released: boolean,
-  releasedAt: string | null
+  releasedAt: string | null,
+  scoresOverride?: Record<string, Record<string, number>>
 ): Promise<StudentTranscript> {
   const course = student.course || student.track || "Basic Class";
   const config = await getCourseConfig(course);
-  const scores = student.scores || {};
+  const scores = scoresOverride ?? (student.scores || {});
   const subjects: TranscriptSubjectRow[] = [];
 
   if (config) {
