@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect } from "react";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 import { OverviewTab } from "@/components/admin/OverviewTab";
@@ -21,6 +21,7 @@ import { TranscriptsTab } from "@/components/admin/TranscriptsTab";
 import { MaterialsTab } from "@/components/admin/MaterialsTab";
 import { ContactsTab } from "@/components/admin/ContactsTab";
 import { CertificatesTab } from "@/components/admin/CertificatesTab";
+import { FormsTab } from "@/components/admin/FormsTab";
 import { ShowcaseTab } from "@/components/admin/ShowcaseTab";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -67,6 +68,7 @@ export default function AdminPage() {
     { id: "roster", label: "Roster & Payment", icon: "📋", group: "Records" },
     { id: "tracker", label: "Attendance", icon: "📅", group: "Records" },
     { id: "scoresheet", label: "Scores", icon: "📊", group: "Records" },
+    { id: "forms", label: "Forms", icon: "📝", group: "Records" },
     { id: "transcripts", label: "Transcripts", icon: "📜", group: "Records" },
     { id: "certificates", label: "Certificates", icon: "🎓", superOnly: true, group: "Records" },
     // People & access
@@ -113,6 +115,7 @@ export default function AdminPage() {
       case "roster": return <RosterPaymentTab />;
       case "tracker": return <AttendanceTrackerTab />;
       case "scoresheet": return <ScoreSheetTab />;
+      case "forms": return <FormsTab />;
       case "transcripts": return <TranscriptsTab />;
       case "certificates": return <CertificatesTab isSuper={isSuper} />;
       case "showcase": return <ShowcaseTab />;
