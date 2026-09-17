@@ -9,9 +9,6 @@ export default function HomePage() {
       <main style={{ minHeight: "100vh", background: "#f8fafc" }}>
         {/* Hero — video background */}
         <section className={styles.hero}>
-          {/* Poster frame shown before the video loads */}
-          <div className={styles.poster} aria-hidden="true" />
-
           {/* Clean 1080p hero video — muted, looping, autoplay */}
           <video
             className={styles.video}
@@ -19,23 +16,28 @@ export default function HomePage() {
             muted
             loop
             playsInline
-            preload="metadata"
-            poster="/lighthouse-hero-poster.jpg"
+            preload="auto"
             aria-hidden="true"
           >
             <source src="/lighthouse-hero-clean.mp4" type="video/mp4" />
           </video>
 
-          {/* Thin dark tint so the text stays readable while the video still shows */}
+          {/* Film-grain texture — keeps the clean video from looking flat/cheap */}
+          <div className={styles.grain} aria-hidden="true" />
+
+          {/* Thin dark wash — video still reads clearly, white text stays legible */}
           <div className={styles.tint} aria-hidden="true" />
 
-          {/* Centered content */}
+          {/* Centered content — fades up on load */}
           <div className={styles.heroContent}>
+            <p className={styles.eyebrow}>
+              ICT · Design · AI · Data — Ibadan
+            </p>
             <h1 className={styles.heroTitle}>
               Lighthouse Intel Academy
             </h1>
             <p className={styles.heroSubtitle}>
-              Practical computer skills for the real world. From basic literacy to professional development — we train, you transform.
+              Practical computer skills for the real world — from basic literacy to professional development. We train, you transform.
             </p>
 
             <div className={styles.heroCtas}>
