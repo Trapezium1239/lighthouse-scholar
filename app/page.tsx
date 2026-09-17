@@ -17,13 +17,10 @@ export default function HomePage() {
           justifyContent: "center",
         }}>
           {/* Video background layer */}
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="/lighthouse-hero-poster.jpg"
+          <img
+            src="/lighthouse-hero.gif"
+            alt=""
+            draggable="false"
             style={{
               position: "absolute",
               inset: 0,
@@ -31,11 +28,9 @@ export default function HomePage() {
               height: "100%",
               objectFit: "cover",
               zIndex: 0,
+              imageRendering: "crisp-edges",
             }}
-          >
-            <source src="/lighthouse-hero.webm" type="video/webm" />
-            <source src="/lighthouse-hero.mp4" type="video/mp4" />
-          </video>
+          />
 
           {/* Dark tint so the white text stays readable over any footage */}
           <div style={{
