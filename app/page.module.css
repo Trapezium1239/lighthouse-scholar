@@ -33,16 +33,17 @@
   pointer-events: none;
 }
 
-/* Thin dark tint so text remains readable while the video still shows */
+/* Light touch — video should still read clearly, just enough darkening to
+   keep white title text legible. */
 .tint {
   position: absolute;
   inset: 0;
   z-index: 1;
   background: linear-gradient(
     135deg,
-    rgba(11, 25, 44, 0.42) 0%,
-    rgba(11, 25, 44, 0.30) 55%,
-    rgba(11, 25, 44, 0.48) 100%
+    rgba(11, 25, 44, 0.18) 0%,
+    rgba(11, 25, 44, 0.10) 55%,
+    rgba(11, 25, 44, 0.20) 100%
   );
 }
 
@@ -112,7 +113,7 @@
   background: rgba(255, 255, 255, 0.10);
 }
 
-/* Soft bottom fade so the next section doesn't snap hard to the video edge */
+/* Soft bottom fade so the next section transitions smoothly off the video */
 .bottomFade {
   position: absolute;
   bottom: 0;
