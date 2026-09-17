@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 import { OverviewTab } from "@/components/admin/OverviewTab";
@@ -27,7 +27,22 @@ import { ShowcaseTab } from "@/components/admin/ShowcaseTab";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
+// useSearchParams() must be inside a component wrapped in <Suspense>.
+// We split the page so the outer wrapper renders a Suspense boundary around
+// the inner AdminContent component that calls useSearchParams().
 export default function AdminPage() {
+  return (
+    <Suspense fallback={
+      <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f1f5f9" }}>
+        <p style={{ color: "#6b7280" }}>Loading…</p>
+      </main>
+    }>
+      <AdminContent />
+    </Suspense>
+  );
+}
+
+function AdminContent() {
   const { isAdmin, isSuper, hydrated, openLogin, logoutAll } = useSecretAuth();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<string>(() => {
