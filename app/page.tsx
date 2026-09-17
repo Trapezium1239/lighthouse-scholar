@@ -1,86 +1,55 @@
 ﻿import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import styles from "./page.module.css";
 
 export default function HomePage() {
   return (
     <>
       <Header />
       <main style={{ minHeight: "100vh", background: "#f8fafc" }}>
-        {/* Hero with video background */}
-        <section style={{
-          position: "relative",
-          minHeight: "70vh",
-          background: "#0B192C",
-          overflow: "hidden",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}>
-          {/* Video background layer */}
-          <img
-            src="/lighthouse-hero.gif"
-            alt=""
-            draggable="false"
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              zIndex: 0,
-              imageRendering: "crisp-edges",
-            }}
-          />
+        {/* Hero — video background */}
+        <section className={styles.hero}>
+          {/* Poster frame shown before the video loads */}
+          <div className={styles.poster} aria-hidden="true" />
 
-          {/* Dark tint so the white text stays readable over any footage */}
-          <div style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 1,
-            background:
-              "linear-gradient(135deg, rgba(11,25,44,0.88) 0%, rgba(11,25,44,0.78) 55%, rgba(11,25,44,0.92) 100%)",
-          }} />
+          {/* Clean 1080p hero video — muted, looping, autoplay */}
+          <video
+            className={styles.video}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/lighthouse-hero-poster.jpg"
+            aria-hidden="true"
+          >
+            <source src="/lighthouse-hero-clean.mp4" type="video/mp4" />
+          </video>
 
-          {/* Decorative halos */}
-          <div style={{ position: "absolute", top: -120, right: -80, width: 320, height: 320, borderRadius: "50%", background: "rgba(245,158,11,0.10)", zIndex: 2 }} />
-          <div style={{ position: "absolute", bottom: -60, left: -40, width: 200, height: 200, borderRadius: "50%", background: "rgba(59,130,246,0.08)", zIndex: 2 }} />
+          {/* Thin dark tint so the text stays readable while the video still shows */}
+          <div className={styles.tint} aria-hidden="true" />
 
-          <div style={{ maxWidth: 700, margin: "0 auto", position: "relative", zIndex: 3, padding: "40px 20px" }}>
-            {/* Logo mark — bold "L" letter */}
-            <div style={{
-              display: "inline-flex", alignItems: "center", justifyContent: "center",
-              width: 72, height: 72, borderRadius: 20,
-              background: "linear-gradient(135deg, #f59e0b, #d97706)",
-              marginBottom: 24, boxShadow: "0 8px 32px rgba(245,158,11,0.3)",
-            }}>
-              <svg width="38" height="38" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M5 3h12v2H5zm0 4h12v2H5zm0 4h12v2H5zm2 8h8v4h-8z" fill="#fff"/>
-              </svg>
-            </div>
-
-            <h1 style={{ fontSize: "2.4rem", fontWeight: 800, color: "#fff", margin: 0, lineHeight: 1.2 }}>
+          {/* Centered content */}
+          <div className={styles.heroContent}>
+            <h1 className={styles.heroTitle}>
               Lighthouse Intel Academy
             </h1>
-            <p style={{ color: "#cbd5e1", fontSize: "1.1rem", marginTop: 12, maxWidth: 520, margin: "12px auto 0" }}>
+            <p className={styles.heroSubtitle}>
               Practical computer skills for the real world. From basic literacy to professional development — we train, you transform.
             </p>
 
-            <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 32, flexWrap: "wrap" }}>
-              <a href="/register" style={{
-                padding: "14px 32px", borderRadius: 12, background: "linear-gradient(135deg, #f59e0b, #d97706)",
-                color: "#fff", fontWeight: 700, fontSize: "0.95rem", textDecoration: "none",
-                boxShadow: "0 4px 20px rgba(245,158,11,0.3)", transition: "transform 0.15s",
-              }}>Register Now</a>
-              <a href="/courses" style={{
-                padding: "14px 32px", borderRadius: 12, border: "1.5px solid rgba(255,255,255,0.2)",
-                color: "#fff", fontWeight: 600, fontSize: "0.95rem", textDecoration: "none",
-                background: "rgba(255,255,255,0.05)", transition: "transform 0.15s",
-              }}>View Courses</a>
+            <div className={styles.heroCtas}>
+              <a href="/register" className={styles.ctaPrimary}>
+                Register Now
+              </a>
+              <a href="/courses" className={styles.ctaSecondary}>
+                View Courses
+              </a>
             </div>
           </div>
 
-          {/* Bottom fade so the section below doesn't snap to the video edge */}
-          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 120, zIndex: 2, background: "linear-gradient(to bottom, transparent, #0B192C)" }} />
+          {/* Soft bottom fade so the next section doesn't snap hard to the video edge */}
+          <div className={styles.bottomFade} aria-hidden="true" />
         </section>
 
         {/* Course cards */}
