@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useSecretAuth } from "@/lib/useSecretAuth";
 import { calcTotalEarned, calcPercentage, gradeInfo, gradeColor, type CourseCfg, type Subject } from "@/lib/calc";
 import {
@@ -18,6 +19,7 @@ type Student = {
 
 export default function TutorDashboard() {
   const { isTutor, isAdmin, isSuper, tutorName, secret, superSecret, hydrated, logoutAll } = useSecretAuth();
+  const router = useRouter();
   const [tab, setTab] = useState<"scores" | "charts" | "attendance">("scores");
   const [auth, setAuth] = useState<string | null>(null);
   const [role, setRole] = useState<"tutor" | "staff">("tutor");
@@ -49,7 +51,7 @@ export default function TutorDashboard() {
               {role === "tutor" ? `Signed in as tutor: ${tutorName}` : "Signed in as admin / super admin (full access to all classes)"}
             </p>
           </div>
-          <button onClick={logoutAll} style={{ padding: "8px 14px", background: "rgba(255,255,255,0.12)", color: "#fff", borderRadius: 8, border: "none", fontSize: "0.8rem", fontWeight: 700, cursor: "pointer" }}>Sign out</button>
+          <button onClick={() => { logoutAll(); router.push("/tutor"); }} style={{ padding: "8px 14px", background: "rgba(255,255,255,0.12)", color: "#fff", borderRadius: 8, border: "none", fontSize: "0.8rem", fontWeight: 700, cursor: "pointer" }}>Sign out</button>
         </div>
         <div style={{ maxWidth: 1200, margin: "14px auto 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
           {(["scores", "charts", "attendance"] as const).map((t) => (

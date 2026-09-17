@@ -189,10 +189,12 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     store.checkAuth();
   }, []);
 
-  // Portal-style URL tricks open the same chat bubble
+  // Staff-only URL tricks open the same chat bubble. NOTE: /portal is NOT
+  // here on purpose — it is a real student route (see app/portal/page.tsx)
+  // and must never be hijacked or rewritten.
   useEffect(() => {
     const p = pathname || "";
-    if (["/portal", "/manage", "/super", "/super-portal"].includes(p)) {
+    if (["/manage", "/super", "/super-portal"].includes(p)) {
       setChatOpen(true);
       window.history.replaceState({}, "", "/");
     }
@@ -204,23 +206,27 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const handleChat = useCallback(async () => {
-    const v = chatText.trim();
+    const v = chatText.trim().slice(0, 256);
     if (!v || busy) return;
+    // Hardening: strip whitespace once so " 0801 234 5678 " style pastes
+    // still match, and cap length so a pasted blob can't blow up the
+    // broadcast path or localStorage writes.
+    const digits = v.replace(/\s/g, "");
     setBusy(true);
     setChatMsg(null);
     try {
       // 18-digit unlock code → registration (start register with the code)
-      if (/^\d{18}$/.test(v)) {
-        localStorage.setItem("lia_reg_code", v);
+      if (/^\d{18}$/.test(digits)) {
+        localStorage.setItem("lia_reg_code", digits);
         setChatMsg("Unlock code accepted. Taking you to registration…");
         setChatText("");
         setTimeout(() => { window.location.href = "/register"; }, 400);
         return;
       }
       // 11-digit phone → student portal (PIN required — take them to the login page)
-      if (/^\d{11}$/.test(v)) {
+      if (/^\d{11}$/.test(digits)) {
         try {
-          localStorage.setItem("lia_portal_phone", v);
+          localStorage.setItem("lia_portal_phone", digits);
         } catch {}
         setChatMsg("Phone number set. Enter your 4-digit PIN to open your portal.");
         setChatText("");
@@ -244,12 +250,20 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       // Not a name/secret: if authed, treat the message as a 24-hour broadcast alert.
+      // Hardening: broadcast text is capped + trimmed so one paste can't
+      // flood the overlay for every visitor.
       if (isAdmin || isSuper) {
+        const broadcast = v.slice(0, 280).trim();
+        if (!broadcast) {
+          setChatMsg("Type a message to broadcast, or a staff name to switch mode.");
+          setChatText("");
+          return;
+        }
         const token = store.superSecret || store.secret || "";
         const res = await fetch("/api/alert", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ message: v }),
+          body: JSON.stringify({ message: broadcast }),
         });
         if (res.ok) {
           setChatMsg("📢 Alert is live — visible to every visitor for 24 hours.");
@@ -259,7 +273,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         }
         return;
       }
-      setChatMsg("Not recognized. Type your staff name to open your mode, your 11-digit phone for the portal, or your 18-digit code to register.");
+      setChatMsg("Not recognized. Type your staff name to open your mode (names are case-sensitive), your 11-digit phone for the portal, or your 18-digit code to register.");
       setChatText("");
     } finally {
       setBusy(false);
@@ -395,18 +409,19 @@ function FloatingChat({
                 {chatMsg}
               </div>
             ) : (
-              <span>Type a staff name to open your mode.</span>
+              <span>Type a staff name to open your mode (case-sensitive), your 11-digit phone for the portal, or your 18-digit code to register.</span>
             )}
             <div style={{ marginTop: 10, fontSize: "0.7rem", color: "#9ca3af", lineHeight: 1.6 }}>
-              {!authed ? "Staff use their own name to open their mode." : "Case-sensitive names or codes unlock their own mode."}
+              {!authed ? "Staff names are case-sensitive. Students: just use the Student Portal link in the menu." : "Case-sensitive names or codes unlock their own mode."}
             </div>
           </div>
           <div style={{ borderTop: "1px solid #e5e7eb", padding: "10px 12px", display: "flex", gap: 8 }}>
             <input
               value={chatText}
-              onChange={(e) => setChatText(e.target.value)}
+              onChange={(e) => setChatText(e.target.value.slice(0, 256))}
               onKeyDown={(e) => e.key === "Enter" && onSend()}
               placeholder={authed ? "Type a name to switch mode, or a message to broadcast…" : "Name, phone, or unlock code…"}
+              maxLength={256}
               style={{
                 flex: 1,
                 padding: "10px 12px",

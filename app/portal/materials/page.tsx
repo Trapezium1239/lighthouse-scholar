@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PortalNav } from "@/components/PortalNav";
 import { PHONE_KEY, getPortalToken } from "@/lib/portalSession";
 
 const MAT_KEY = "course_materials";

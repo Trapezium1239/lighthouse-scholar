@@ -27,15 +27,17 @@ export function Footer() {
           <div>
             <h4 className="font-semibold text-white mb-4">Quick Links</h4>
             <nav className="space-y-2">
-              <Link href="/about/" className="block hover:text-accent transition-colors">About Us</Link>
-              <Link href="/team/" className="block hover:text-accent transition-colors">Our Team</Link>
-              <Link href="/courses/" className="block hover:text-accent transition-colors">Courses</Link>
-              <Link href="/register/" className="block hover:text-accent transition-colors">Register</Link>
-              <Link href="/community/" className="block hover:text-accent transition-colors">Community</Link>
-              <Link href="/showcase/" className="block hover:text-accent transition-colors">Showcase</Link>
-              <Link href="/verify/" className="block hover:text-accent transition-colors">Verify Certificate</Link>
-              <Link href="/contact/" className="block hover:text-accent transition-colors">Contact</Link>
-              <Link href="/faq/" className="block hover:text-accent transition-colors">FAQ</Link>
+              <Link href="/about" className="block hover:text-accent transition-colors">About Us</Link>
+              <Link href="/team" className="block hover:text-accent transition-colors">Our Team</Link>
+              <Link href="/courses" className="block hover:text-accent transition-colors">Courses</Link>
+              <Link href="/register" className="block hover:text-accent transition-colors">Register</Link>
+              <Link href="/portal" className="block hover:text-accent transition-colors">Student Portal</Link>
+              <Link href="/tutor" className="block hover:text-accent transition-colors">Tutor Portal</Link>
+              <Link href="/community" className="block hover:text-accent transition-colors">Community</Link>
+              <Link href="/showcase" className="block hover:text-accent transition-colors">Showcase</Link>
+              <Link href="/verify" className="block hover:text-accent transition-colors">Verify Certificate</Link>
+              <Link href="/contact" className="block hover:text-accent transition-colors">Contact</Link>
+              <Link href="/faq" className="block hover:text-accent transition-colors">FAQ</Link>
             </nav>
           </div>
 
@@ -88,8 +90,10 @@ export function Footer() {
             © {new Date().getFullYear()} Lighthouse Intel Academy. All rights reserved.
           </p>
           <div className="flex gap-6 text-sm">
-            <Link href="/privacy/" className="text-gray-400 hover:text-accent transition-colors">Privacy Policy</Link>
-            <Link href="/terms/" className="text-gray-400 hover:text-accent transition-colors">Terms of Service</Link>
+            <Link href="/privacy" className="text-gray-400 hover:text-accent transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="text-gray-400 hover:text-accent transition-colors">Terms of Service</Link>
+            <Link href="/resources" className="text-gray-400 hover:text-accent transition-colors">Study Guides</Link>
+            <Link href="/materials" className="text-gray-400 hover:text-accent transition-colors">Class Slides</Link>
           </div>
           <p className="text-xs text-gray-500">Built with practice, passion & one byte at a time.</p>
         </div>

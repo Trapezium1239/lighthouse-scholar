@@ -8,17 +8,18 @@ import Image from "next/image";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 
 const NAV_LINKS = [
-  { href: "/about/", label: "About" },
-  { href: "/courses/", label: "Courses" },
-  { href: "/resources/", label: "Resources" },
-  { href: "/materials/", label: "Materials" },
-  { href: "/team/", label: "Team" },
-  { href: "/register/", label: "Register" },
-  { href: "/tutor/", label: "Tutor" },
-  { href: "/community/", label: "Community" },
-  { href: "/showcase/", label: "Showcase" },
-  { href: "/verify/", label: "Verify" },
-  { href: "/contact/", label: "Contact" },
+  { href: "/about", label: "About" },
+  { href: "/courses", label: "Courses" },
+  { href: "/resources", label: "Resources" },
+  { href: "/materials", label: "Class Slides" },
+  { href: "/team", label: "Team" },
+  { href: "/register", label: "Register" },
+  { href: "/portal", label: "Student Portal" },
+  { href: "/tutor", label: "Tutor" },
+  { href: "/community", label: "Community" },
+  { href: "/showcase", label: "Showcase" },
+  { href: "/verify", label: "Verify" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Header() {
@@ -70,7 +71,7 @@ export function Header() {
               WhatsApp
             </a>
             <Link
-              href="/register/"
+              href="/register"
               className="bg-accent text-primary px-5 py-2 rounded-lg font-semibold hover:bg-accent-dark transition-colors whitespace-nowrap"
             >
               Register Now

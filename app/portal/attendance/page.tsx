@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PortalNav } from "@/components/PortalNav";
 import { PHONE_KEY, withToken } from "@/lib/portalSession";
 
 export default function PortalAttendancePage() {
@@ -18,14 +19,14 @@ export default function PortalAttendancePage() {
       phone = localStorage.getItem(PHONE_KEY);
     } catch {}
     if (!phone) {
-      router.replace("/portal/login");
+      router.replace("/portal");
       return;
     }
     fetch(withToken(`/api/portal/attendance?phone=${encodeURIComponent(phone)}`), { cache: "no-store" })
       .then(async (res) => {
         const d = await res.json();
         if (res.status === 401) {
-          router.replace("/portal/login");
+          router.replace("/portal");
           throw new Error("Session expired. Please sign in again.");
         }
         if (!res.ok) throw new Error(d.error || "Could not load attendance.");
@@ -47,10 +48,11 @@ export default function PortalAttendancePage() {
       <Header />
       <main className="min-h-screen bg-[#f8fafc] py-12">
         <div className="max-w-4xl mx-auto px-4">
-          <Link href="/portal/dashboard" className="text-primary font-semibold hover:underline inline-flex items-center gap-1 mb-6">
+          <Link href="/portal/dashboard" className="text-primary font-semibold hover:underline inline-flex items-center gap-1 mb-4">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
             Back to Dashboard
           </Link>
+          <PortalNav current="/portal/attendance" />
 
           {loading && <div className="text-center py-20 text-gray-500">Loading your attendance…</div>}
 

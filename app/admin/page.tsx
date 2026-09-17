@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 import { OverviewTab } from "@/components/admin/OverviewTab";
 import { StudentsTab } from "@/components/admin/StudentsTab";
@@ -28,14 +29,20 @@ import { Footer } from "@/components/Footer";
 
 export default function AdminPage() {
   const { isAdmin, isSuper, hydrated, openLogin, logoutAll } = useSecretAuth();
-  const [activeTab, setActiveTab] = useState<string>("overview");
+  const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam && [...tabs].some((t) => t.id === tabParam)) return tabParam;
+    return "overview";
+  });
 
-  // Deep-link support: /admin?tab=roster opens that tab directly
+  // Keep the URL in sync whenever the active tab changes (bookmark / back button / share).
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const tab = params.get("tab");
-    if (tab) setActiveTab(tab);
-  }, []);
+    const next = new URLSearchParams(window.location.search);
+    next.set("tab", activeTab);
+    const url = window.location.pathname + "?" + next.toString();
+    window.history.replaceState({}, "", url);
+  }, [activeTab]);
 
   if (!hydrated) {
     return (

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PortalNav } from "@/components/PortalNav";
 import { PHONE_KEY, withToken, clearPortalSession } from "@/lib/portalSession";
 
 export default function PortalTranscriptPage() {
@@ -25,7 +26,7 @@ export default function PortalTranscriptPage() {
       .then(async (res) => {
         const j = await res.json();
         if (res.status === 401) {
-          router.replace("/portal/login");
+          router.replace("/portal");
           throw new Error("Session expired. Please sign in again.");
         }
         if (!res.ok) throw new Error(j.error || "Could not load transcript");
@@ -77,7 +78,7 @@ export default function PortalTranscriptPage() {
         {!loading && !error && data && (
           <div style={{ maxWidth: 820, margin: "0 auto", padding: "24px 16px 64px" }}>
             {/* Action bar */}
-            <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+            <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 10 }}>
               <Link href="/portal/dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#0B192C", fontSize: "0.85rem", fontWeight: 600, textDecoration: "none" }}>
                 <span aria-hidden>←</span> Back to dashboard
               </Link>
@@ -97,6 +98,9 @@ export default function PortalTranscriptPage() {
                   Sign Out
                 </button>
               </div>
+            </div>
+            <div className="no-print" style={{ marginBottom: 16 }}>
+              <PortalNav current="/portal/transcript" />
             </div>
 
             {!data.released ? (
