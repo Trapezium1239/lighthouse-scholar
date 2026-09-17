@@ -46,15 +46,15 @@ export default function HomePage() {
           <div style={{ position: "absolute", bottom: -60, left: -40, width: 200, height: 200, borderRadius: "50%", background: "rgba(59,130,246,0.08)", zIndex: 2 }} />
 
           <div style={{ maxWidth: 700, margin: "0 auto", position: "relative", zIndex: 3, padding: "40px 20px" }}>
-            {/* Logo mark */}
+            {/* Logo mark — bold "L" letter */}
             <div style={{
               display: "inline-flex", alignItems: "center", justifyContent: "center",
               width: 72, height: 72, borderRadius: 20,
               background: "linear-gradient(135deg, #f59e0b, #d97706)",
               marginBottom: 24, boxShadow: "0 8px 32px rgba(245,158,11,0.3)",
             }}>
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 18l6-6-6-6" />
+              <svg width="38" height="38" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 3h12v2H5zm0 4h12v2H5zm0 4h12v2H5zm2 8h8v4h-8z" fill="#fff"/>
               </svg>
             </div>
 
