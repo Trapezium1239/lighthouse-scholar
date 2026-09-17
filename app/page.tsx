@@ -6,19 +6,51 @@ export default function HomePage() {
     <>
       <Header />
       <main style={{ minHeight: "100vh", background: "#f8fafc" }}>
-        {/* Hero */}
+        {/* Hero with video background */}
         <section style={{
-          background: "linear-gradient(135deg, #0B192C 0%, #1e3a5f 60%, #0B192C 100%)",
-          padding: "80px 20px 64px",
-          textAlign: "center",
           position: "relative",
+          minHeight: "70vh",
+          background: "#0B192C",
           overflow: "hidden",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
         }}>
-          {/* Decorative circles */}
-          <div style={{ position: "absolute", top: -120, right: -80, width: 320, height: 320, borderRadius: "50%", background: "rgba(245,158,11,0.06)" }} />
-          <div style={{ position: "absolute", bottom: -60, left: -40, width: 200, height: 200, borderRadius: "50%", background: "rgba(59,130,246,0.05)" }} />
+          {/* Video background layer */}
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/lighthouse-hero-poster.jpg"
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              zIndex: 0,
+            }}
+          >
+            <source src="/lighthouse-hero.webm" type="video/webm" />
+            <source src="/lighthouse-hero.mp4" type="video/mp4" />
+          </video>
 
-          <div style={{ maxWidth: 700, margin: "0 auto", position: "relative", zIndex: 1 }}>
+          {/* Dark tint so the white text stays readable over any footage */}
+          <div style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 1,
+            background:
+              "linear-gradient(135deg, rgba(11,25,44,0.88) 0%, rgba(11,25,44,0.78) 55%, rgba(11,25,44,0.92) 100%)",
+          }} />
+
+          {/* Decorative halos */}
+          <div style={{ position: "absolute", top: -120, right: -80, width: 320, height: 320, borderRadius: "50%", background: "rgba(245,158,11,0.10)", zIndex: 2 }} />
+          <div style={{ position: "absolute", bottom: -60, left: -40, width: 200, height: 200, borderRadius: "50%", background: "rgba(59,130,246,0.08)", zIndex: 2 }} />
+
+          <div style={{ maxWidth: 700, margin: "0 auto", position: "relative", zIndex: 3, padding: "40px 20px" }}>
             {/* Logo mark */}
             <div style={{
               display: "inline-flex", alignItems: "center", justifyContent: "center",
@@ -34,7 +66,7 @@ export default function HomePage() {
             <h1 style={{ fontSize: "2.4rem", fontWeight: 800, color: "#fff", margin: 0, lineHeight: 1.2 }}>
               Lighthouse Intel Academy
             </h1>
-            <p style={{ color: "#94a3b8", fontSize: "1.1rem", marginTop: 12, maxWidth: 520, margin: "12px auto 0" }}>
+            <p style={{ color: "#cbd5e1", fontSize: "1.1rem", marginTop: 12, maxWidth: 520, margin: "12px auto 0" }}>
               Practical computer skills for the real world. From basic literacy to professional development — we train, you transform.
             </p>
 
@@ -51,6 +83,9 @@ export default function HomePage() {
               }}>View Courses</a>
             </div>
           </div>
+
+          {/* Bottom fade so the section below doesn't snap to the video edge */}
+          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 120, zIndex: 2, background: "linear-gradient(to bottom, transparent, #0B192C)" }} />
         </section>
 
         {/* Course cards */}
