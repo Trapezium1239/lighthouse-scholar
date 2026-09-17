@@ -4,6 +4,7 @@ import { calcTotalEarned, calcPercentage, subjectEarned } from "@/lib/scores";
 import { getCourseConfig } from "@/lib/classConfig";
 import { calculateGrade, gradeColor } from "@/lib/grading";
 import { authedPhone } from "@/lib/session";
+import { scoresFromSimpleStore } from "@/lib/transcript";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,10 @@ export async function GET(request: Request) {
       return NextResponse.json({ course, subjects: [], totalMax: 0, average: 0, grade: null, gpa: 0, isBasic: false });
     }
 
-    const scores = student.scores || {};
+    // Staff-entered marks live in `simple-scores` (keyed by phone||id);
+    // merge them in so the portal shows the same marks as Scores/Transcripts.
+    const simple = (await kv.get<Record<string, any>>("simple-scores")) || {};
+    const scores = scoresFromSimpleStore(student, simple) ?? student.scores ?? {};
     const subjects = config.subjects.map((subject) => {
       const subjectScores = scores[subject.name] || {};
       const earned = subjectEarned(subject, subjectScores);

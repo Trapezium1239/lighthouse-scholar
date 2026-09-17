@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
 
-  const [courses, instructors, pages, reviews, registrations, codes, tutors, features, maintenance, attendance, courseMaterials, submissions] = await Promise.all([
+  const [courses, instructors, pages, reviews, registrations, codes, tutors, features, maintenance, attendance, courseMaterials, submissions, simpleScores, weeklyAttendance, formsConfigs, formsSyncState, formResults] = await Promise.all([
     kv.get("courses").catch(() => []),
     kv.get("instructors").catch(() => []),
     kv.get("pages").catch(() => []),
@@ -20,6 +20,11 @@ export async function GET(request: NextRequest) {
     kv.get("attendance").catch(() => {}),
     kv.get("course_materials").catch(() => []),
     kv.get("contact_submissions").catch(() => []),
+    kv.get("simple-scores").catch(() => ({})),
+    kv.get("weekly-attendance").catch(() => ({})),
+    kv.get("google_forms_configs").catch(() => ({})),
+    kv.get("google_forms_sync_state").catch(() => ({})),
+    kv.get("google_form_results").catch(() => ({})),
   ]);
 
   const backup = {
@@ -37,6 +42,11 @@ export async function GET(request: NextRequest) {
     tutorsWhitelist: tutors || [],
     featureFlags: features || null,
     maintenanceMode: maintenance || null,
+    simpleScores: simpleScores || {},
+    weeklyAttendance: weeklyAttendance || {},
+    googleFormsConfigs: formsConfigs || {},
+    googleFormsSyncState: formsSyncState || {},
+    googleFormResults: formResults || {},
   };
 
   return new NextResponse(JSON.stringify(backup, null, 2), {

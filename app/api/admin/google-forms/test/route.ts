@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkAuth, unauthorized } from "@/lib/auth";
+import { checkStaffAuth, unauthorized } from "@/lib/auth";
 import { getSheetInfo } from "@/lib/google-forms";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export const runtime = "nodejs";
  * sample rows so the admin can pick the right tab and build the answer key.
  */
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) return unauthorized();
+  if (!(await checkStaffAuth(request))) return unauthorized();
   try {
     const { spreadsheetId, tabName } = await request.json();
     if (!spreadsheetId || !String(spreadsheetId).trim()) {

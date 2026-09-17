@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { checkAuth, unauthorized } from "@/lib/auth";
+import { checkStaffAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
 import {
   FORMS_CONFIG_KEY,
@@ -18,7 +18,7 @@ export const maxDuration = 60;
  * Body: { id: string; dryRun?: boolean }
  */
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) return unauthorized();
+  if (!(await checkStaffAuth(request))) return unauthorized();
   try {
     const { id, dryRun } = await request.json();
     if (!id) return NextResponse.json({ error: "Missing form id" }, { status: 400 });

@@ -34,8 +34,11 @@ function computeTotals(
   students: any[]
 ): void {
   // Records are keyed by phone, falling back to student id for students
-  // whose phone is not yet known (see components' recKey logic).
-  const student = students.find((s: any) => (s.phone || s.id) === phone);
+  // whose phone is not yet known — or whose phone is shared with a sibling
+  // (see components' recKey logic).
+  const student = students.find(
+    (s: any) => (s.phone || s.id) === phone || (s.id && s.id === phone)
+  );
   const course  = student?.course || "Basic Class";
   const config  = getCourseConfig(course);
   if (!config) return;
@@ -133,7 +136,9 @@ export async function POST(request: NextRequest) {
     computeTotals(phone, entry, students);
     await kv.set("simple-scores", allScores);
 
-    const student = students.find((s: any) => (s.phone || s.id) === phone);
+    const student = students.find(
+      (s: any) => (s.phone || s.id) === phone || (s.id && s.id === phone)
+    );
     const name    = student ? `${student.firstName} ${student.surname}`.trim() : phone;
     await logEvent(
       "scores",

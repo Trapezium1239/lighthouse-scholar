@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { checkAuth, unauthorized } from "@/lib/auth";
+import { checkStaffAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
 import {
   FORMS_CONFIG_KEY,
@@ -16,7 +16,7 @@ export const runtime = "nodejs";
 
 /** List form configs + last sync summaries + whether Google creds are set. */
 export async function GET(request: NextRequest) {
-  if (!checkAuth(request)) return unauthorized();
+  if (!(await checkStaffAuth(request))) return unauthorized();
   try {
     const configs = (await kv.get<Record<string, FormSyncConfig>>(FORMS_CONFIG_KEY)) || {};
     const syncState = (await kv.get<Record<string, SyncSummary>>(FORMS_SYNC_STATE_KEY)) || {};
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
 
 /** Create or update a form config. */
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) return unauthorized();
+  if (!(await checkStaffAuth(request))) return unauthorized();
   try {
     const body = await request.json();
     const { config, error } = validateConfig(body);
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
 
 /** Delete a form config (keeps already-written scores; only the link is removed). */
 export async function DELETE(request: NextRequest) {
-  if (!checkAuth(request)) return unauthorized();
+  if (!(await checkStaffAuth(request))) return unauthorized();
   try {
     const { searchParams } = new URL(request.url);
     const id = String(searchParams.get("id") || "");

@@ -54,10 +54,18 @@ export function scoresFromSimpleStore(
   student: any,
   simpleScores: Record<string, any>
 ): Record<string, Record<string, number>> | undefined {
-  const key = String(student.phone || student.id || "");
-  if (!key) return undefined;
-  const entry = simpleScores[key];
-  if (!entry || typeof entry !== "object") return undefined;
+  // Records are keyed by phone, falling back to the student id when the
+  // phone is missing or shared with a sibling — try each candidate key.
+  const keys = [String(student.phone || ""), String(student.id || "")].filter(Boolean);
+  let entry: any = undefined;
+  for (const key of keys) {
+    const hit = simpleScores[key];
+    if (hit && typeof hit === "object") {
+      entry = hit;
+      break;
+    }
+  }
+  if (!entry) return undefined;
 
   const scores: Record<string, Record<string, number>> = {};
   const subjects: Record<string, Record<string, number>> = entry.subjects || {};
