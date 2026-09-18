@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkStaffAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
+import { syncAttendanceToScores } from "@/lib/simpleScores";
 
 export const dynamic = "force-dynamic";
 
@@ -46,13 +47,19 @@ export async function POST(request: NextRequest) {
     }
 
     await kv.set("weekly-attendance", attendance);
+
+    // Write-through: refresh the affected students' attendance % (and their
+    // score-sheet totals + grades) immediately, so the score sheet, transcripts
+    // and the student portal all reflect this save without any extra step.
+    const synced = await syncAttendanceToScores(Object.keys(records));
+
     await logEvent(
       "attendance",
-      `Updated attendance for ${week} ${day} (${Object.keys(records).length} record(s))`,
+      `Updated attendance for ${week} ${day} (${Object.keys(records).length} record(s)); ${synced} score entry(s) refreshed`,
       "staff"
     );
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, synced });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }

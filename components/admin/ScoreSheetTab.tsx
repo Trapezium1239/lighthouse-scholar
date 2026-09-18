@@ -230,6 +230,11 @@ export function ScoreSheetTab() {
         const pct = computeAttendancePct(attData.attendance || {}, recKey);
         if (!merged[recKey]) merged[recKey] = { subjects: {}, attendance: pct, total: 0, grade: "F" };
         else merged[recKey] = { ...merged[recKey], attendance: pct };
+        // Fresh totals: the register % just merged may be newer than the stored
+        // snapshot, so recompute the total (and grade) right here.
+        const entry = merged[recKey];
+        entry.total = localTotal(s, entry);
+        entry.grade = calculateGrade(entry.total).grade;
       }
       setScores(merged);
     } catch {
