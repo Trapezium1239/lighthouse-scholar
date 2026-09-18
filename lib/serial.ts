@@ -44,6 +44,13 @@ async function nextIndex(): Promise<number> {
   return n;
 }
 
+/** Allocate the next unused serial in the global sequence. Used by importers
+ * for records that have no phone yet (sheet rows) — the number is burned
+ * immediately so nothing else can take it. */
+export async function nextSerial(): Promise<string> {
+  return formatSerial(await nextIndex());
+}
+
 /** Get the current sequence value (for display / backfill). */
 export async function currentIndex(): Promise<number> {
   const n = await kv.get<number>(COUNTER_KEY);
@@ -103,6 +110,12 @@ export async function serialForPhone(phone: string): Promise<string> {
   const serial = formatSerial(await nextIndex());
   await kv.hset(PHONE_MAP_KEY, { [ph]: serial });
   return serial;
+}
+
+/** Allocate the next serial number without a phone to attach it to
+ * (imported past students whose phone is not known yet). */
+export async function allocateSerial(): Promise<string> {
+  return formatSerial(await nextIndex());
 }
 
 /** Return the serial attached to a registration record, if any. */

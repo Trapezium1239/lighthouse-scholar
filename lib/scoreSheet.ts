@@ -5,6 +5,9 @@ export interface ScoreSheetStudent {
   sheetSerial: string;
   marks: Record<string, Record<string, number>>;
   average: number | null;
+  typingSpeed?: string | null;
+  typingAccuracy?: string | null;
+  position?: number | null;
 }
 
 const MODULE_H = /module\s*\d/i;
@@ -51,10 +54,17 @@ function compKey(h: string): string {
   const bare = low.replace(/\([^)]*\)/g, " ").replace(/\/\s*\d+/g, " ").trim();
   if (/exam/.test(bare)) return "exam";
   if (/bms|basic|management|file/.test(bare)) return "test";
-  // "MSW 2" / "WORD 1" / "EXCEL 3" → that numbered part. A plain subject column
-  // ("WORD (100)") is the whole module mark.
-  const n = bare.match(/\b(\d)\b/) || bare.match(/(\d)\s*$/);
-  return n ? `component${n[1]}` : "total";
+  // "MSW 2/30" — the part index sits before the slash.
+  const slash = low.match(/\b(\d)\s*\/\s*\d+/);
+  if (slash) return `component${slash[1]}`;
+  // "MSW 2" — a lone single digit is the part index.
+  const single = bare.match(/\b(\d)\b/);
+  if (single) return `component${single[1]}`;
+  // "MSW 30" — a bare mark total (10+) in the header means the first test;
+  // a plain subject column ("WORD (100)") is the whole module mark.
+  const trail = bare.match(/(\d+)\s*$/);
+  if (trail) return Number(trail[1]) > 9 ? "component1" : `component${trail[1]}`;
+  return "total";
 }
 
 /** Subject for a column: the module label above it, else the header itself
