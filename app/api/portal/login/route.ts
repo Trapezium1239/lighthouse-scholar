@@ -1,10 +1,42 @@
 import { NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { getCourseConfig, calcTotalEarned, calcPercentage } from "@/lib/scores";
+import { getConfigFor } from "@/lib/classConfig";
+import { calcTotalEarned, calcPercentage } from "@/lib/scores";
 import { calculateGrade } from "@/lib/grading";
 import { issueToken, verifyToken } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
+
+/** Lower-case, strip punctuation and collapse spacing for name matching. */
+function normalizeName(v: string): string {
+  return String(v || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** First-name check: exact, or a token inside the student's full name. */
+function nameMatches(student: any, wanted: string): boolean {
+  const parts = [
+    student.firstName,
+    student.name,
+    [student.firstName, student.surname].filter(Boolean).join(" "),
+    [student.surname, student.firstName].filter(Boolean).join(" "),
+  ]
+    .map(normalizeName)
+    .filter(Boolean);
+
+  if (parts.some((p) => p === wanted)) return true;
+  return parts.some((p) => p.split(" ").includes(wanted) || p.startsWith(wanted + " "));
+}
+
+function displayName(student: any): string {
+  return (
+    [student.firstName, student.surname].filter(Boolean).join(" ") ||
+    String(student.name || "Student")
+  );
+}
 
 export async function POST(request: Request) {
   try {
@@ -12,7 +44,7 @@ export async function POST(request: Request) {
     try {
       body = await request.json();
     } catch {}
-    const { phone, pin, token } = body;
+    const { phone, firstName, token } = body;
     const normalized = String(phone || "").trim();
 
     if (!/^\d{11}$/.test(normalized)) {
@@ -20,50 +52,88 @@ export async function POST(request: Request) {
     }
 
     const all = (await kv.get<any[]>("registrations")) || [];
-    const student = all.find((s: any) => String(s?.phone || "").trim() === normalized);
+    const matches = all.filter((s: any) => String(s?.phone || "").trim() === normalized);
 
-    if (!student) {
-      return NextResponse.json({ error: "No record found for this phone number." }, { status: 404 });
+    if (matches.length === 0) {
+      return NextResponse.json(
+        { error: "No record found for this phone number. Ask an admin to add it for you." },
+        { status: 404 }
+      );
     }
 
-    // Allow re-auth with an already-valid session token for this phone (no PIN
-    // needed again). Otherwise a valid 4-digit PIN is required.
-    const tokenAuth = verifyToken(String(token || ""));
-    if (tokenAuth !== normalized) {
-      const expectedPin = student.pin ? String(student.pin) : null;
-      const providedPin = String(pin ?? "").trim();
-      if (!expectedPin || !/^\d{4}$/.test(providedPin)) {
+    const options = matches
+      .map((s: any) => String(s.firstName || s.name || "").trim())
+      .filter(Boolean);
+
+    // ── Pick the record ──────────────────────────────────────────────────────
+    // No PIN: the phone number is the login. When one phone is on several
+    // records (a student who took more than one course, or siblings on one
+    // line) we ask for the first name and match it against the candidates.
+    let student: any = null;
+
+    const ident = verifyToken(String(token || ""));
+    if (ident && ident.phone === normalized) {
+      // Re-auth of an existing session — the token already picked the record.
+      student =
+        (ident.recId && matches.find((s: any) => String(s.id || "") === ident.recId)) || matches[0];
+    } else if (matches.length === 1) {
+      student = matches[0];
+    } else {
+      const wanted = normalizeName(String(firstName || ""));
+      if (!wanted) {
         return NextResponse.json(
-          { error: !student.pin ? "No portal PIN set yet. Ask an administrator to set your PIN." : "Invalid or missing 4-digit PIN." },
-          { status: 401 }
+          {
+            error: "This phone number is on more than one record. Enter your first name to continue.",
+            needsFirstName: true,
+            options,
+          },
+          { status: 409 }
         );
       }
-      if (providedPin !== expectedPin) {
-        return NextResponse.json({ error: "Incorrect PIN. Please try again." }, { status: 401 });
+      student = matches.find((s: any) => nameMatches(s, wanted)) || null;
+      if (!student) {
+        return NextResponse.json(
+          {
+            error: `No record on this phone number matches "${String(firstName || "").trim()}". Check the spelling and try again.`,
+            needsFirstName: true,
+            options,
+          },
+          { status: 404 }
+        );
       }
     }
 
+    // ── Result summary ───────────────────────────────────────────────────────
     const scores = student.scores || {};
     const course = student.course || student.track || "";
-    const courseConfig = getCourseConfig(course);
+    const courseConfig = await getConfigFor(course, student.intake);
 
     let average = 0;
     let gradeResult = null;
-    if (courseConfig) {
-      const totalEarned = calcTotalEarned(course, scores);
-      const percentage = calcPercentage(course, totalEarned);
-      average = percentage;
-      gradeResult = calculateGrade(percentage);
+    const official = Number(student.resultsTotal);
+    if (Number.isFinite(official) && official > 0) {
+      average = official;
+      gradeResult = calculateGrade(average);
+    } else if (courseConfig) {
+      const totalEarned = calcTotalEarned(courseConfig, scores);
+      average = calcPercentage(courseConfig, totalEarned);
+      gradeResult = calculateGrade(average);
     }
 
     const payments = Array.isArray(student.payments) ? student.payments : [];
     const totalFee = Number(student.totalFee ?? student.fee ?? 0);
-    const paidAmount = Number(student.paidAmount ?? payments.reduce((sum: number, p: any) => sum + (Number(p?.amount) || 0), 0));
+    const paidAmount = Number(
+      student.paidAmount ?? payments.reduce((sum: number, p: any) => sum + (Number(p?.amount) || 0), 0)
+    );
 
     return NextResponse.json({
-      token: issueToken(normalized),
+      token: issueToken(normalized, student.id),
       student: {
-        name: student.name || [student.firstName, student.surname].filter(Boolean).join(" ") || "Student",
+        id: student.id || "",
+        serial: student.serial || null,
+        name: displayName(student),
+        firstName: student.firstName || "",
+        surname: student.surname || "",
         course,
         intake: student.intake || student.regId || "",
         registrationDate: student.registrationDate || student.submittedAt || "",
@@ -75,6 +145,7 @@ export async function POST(request: Request) {
         paidAmount,
         outstanding: Math.max(0, totalFee - paidAmount),
       },
+      otherRecords: matches.length - 1,
     });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

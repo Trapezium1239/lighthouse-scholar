@@ -138,6 +138,11 @@ export default function PortalDashboardPage() {
                     <div className="mt-1 flex flex-wrap gap-2">
                       <span className="text-xs font-semibold px-3 py-1 rounded-full bg-primary text-white">{student.course || "Course"}</span>
                       {student.intake && <span className="text-xs font-semibold px-3 py-1 rounded-full bg-accent/15 text-accent-dark">{student.intake}</span>}
+                      {student.serial && (
+                        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800" style={{ fontFamily: "monospace", letterSpacing: "0.04em" }}>
+                          {student.serial}
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm text-gray-500 mt-2">
                       {student.average !== undefined && student.average > 0

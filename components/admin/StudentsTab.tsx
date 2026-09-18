@@ -20,6 +20,8 @@ interface Student {
   dob?: string;
   guardiansName?: string;
   guardiansPhone?: string;
+  serial?: string;
+  intake?: string;
 }
 
 export function StudentsTab({ isSuper }: { isSuper: boolean }) {
@@ -40,10 +42,6 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
   const [importIntake, setImportIntake] = useState("");
   const [preview, setPreview] = useState<null | { validCount: number; invalidCount: number; totalRows: number; preview: any[]; invalid: any[]; unknownHeaders: string[] }>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [pinModal, setPinModal] = useState<null | { id: string; name: string; phone: string }>(null);
-  const [pinValue, setPinValue] = useState("");
-  const [pinCurrent, setPinCurrent] = useState<string | null>(null);
-  const [pinSaving, setPinSaving] = useState(false);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -147,71 +145,6 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
     }
   };
 
-  const openPinModal = async (s: Student) => {
-    setPinModal({ id: s.id, name: [s.surname, s.firstName].filter(Boolean).join(" ") || s.phone, phone: s.phone });
-    setPinValue("");
-    setPinCurrent(null);
-    try {
-      const secret = getAuthSecret();
-      const res = await fetch(`/api/admin/student-pin?phone=${encodeURIComponent(s.phone)}`, { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
-      if (res.ok) {
-        const j = await res.json();
-        setPinCurrent(j.pin);
-      }
-    } catch {}
-  };
-
-  const savePin = async () => {
-    if (!pinModal) return;
-    if (!/^\d{4}$/.test(pinValue)) {
-      alert("PIN must be exactly 4 digits.");
-      return;
-    }
-    setPinSaving(true);
-    try {
-      const secret = getAuthSecret();
-      const res = await fetch("/api/admin/student-pin", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
-        body: JSON.stringify({ phone: pinModal.phone, pin: pinValue }),
-      });
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        throw new Error(j.error || "Failed to save PIN");
-      }
-      const j = await res.json();
-      setPinCurrent(j.pin);
-      setMsg("Portal PIN saved");
-      setTimeout(() => setMsg(null), 2000);
-    } catch (e: any) {
-      alert(e.message);
-    } finally {
-      setPinSaving(false);
-    }
-  };
-
-  const deletePin = async () => {
-    if (!pinModal) return;
-    if (!confirm("Remove this student's portal PIN? They will need a new PIN to sign in.")) return;
-    setPinSaving(true);
-    try {
-      const secret = getAuthSecret();
-      const res = await fetch(`/api/admin/student-pin?phone=${encodeURIComponent(pinModal.phone)}`, { method: "DELETE", headers: { Authorization: `Bearer ${secret}` } });
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        throw new Error(j.error || "Failed to remove PIN");
-      }
-      setPinCurrent(null);
-      setPinValue("");
-      setMsg("Portal PIN removed");
-      setTimeout(() => setMsg(null), 2000);
-    } catch (e: any) {
-      alert(e.message);
-    } finally {
-      setPinSaving(false);
-    }
-  };
-
   if (editing) {    return (
       <div style={{ padding: "24px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
@@ -251,6 +184,14 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
             <Field label="Guardian Name" value={editing.guardiansName || ""} onChange={v => setEditing({ ...editing, guardiansName: v })} />
             <Field label="Guardian Phone" value={editing.guardiansPhone || ""} onChange={v => setEditing({ ...editing, guardiansPhone: v })} />
           </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+            <Field label="Serial Number" value={editing.serial || ""} onChange={v => setEditing({ ...editing, serial: v })} />
+            <Field label="Year / Intake" value={editing.intake || ""} onChange={v => setEditing({ ...editing, intake: v })} />
+          </div>
+          <p style={{ fontSize: "0.75rem", color: "#6b7280", margin: "0 0 4px" }}>
+            The phone number is the student&apos;s portal login — students sign in with it and see their record instantly.
+            One phone on several records shares a single serial number.
+          </p>
           <button onClick={async () => {
             setSaving(true);
             try {
@@ -387,38 +328,6 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
       )}
       {msg && <div style={{ padding: "8px 16px", background: "#dcfce7", color: "#166534", borderRadius: "8px", marginBottom: "12px", fontSize: "0.85rem" }}>{msg}</div>}
 
-      {pinModal && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: "16px" }}>
-          <div style={{ background: "#fff", borderRadius: "16px", padding: "24px", width: "100%", maxWidth: "420px", boxShadow: "0 20px 60px rgba(0,0,0,0.3)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-              <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "#0B192C", margin: 0 }}>Manage Portal PIN</h3>
-              <button onClick={() => setPinModal(null)} style={{ background: "none", border: "none", fontSize: "1.3rem", cursor: "pointer", color: "#6b7280" }}>✕</button>
-            </div>
-            <p style={{ fontSize: "0.85rem", color: "#6b7280", marginBottom: "16px" }}>{pinModal.name} · {pinModal.phone}</p>
-
-            <div style={{ background: "#f8fafc", border: "1px solid #e5e7eb", borderRadius: "10px", padding: "12px 14px", marginBottom: "16px" }}>
-              <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", marginBottom: "4px" }}>Current PIN</div>
-              <div style={{ fontSize: "1.4rem", fontWeight: 800, letterSpacing: "0.4em", fontFamily: "monospace", color: pinCurrent ? "#0B192C" : "#9ca3af" }}>{pinCurrent ? pinCurrent : "Not set"}</div>
-            </div>
-
-            <label style={labelStyle}>New / Reset PIN (4 digits)</label>
-            <input
-              value={pinValue}
-              onChange={(e) => setPinValue(e.target.value.replace(/\D/g, "").slice(0, 4))}
-              inputMode="numeric"
-              maxLength={4}
-              placeholder="••••"
-              style={inputStyle}
-            />
-            <p style={{ fontSize: "0.75rem", color: "#6b7280", marginTop: "6px" }}>Share this PIN with the student. They enter phone + PIN to sign in.</p>
-
-            <div style={{ display: "flex", gap: "10px", marginTop: "18px", flexWrap: "wrap" }}>
-              <button onClick={savePin} disabled={pinSaving || !/^\d{4}$/.test(pinValue)} style={{ flex: 1, padding: "11px", background: "#16a34a", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none", cursor: pinSaving || !/^\d{4}$/.test(pinValue) ? "default" : "pointer", opacity: pinSaving || !/^\d{4}$/.test(pinValue) ? 0.5 : 1 }}>{pinSaving ? "Saving…" : pinCurrent ? "Update PIN" : "Set PIN"}</button>
-              <button onClick={deletePin} disabled={pinSaving || !pinCurrent} style={{ padding: "11px 16px", background: "#fee2e2", color: "#991b1b", borderRadius: "8px", fontWeight: 700, border: "none", cursor: pinSaving || !pinCurrent ? "default" : "pointer", opacity: pinSaving || !pinCurrent ? 0.5 : 1 }}>Delete</button>
-            </div>
-          </div>
-        </div>
-      )}
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", overflow: "hidden" }}>
         {loading ? (
           <div style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading...</div>
@@ -428,8 +337,10 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
               <thead>
                 <tr style={{ background: "#f9fafb" }}>
                   <th style={thStyle}>Reg ID</th>
+                  <th style={thStyle}>Serial</th>
                   <th style={thStyle}>Name</th>
                   <th style={thStyle}>Track</th>
+                  <th style={thStyle}>Year</th>
                   <th style={thStyle}>Phone</th>
                   <th style={thStyle}>Date</th>
                   <th style={{ ...thStyle, textAlign: "center" }}>Status</th>
@@ -438,12 +349,14 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
               </thead>
               <tbody>
                 {students.length === 0 ? (
-                  <tr><td colSpan={7} style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No students found</td></tr>
+                  <tr><td colSpan={9} style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No students found</td></tr>
                 ) : students.map(s => (
                   <tr key={s.id} style={{ borderTop: "1px solid #f3f4f6" }}>
                     <td style={{ padding: "10px 12px", fontFamily: "monospace", fontSize: "0.8rem" }}>{s.regId || s.id}</td>
+                    <td style={{ padding: "10px 12px", fontFamily: "monospace", fontWeight: 700, fontSize: "0.78rem", color: "#0B192C" }}>{s.serial || "—"}</td>
                     <td style={{ padding: "10px 12px", fontWeight: 500 }}>{[s.surname, s.firstName].filter(Boolean).join(" ")}</td>
                     <td style={{ padding: "10px 12px" }}>{s.track || s.course}</td>
+                    <td style={{ padding: "10px 12px", color: "#64748b" }}>{s.intake || "—"}</td>
                     <td style={{ padding: "10px 12px", fontFamily: "monospace" }}>{s.phone}</td>
                     <td style={{ padding: "10px 12px", fontSize: "0.8rem" }}>{s.submittedAt ? new Date(s.submittedAt).toLocaleDateString() : "-"}</td>
                     <td style={{ padding: "10px 12px", textAlign: "center" }}>
@@ -452,7 +365,6 @@ export function StudentsTab({ isSuper }: { isSuper: boolean }) {
                     <td style={{ padding: "10px 12px", textAlign: "center" }}>
                       <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>
                         <button onClick={() => setEditing(s)} style={editBtn}>Edit</button>
-                        <button onClick={() => openPinModal(s)} style={{ ...editBtn, background: "#fef3c7", color: "#92400e" }}>PIN</button>
                         <button onClick={() => navigator.clipboard.writeText(s.regId || s.id)} style={{ ...editBtn, background: "#dcfce7" }}>Copy ID</button>
                         {isSuper && <button onClick={() => deleteStudent(s.id)} style={deleteBtn}><FontAwesomeIcon icon={faTrash} style={{ display: "inline", verticalAlign: "-1px", marginRight: 3 }} />Delete</button>}
                       </div>

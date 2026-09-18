@@ -150,8 +150,10 @@ function TranscriptDocument({ transcript }: { transcript: any }) {
       {/* Student info */}
       <div style={{ padding: "18px 40px 6px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px 24px", fontSize: "0.85rem" }}>
         <InfoRow label="NAME" value={transcript.name} />
+        {transcript.serial ? <InfoRow label="SERIAL NO" value={transcript.serial} /> : null}
         <InfoRow label="YEAR" value={transcript.year} />
         <InfoRow label="CLASS" value={transcript.class} />
+        {transcript.position ? <InfoRow label="POSITION" value={String(transcript.position)} /> : null}
         <InfoRow label="COURSE TITLE" value={transcript.courseTitle} />
       </div>
 

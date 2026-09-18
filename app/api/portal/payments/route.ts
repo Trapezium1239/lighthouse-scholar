@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { kv } from "@/lib/kv";
-import { authedPhone } from "@/lib/session";
+import { resolvePortalStudent } from "@/lib/portalStudent";
 
 export const dynamic = "force-dynamic";
 
@@ -9,16 +8,11 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const phone = String(searchParams.get("phone") || "").trim();
 
-    if (!authedPhone(request, phone)) {
-      return NextResponse.json({ error: "Not authorized. Please sign in again." }, { status: 401 });
+    const found = await resolvePortalStudent(request, phone);
+    if (!found.ok) {
+      return NextResponse.json({ error: found.error }, { status: found.status });
     }
-
-    const all = (await kv.get<any[]>("registrations")) || [];
-    const student = all.find((s: any) => String(s?.phone || "").trim() === phone);
-
-    if (!student) {
-      return NextResponse.json({ error: "Student not found." }, { status: 404 });
-    }
+    const student = found.student;
 
     const payments = Array.isArray(student.payments) ? student.payments : [];
     const totalFee = Number(student.totalFee ?? student.fee ?? 0);

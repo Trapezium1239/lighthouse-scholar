@@ -19,6 +19,7 @@ import { RosterPaymentTab } from "@/components/admin/RosterPaymentTab";
 import { AttendanceTrackerTab } from "@/components/admin/AttendanceTrackerTab";
 import { ScoreSheetTab } from "@/components/admin/ScoreSheetTab";
 import { TranscriptsTab } from "@/components/admin/TranscriptsTab";
+import { PastStudentsTab } from "@/components/admin/PastStudentsTab";
 import { MaterialsTab } from "@/components/admin/MaterialsTab";
 import { ContactsTab } from "@/components/admin/ContactsTab";
 import { CertificatesTab } from "@/components/admin/CertificatesTab";
@@ -96,6 +97,7 @@ function AdminContent() {
     // People & access
     { id: "tutors", label: "Tutors", icon: "👨‍🏫", group: "People" },
     { id: "students", label: "Students", icon: "👥", group: "People" },
+    { id: "past-students", label: "Past Students", icon: "🎓", group: "People" },
     { id: "codes", label: "Codes", icon: "🔑", superOnly: true, group: "People" },
     { id: "contacts", label: "Messages", icon: "✉️", group: "People" },
     // Website content
@@ -132,6 +134,7 @@ function AdminContent() {
     switch (activeTab) {
       case "overview": return <OverviewTab isSuper={isSuper} onNavigate={setActiveTab} />;
       case "students": return <StudentsTab isSuper={isSuper} />;
+      case "past-students": return <PastStudentsTab />;
       case "codes": return isSuper ? <CodesTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
       case "tutors": return <TutorsTab isSuper={isSuper} />;
       case "roster": return <RosterPaymentTab />;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { computeTranscript, scoresFromSimpleStore } from "@/lib/transcript";
-import { authedPhone } from "@/lib/session";
+import { computeTranscript, scoresFromSimpleStore, derivePositions } from "@/lib/transcript";
+import { resolvePortalStudent } from "@/lib/portalStudent";
 
 export const dynamic = "force-dynamic";
 
@@ -16,17 +16,12 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const phone = String(searchParams.get("phone") || "").trim();
 
-    if (!authedPhone(request, phone)) {
-      return NextResponse.json({ error: "Not authorized. Please sign in again." }, { status: 401 });
+    const found = await resolvePortalStudent(request, phone);
+    if (!found.ok) {
+      return NextResponse.json({ error: found.error }, { status: found.status });
     }
-
-    const all = (await kv.get<any[]>("registrations")) || [];
-    const idx = all.findIndex((s: any) => String(s?.phone || "").trim() === phone);
-    if (idx === -1) {
-      return NextResponse.json({ error: "Student not found." }, { status: 404 });
-    }
-
-    const student = all[idx];
+    const student = found.student;
+    const idx = found.index as number;
     const released = !!student.transcriptReleased;
 
     // Never leak data before release.
@@ -46,6 +41,24 @@ export async function GET(request: Request) {
       student.transcriptReleasedAt || null,
       scoresFromSimpleStore(student, simple)
     );
+
+    // Rank the student's own class + year so the POSITION line fills itself in.
+    const course = student.course || student.track || "";
+    const peers = (found.all || [])
+      .filter((r: any) => (r.course || r.track || "") === course)
+      .slice(0, 80);
+    const peerTranscripts = await Promise.all(
+      peers.map((r: any, i: number) =>
+        computeTranscript(r, i, true, null, scoresFromSimpleStore(r, simple))
+      )
+    );
+    derivePositions(
+      peerTranscripts.map((t, i) => ({ transcript: t, manual: peers[i]?.position ?? null }))
+    );
+    const mine = peerTranscripts.find(
+      (t, i) => String(peers[i]?.id || "") === String(student.id || "")
+    );
+    if (mine) transcript.position = mine.position;
 
     return NextResponse.json({
       released: true,

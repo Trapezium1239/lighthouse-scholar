@@ -14,25 +14,39 @@ const SECRET =
 
 const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
-export function issueToken(phone: string): string {
+export interface PortalIdentity {
+  phone: string;
+  /** Registration record id when one phone maps to several records. */
+  recId: string | null;
+}
+
+/**
+ * Issue a session token. `recId` pins the session to one specific
+ * registration record so a phone shared by several records (a student who
+ * took more than one course, or siblings on one line) resolves to the record
+ * the student picked at login.
+ */
+export function issueToken(phone: string, recId?: string | null): string {
   const iat = Date.now().toString(36);
-  const payload = `${phone}|${iat}`;
+  const rid = String(recId || "").trim();
+  const payload = `${phone}|${rid}|${iat}`;
   const sig = createHmac("sha256", SECRET).update(payload).digest("base64url");
   return `${payload}|${sig}`;
 }
 
 /**
- * Verify a token and return the bound phone, or null if invalid/expired.
+ * Verify a token and return the identity it is bound to, or null if
+ * invalid/expired.
  */
-export function verifyToken(token: string | null | undefined): string | null {
+export function verifyToken(token: string | null | undefined): PortalIdentity | null {
   if (!token) return null;
   const parts = token.split("|");
-  if (parts.length !== 3) return null;
-  const [phone, iat, sig] = parts;
+  if (parts.length !== 4) return null;
+  const [phone, rid, iat, sig] = parts;
   if (!/^\d{11}$/.test(phone)) return null;
 
   const expected = createHmac("sha256", SECRET)
-    .update(`${phone}|${iat}`)
+    .update(`${phone}|${rid}|${iat}`)
     .digest("base64url");
   let a: Buffer, b: Buffer;
   try {
@@ -46,7 +60,7 @@ export function verifyToken(token: string | null | undefined): string | null {
   const issued = parseInt(iat, 36);
   if (Number.isNaN(issued)) return null;
   if (Date.now() - issued > TTL_MS) return null;
-  return phone;
+  return { phone, recId: rid || null };
 }
 
 /** Pull the Bearer token from a request (authorization header or ?token=). */
@@ -64,9 +78,19 @@ function bearerToken(request: Request): string | null {
  * phone if authorized, otherwise null.
  */
 export function authedPhone(request: Request, requestedPhone: string | null): string | null {
+  const ident = authedIdentity(request, requestedPhone);
+  return ident ? ident.phone : null;
+}
+
+/**
+ * Same as `authedPhone` but also returns the registration record id the
+ * session is pinned to (when the portal login picked one out of several
+ * records sharing the phone).
+ */
+export function authedIdentity(request: Request, requestedPhone: string | null): PortalIdentity | null {
   if (!requestedPhone || !/^\d{11}$/.test(requestedPhone)) return null;
-  const phone = verifyToken(bearerToken(request));
-  if (phone !== requestedPhone) return null;
-  return phone;
+  const ident = verifyToken(bearerToken(request));
+  if (!ident || ident.phone !== requestedPhone) return null;
+  return ident;
 }
 

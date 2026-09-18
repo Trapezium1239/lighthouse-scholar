@@ -3,6 +3,8 @@ import { useState, useEffect, useCallback, useMemo, type CSSProperties } from "r
 import { getAuthHeaders } from "@/lib/api";
 
 interface TranscriptRow {
+  id: string;
+  serial: string;
   phone: string;
   name: string;
   courseTitle: string;
@@ -23,6 +25,7 @@ export function TranscriptsTab() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [statusFilter, setStatusFilter] = useState("");
+  const [yearFilter, setYearFilter] = useState("");
 
   const fetchRows = useCallback(async () => {
     setLoading(true);
@@ -31,6 +34,8 @@ export function TranscriptsTab() {
       if (res.ok) {
         const j = await res.json();
         const mapped = (j.transcripts || []).map((t: any) => ({
+          id: t.phone + "|" + (t.courseTitle || "") + "|" + (t.year || ""),
+          serial: t.serial || "",
           phone: t.phone,
           name: t.name,
           courseTitle: t.courseTitle,
@@ -85,10 +90,18 @@ export function TranscriptsTab() {
     return rows.filter((r) => {
       if (statusFilter === "released" && !r.released) return false;
       if (statusFilter === "draft" && r.released) return false;
+      if (yearFilter && r.year !== yearFilter) return false;
       if (!q) return true;
-      return r.name.toLowerCase().includes(q) || r.phone.includes(q);
+      return (
+        r.name.toLowerCase().includes(q) ||
+        r.phone.includes(q) ||
+        (r.serial || "").toLowerCase().includes(q)
+      );
     });
-  }, [rows, search, statusFilter]);
+  }, [rows, search, statusFilter, yearFilter]);
+
+  // Years present in the data (2023 → 2026), for the session filter.
+  const years = Array.from(new Set(rows.map((r) => String(r.year || "")).filter(Boolean))).sort();
 
   const releasedCount = rows.filter((r) => r.released).length;
   const gradeColor = (g: string) => {
@@ -159,6 +172,12 @@ export function TranscriptsTab() {
           <option value="released">Released</option>
           <option value="draft">Not Released</option>
         </select>
+        <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} style={{ padding: "8px 12px", border: "1.5px solid #e5e7eb", borderRadius: 8, fontSize: "0.85rem" }}>
+          <option value="">All years</option>
+          {years.map((y) => (
+            <option key={y} value={y}>{y}</option>
+          ))}
+        </select>
       </div>
 
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, overflow: "hidden" }}>
@@ -173,6 +192,7 @@ export function TranscriptsTab() {
                   }} />
                 </th>
                 <th style={thStyle}>Student</th>
+                <th style={thStyle}>Serial</th>
                 <th style={thStyle}>Course</th>
                 <th style={thStyle}>Session</th>
                 <th style={thStyle}>Subjects</th>
@@ -184,14 +204,14 @@ export function TranscriptsTab() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={9} style={{ padding: 24, textAlign: "center", color: "#6b7280" }}>Loading…</td></tr>
+                <tr><td colSpan={10} style={{ padding: 24, textAlign: "center", color: "#6b7280" }}>Loading…</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={9} style={{ padding: 24, textAlign: "center", color: "#9ca3af" }}>No students match.</td></tr>
+                <tr><td colSpan={10} style={{ padding: 24, textAlign: "center", color: "#9ca3af" }}>No students match.</td></tr>
               ) : filtered.map((r) => {
                 const gc = gradeColor(r.grade);
                 const isSelected = selected.has(r.phone);
                 return (
-                  <tr key={r.phone} style={{ borderTop: "1px solid #f3f4f6", background: isSelected ? "#f8fafc" : "#fff" }}>
+                  <tr key={r.id} style={{ borderTop: "1px solid #f3f4f6", background: isSelected ? "#f8fafc" : "#fff" }}>
                     <td style={{ padding: "10px 12px" }}>
                       <input type="checkbox" checked={isSelected} onChange={() => toggle(r.phone)} />
                     </td>
@@ -199,6 +219,7 @@ export function TranscriptsTab() {
                       <div style={{ fontWeight: 700, color: "#0B192C" }}>{r.name}</div>
                       <div style={{ fontSize: "0.72rem", color: "#9ca3af", fontFamily: "monospace" }}>{r.phone}</div>
                     </td>
+                    <td style={{ padding: "10px 12px", fontFamily: "monospace", fontWeight: 700, color: "#0B192C" }}>{r.serial || "—"}</td>
                     <td style={{ padding: "10px 12px" }}>{r.class || r.courseTitle}</td>
                     <td style={{ padding: "10px 12px", color: "#64748b" }}>{r.year}</td>
                     <td style={{ padding: "10px 12px", textAlign: "center", color: "#64748b" }}>{r.subjectCount}</td>

@@ -19,7 +19,7 @@ export default function HomePage() {
             preload="auto"
             aria-hidden="true"
           >
-            <source src="/lighthouse-hero-clean.mp4" type="video/mp4" />
+            <source src="/lighthouse-hero.mp4" type="video/mp4" />
           </video>
 
           {/* Film-grain texture — keeps the clean video from looking flat/cheap */}

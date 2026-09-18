@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
-import { computeTranscript, scoresFromSimpleStore } from "@/lib/transcript";
+import { computeTranscript, scoresFromSimpleStore, derivePositions } from "@/lib/transcript";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,8 @@ export async function GET(request: NextRequest) {
         computeTranscript(r, i, !!r.transcriptReleased, r.transcriptReleasedAt || null, scoresFromSimpleStore(r, simple))
       )
     );
+    // Rank every class + year so the POSITION line fills itself in.
+    derivePositions(transcripts.map((t, i) => ({ transcript: t, manual: all[i]?.position ?? null })));
     return NextResponse.json({ count: transcripts.length, transcripts });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

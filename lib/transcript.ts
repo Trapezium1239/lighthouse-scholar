@@ -1,6 +1,6 @@
-import { calcPercentage, calcTotalEarned } from "./scores";
-import { getCourseConfig } from "./classConfig";
+import { getConfigFor } from "./classConfig";
 import { calculateGrade } from "./grading";
+import { recordSerial } from "./serial";
 
 export interface TranscriptSubjectRow {
   name: string;
@@ -19,6 +19,7 @@ interface TranscriptRowGroup {
 }
 
 export interface StudentTranscript {
+  serial: string;           // e.g. "LHS-0007" (empty until assigned)
   phone: string;
   name: string;
   surname: string;
@@ -96,7 +97,10 @@ export async function computeTranscript(
   scoresOverride?: Record<string, Record<string, number>>
 ): Promise<StudentTranscript> {
   const course = student.course || student.track || "Basic Class";
-  const config = await getCourseConfig(course);
+  // 2024 / 2025 Master & Professional records carry no preset scoring pattern
+  // (getConfigFor returns null) — only the subjects staff actually recorded are
+  // rendered. Basic Class keeps its full breakdown in every year.
+  const config = await getConfigFor(course, student.intake);
   const scores = scoresOverride ?? (student.scores || {});
   const subjects: TranscriptSubjectRow[] = [];
 
@@ -138,14 +142,47 @@ export async function computeTranscript(
           isWPM: !isBms,
         });
       });
+  } else {
+    // Free mode (Master / Professional 2024 & 2025): render exactly the
+    // subjects that were recorded, each marked out of 100. No fabricated
+    // Cumulative / Attendance rows, no zeros dragging the average down.
+    Object.entries(scores)
+      .filter(([name, marks]) => name !== "Attendance" && !!marks && typeof marks === "object")
+      .forEach(([name, marks]) => {
+        const m = marks as Record<string, number>;
+        const hasTotal = typeof m.total === "number" && Number.isFinite(m.total);
+        const raw = hasTotal
+          ? Number(m.total)
+          : Object.values(m).reduce((s, v) => s + (Number(v) || 0), 0);
+        const earned = clamp(round2(raw), 100);
+        subjects.push({
+          name,
+          label: courseTitle(name),
+          groups: [{ label: "SCORE", earned, max: 100 }],
+          score: earned,
+          percentage: earned,
+          grade: calculateGrade(earned).grade,
+          isWPM: true,
+        });
+      });
   }
 
   const official = Number(student.resultsTotal);
+  // Only the rows actually shown count towards the cumulative, so a missing
+  // Attendance mark never pulls an official average down.
+  const markedEarned = subjects.reduce((s, row) => s + row.score, 0);
+  const markedMax = subjects.reduce(
+    (s, row) => s + row.groups.reduce((g, grp) => g + grp.max, 0),
+    0
+  );
   const cumulative = Number.isFinite(official) && official > 0
     ? Math.round(official * 10) / 10
-    : config ? Math.round(calcPercentage(config, calcTotalEarned(config, scores)) * 10) / 10 : Number(student.average || 0);
+    : markedMax > 0
+      ? Math.round((markedEarned / markedMax) * 1000) / 10
+      : Number(student.average || 0);
 
   return {
+    serial: recordSerial(student) || "",
     phone: String(student.phone || ""),
     name: [student.firstName, student.surname].filter(Boolean).join(" ") || student.name || "Student",
     surname: student.surname || "",
@@ -162,6 +199,41 @@ export async function computeTranscript(
     released,
     releasedAt,
   };
+}
+
+/**
+ * Fill in the POSITION line on transcripts by ranking the cumulative result
+ * within the same class + year. A position an admin typed by hand
+ * (`student.position`) always wins.
+ */
+export function derivePositions(
+  entries: { transcript: StudentTranscript; manual?: number | string | null }[]
+): void {
+  const buckets = new Map<string, { t: StudentTranscript; manual: number | null }[]>();
+
+  for (const entry of entries) {
+    const key = `${entry.transcript.class}|${entry.transcript.year}`;
+    const manual = Number(entry.manual);
+    const list = buckets.get(key) || [];
+    list.push({
+      t: entry.transcript,
+      manual: Number.isFinite(manual) && manual > 0 ? manual : null,
+    });
+    buckets.set(key, list);
+  }
+
+  buckets.forEach((list) => {
+    // Only students with a real result are ranked.
+    const ranked = list
+      .filter((x) => x.manual === null && Number(x.t.cumulative) > 0)
+      .sort((a, b) => Number(b.t.cumulative) - Number(a.t.cumulative));
+    ranked.forEach((x, i) => {
+      x.t.position = i + 1;
+    });
+    for (const x of list) {
+      if (x.manual !== null) x.t.position = x.manual;
+    }
+  });
 }
 
 function clamp(v: number, max?: number): number {

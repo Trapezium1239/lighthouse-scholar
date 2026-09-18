@@ -223,12 +223,12 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         setTimeout(() => { window.location.href = "/register"; }, 400);
         return;
       }
-      // 11-digit phone → student portal (PIN required — take them to the login page)
+      // 11-digit phone → student portal (phone number is the login — no PIN)
       if (/^\d{11}$/.test(digits)) {
         try {
           localStorage.setItem("lia_portal_phone", digits);
         } catch {}
-        setChatMsg("Phone number set. Enter your 4-digit PIN to open your portal.");
+        setChatMsg("Phone number set. Opening your student portal…");
         setChatText("");
         setTimeout(() => { window.location.href = "/portal"; }, 400);
         return;

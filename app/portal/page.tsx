@@ -8,23 +8,25 @@ import { setPortalSession } from "@/lib/portalSession";
 export default function PortalLoginPage() {
   const router = useRouter();
   const [phone, setPhone] = useState("");
-  const [pin, setPin] = useState("");
-  const [confirmPin, setConfirmPin] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [needsName, setNeedsName] = useState(false);
+  const [options, setOptions] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin() {
+  /**
+   * Phone number only — no PIN. If the phone is on more than one record the
+   * API replies with `needsFirstName` and we ask for the first name.
+   */
+  async function handleLogin(e?: { preventDefault: () => void }) {
+    if (e) e.preventDefault();
     const digits = phone.replace(/\D/g, "").slice(0, 11);
     if (!/^\d{11}$/.test(digits)) {
       setError("Please enter a valid 11-digit Nigerian phone number (e.g., 08012345678).");
       return;
     }
-    if (!/^\d{4}$/.test(pin)) {
-      setError("Please enter the 4-digit PIN provided by the school.");
-      return;
-    }
-    if (pin !== confirmPin) {
-      setError("The two PIN entries do not match. Please re-enter your PIN.");
+    if (needsName && !firstName.trim()) {
+      setError("Please enter your first name so we can find your record.");
       return;
     }
     setError(null);
@@ -33,10 +35,17 @@ export default function PortalLoginPage() {
       const res = await fetch("/api/portal/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: digits, pin }),
+        body: JSON.stringify({
+          phone: digits,
+          firstName: needsName ? firstName.trim() : undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data.needsFirstName) {
+          setNeedsName(true);
+          setOptions(Array.isArray(data.options) ? data.options.filter(Boolean) : []);
+        }
         setError(data.error || "No record found. Please check your phone number and try again.");
         return;
       }
@@ -44,7 +53,7 @@ export default function PortalLoginPage() {
         setPortalSession(data.token, digits);
       }
       router.push("/portal/dashboard");
-    } catch (e: any) {
+    } catch {
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
@@ -92,42 +101,30 @@ export default function PortalLoginPage() {
               />
               <p className="text-xs text-gray-400 mt-1">{phone.length}/11 digits — enter the phone number you registered with.</p>
 
-              <label className="block text-sm font-medium text-gray-700 mt-4">4-Digit PIN</label>
-              <input
-                value={pin}
-                onChange={(e) => {
-                  setPin(e.target.value.replace(/\D/g, "").slice(0, 4));
-                  if (error) setError(null);
-                }}
-                inputMode="numeric"
-                maxLength={4}
-                type="password"
-                placeholder="••••"
-                className={`mt-1 w-full px-4 py-3 border rounded-xl bg-white focus:outline-none focus:ring-2 ${
-                  error ? "border-red-400 focus:ring-red-300" : "border-gray-300 focus:ring-primary/30"
-                }`}
-              />
-              <p className="text-xs text-gray-400 mt-1">Enter the 4-digit PIN provided by the school.</p>
-
-              <label className="block text-sm font-medium text-gray-700 mt-4">Confirm PIN</label>
-              <input
-                value={confirmPin}
-                onChange={(e) => {
-                  setConfirmPin(e.target.value.replace(/\D/g, "").slice(0, 4));
-                  if (error) setError(null);
-                }}
-                inputMode="numeric"
-                maxLength={4}
-                type="password"
-                placeholder="••••"
-                className={`mt-1 w-full px-4 py-3 border rounded-xl bg-white focus:outline-none focus:ring-2 ${
-                  error ? "border-red-400 focus:ring-red-300" : "border-gray-300 focus:ring-primary/30"
-                }`}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleLogin();
-                }}
-              />
-              <p className="text-xs text-gray-400 mt-1">Re-enter your PIN to confirm.</p>
+              {needsName && (
+                <>
+                  <label className="block text-sm font-medium text-gray-700 mt-4">First Name</label>
+                  <input
+                    value={firstName}
+                    onChange={(e) => {
+                      setFirstName(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    autoComplete="given-name"
+                    placeholder="Your first name"
+                    className={`mt-1 w-full px-4 py-3 border rounded-xl bg-white focus:outline-none focus:ring-2 ${
+                      error ? "border-red-400 focus:ring-red-300" : "border-gray-300 focus:ring-primary/30"
+                    }`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleLogin();
+                    }}
+                  />
+                  <p className="text-xs text-gray-400 mt-1">
+                    This phone number is on more than one record — enter your first name so we open the right one.
+                    {options.length > 0 && <> Names on file: <strong>{options.join(", ")}</strong>.</>}
+                  </p>
+                </>
+              )}
 
               {error && (
                 <p className="mt-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
@@ -148,7 +145,7 @@ export default function PortalLoginPage() {
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                Protected by a 4-digit PIN — your record is private. If you don&apos;t have a PIN, ask the school to set one for you.
+                Sign in with the phone number the school has on file for you. Need it added or changed? Ask an admin.
               </div>
             </div>
           </div>

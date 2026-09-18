@@ -61,5 +61,28 @@ export async function getCourseConfig(course: string | null | undefined) {
   }
   return BUILTIN_CONFIGS[course] || null;
 }
+/** Map a course + intake to the score config used for transcripts/portal/scores. */
+export async function getConfigFor(
+  course: string | null | undefined,
+  intake: string | null | undefined,
+): Promise<CourseScoreConfig | null> {
+  if (!course) return null;
+  // Master & Professional have no preset structure for 2024/2025 batches.
+  const c = (course || "").toLowerCase();
+  const isMasterPro = c.includes("master") || c.includes("professional") || c.includes("pro ");
+  const isBlankEra = Number(intake) === 2024 || Number(intake) === 2025;
+  if (isMasterPro && isBlankEra) {
+    return null; // free mode — subjects come only from what staff enter
+  }
+  return getCourseConfig(course);
+}
+
+/** In free mode we only render the subjects actually stored for the student. */
+export function isFreeMode(course: string, intake?: string | null): boolean {
+  const c = (course || "").toLowerCase();
+  const isMasterPro = c.includes("master") || c.includes("professional") || c.includes("pro ");
+  const isBlankEra = Number(intake) === 2024 || Number(intake) === 2025;
+  return isMasterPro && isBlankEra;
+}
 
 export type { CourseScoreConfig };

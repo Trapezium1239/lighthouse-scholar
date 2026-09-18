@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { calcTotalEarned, calcPercentage, subjectEarned } from "@/lib/scores";
-import { getCourseConfig } from "@/lib/classConfig";
+import { getConfigFor } from "@/lib/classConfig";
 import { calculateGrade, gradeColor } from "@/lib/grading";
-import { authedPhone } from "@/lib/session";
+import { resolvePortalStudent } from "@/lib/portalStudent";
 import { scoresFromSimpleStore } from "@/lib/transcript";
 
 export const dynamic = "force-dynamic";
@@ -13,28 +13,77 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const phone = String(searchParams.get("phone") || "").trim();
 
-    if (!authedPhone(request, phone)) {
-      return NextResponse.json({ error: "Not authorized. Please sign in again." }, { status: 401 });
+    const found = await resolvePortalStudent(request, phone);
+    if (!found.ok) {
+      return NextResponse.json({ error: found.error }, { status: found.status });
     }
-
-    const all = (await kv.get<any[]>("registrations")) || [];
-    const student = all.find((s: any) => String(s?.phone || "").trim() === phone);
-
-    if (!student) {
-      return NextResponse.json({ error: "Student not found." }, { status: 404 });
-    }
+    const student = found.student;
 
     const course = student.course || student.track || "";
-    const config = await getCourseConfig(course);
-
-    if (!config) {
-      return NextResponse.json({ course, subjects: [], totalMax: 0, average: 0, grade: null, gpa: 0, isBasic: false });
-    }
+    // Master / Professional records for the 2024 & 2025 sets have no preset
+    // scoring pattern — only the subjects staff actually entered are shown.
+    const config = await getConfigFor(course, student.intake);
 
     // Staff-entered marks live in `simple-scores` (keyed by phone||id);
     // merge them in so the portal shows the same marks as Scores/Transcripts.
     const simple = (await kv.get<Record<string, any>>("simple-scores")) || {};
     const scores = scoresFromSimpleStore(student, simple) ?? student.scores ?? {};
+
+    if (!config) {
+      const subjects = Object.entries(scores)
+        .filter(([name]) => name !== "Attendance")
+        .map(([name, comps]) => {
+          const marks = (comps || {}) as Record<string, number>;
+          const hasTotal = typeof marks.total === "number" && Number.isFinite(marks.total);
+          const earned = hasTotal
+            ? Math.min(Math.max(marks.total, 0), 100)
+            : Math.min(
+                Object.values(marks).reduce((s, v) => s + (Number(v) || 0), 0),
+                100
+              );
+          const percentage = Math.round(earned * 100) / 100;
+          const grade = calculateGrade(percentage);
+          return {
+            name,
+            components: [{ name: "total", label: hasTotal ? "Score" : "Total", max: 100, earned: Math.round(earned * 100) / 100 }],
+            earned: Math.round(earned * 100) / 100,
+            max: 100,
+            percentage,
+            grade: grade.grade,
+            label: grade.label,
+            color: gradeColor(grade.grade),
+          };
+        });
+
+      const finalRaw = Number(student.resultsTotal);
+      const officialRank = Number.isFinite(finalRaw) && finalRaw > 0;
+      const average = officialRank
+        ? finalRaw
+        : subjects.length
+          ? Math.round((subjects.reduce((s, x) => s + x.percentage, 0) / subjects.length) * 100) / 100
+          : 0;
+      const grade = calculateGrade(average);
+
+      return NextResponse.json({
+        course,
+        subjects,
+        totalEarned: subjects.reduce((s, x) => s + x.earned, 0),
+        totalMax: subjects.length * 100,
+        average,
+        averageIsOfficial: officialRank,
+        grade: grade.grade,
+        label: grade.label,
+        gpa: grade.gpa,
+        color: gradeColor(grade.grade),
+        isBasic: false,
+        freeMode: true,
+        serial: student.serial || null,
+        position: student.position ?? null,
+        typingSpeed: student.typingSpeed || null,
+        typingAccuracy: student.typingAccuracy || null,
+      });
+    }
+
     const subjects = config.subjects.map((subject) => {
       const subjectScores = scores[subject.name] || {};
       const earned = subjectEarned(subject, subjectScores);
@@ -78,6 +127,8 @@ export async function GET(request: Request) {
       gpa: grade.gpa,
       color: gradeColor(grade.grade),
       isBasic: course === "Basic Class",
+      freeMode: false,
+      serial: student.serial || null,
       position: student.position ?? null,
       typingSpeed: student.typingSpeed || null,
       typingAccuracy: student.typingAccuracy || null,

@@ -3,6 +3,8 @@ import * as XLSX from "xlsx";
 import { kv } from "@/lib/kv";
 import { checkAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
+import { formatSerial, stampSerial, ensureIndexAtLeast } from "@/lib/serial";
+import { tryParseScoreSheet, type ScoreSheetStudent } from "@/lib/scoreSheet";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -50,8 +52,59 @@ const ALIASES: Record<string, string> = {
   "intake": "intake",
   "session": "intake",
   "year": "intake",
+  "lastname": "surname",
   "cohort": "intake",
+  "serial": "serial",
+  "sn": "serial",
+  "s/n": "serial",
+  "code": "serial",
 };
+
+/** Find an existing registration by (fuzzy) student name. */
+function findByName(all: any[], name: string): any | undefined {
+  const t = name.trim().toLowerCase();
+  if (!t) return undefined;
+  for (const s of all) {
+    const sn = [s.firstName, s.surname].filter(Boolean).join(" ").trim().toLowerCase();
+    if (sn === t || sn.includes(t)) return s;
+  }
+  for (const s of all) {
+    const sw = [s.surname, s.firstName].filter(Boolean).join(" ").trim().toLowerCase();
+    if (sw.includes(t)) return s;
+  }
+  return undefined;
+}
+
+/**
+ * Score-sheet rows carry a manual "N." number. Turn it into the shared display
+ * serial (2 → "LHS-0002") and keep the global sequence ahead of it.
+ */
+function sheetSerialValue(raw: string): string | null {
+  const digits = String(raw || "").match(/\d+/);
+  if (!digits) return null;
+  const n = Number(digits[0]);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return formatSerial(n);
+}
+
+function normCourse(raw: string | null | undefined, fallback = "Basic Class"): string {
+  const n = String(raw || "").trim().toLowerCase();
+  if (n.includes("master")) return "Master Class";
+  if (n.includes("professional") || n.includes("advanc")) return "Professional Class";
+  if (n.includes("basic")) return "Basic Class";
+  return fallback;
+}
+
+/** Accept 2023 / "2023 set" / "Set 2023"; anything else stays blank so the
+ * admin can fill the year in later. */
+function normIntake(raw: string | null | undefined): string {
+  const m = String(raw || "").match(/(19|20)\d{2}/);
+  return m ? m[0] : "";
+}
+
+function nextId(): string {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
 
 function normalizeHeader(h: string): string {
   return String(h || "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -61,6 +114,7 @@ interface ImportOptions {
   course?: string;
   intake?: string;
   rollback?: boolean;
+  mode?: "auto" | "studentlist" | "scoresheet";
 }
 
 /** Map a raw row object (headers → values) to a student record using flexible aliases. */
@@ -105,14 +159,13 @@ function mapRow(
     warnings.push(`Row ${index}: phone "${get("phone")}" is not a valid 11-digit number`);
   }
 
-  let course = get("course") || opts.course || "Basic Class";
-  // Normalise course names to known labels.
-  const norm = course.toLowerCase();
-  if (norm.includes("master") || norm.includes("pro")) course = "Master Class";
-  else if (norm.includes("professional") || norm.includes("advanc")) course = "Professional Class";
-  else course = "Basic Class";
+  // Course: an explicit per-row value wins, then the option chosen in the UI.
+  const course = normCourse(get("course") || opts.course || "", "Basic Class");
 
-  const intake = get("intake") || opts.intake || "Imported";
+  // Year: per-row value, then the option chosen in the UI. Left blank when
+  // neither is known so the admin can fill it in later.
+  const intake = normIntake(get("intake") || opts.intake || "");
+  const serial = sheetSerialValue(get("serial"));
 
   const fee = Number(get("fee")) || 0;
   let totalFee = fee;
@@ -149,6 +202,7 @@ function mapRow(
     locked: true,
     updatedAt: now,
   };
+  if (serial) rec.serial = serial;
   return { rec, warnings };
 }
 
@@ -178,6 +232,112 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The sheet is empty." }, { status: 400 });
     }
 
+    // ── Score-sheet mode detection ──────────────────────────────────────────
+    // Lighthouse score sheets carry "Module N" headers plus component columns
+    // (BMS / WORD / PPT / EXCEL / TEST / EXAM). They are auto-detected unless
+    // the caller explicitly asks for a plain student list.
+    const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" }) as any[][];
+    const mode = opts.mode || "auto";
+    const sheetStudents: ScoreSheetStudent[] | null =
+      mode === "studentlist" ? null : tryParseScoreSheet(rawRows);
+    const isScoreSheet = !!(sheetStudents && sheetStudents.length > 0);
+
+    const dryRun = String(formData.get("dryRun") || "0") === "1";
+
+    // ── Score-sheet import ──────────────────────────────────────────────────
+    // Attach marks to the matching student by name, or create the record with
+    // a blank phone (an admin adds it later — then the student can log in).
+    // The sheet's own "N." number becomes that student's serial.
+    if (isScoreSheet) {
+      const course = normCourse(opts.course || "", "Basic Class");
+      const intake = normIntake(opts.intake || "");
+      const existingAll = (await kv.get<any[]>("registrations")) || [];
+      const rowsIn = sheetStudents as ScoreSheetStudent[];
+
+      const preview = rowsIn.map((ss) => ({
+        name: ss.name,
+        sheetSerial: ss.sheetSerial || "",
+        serial: sheetSerialValue(ss.sheetSerial),
+        average: ss.average,
+        subjects: Object.keys(ss.marks).length,
+        action: findByName(existingAll, ss.name) ? "update" : "create",
+      }));
+
+      if (dryRun) {
+        return NextResponse.json({
+          dryRun: true,
+          mode: "scoresheet",
+          course,
+          intake,
+          totalRows: preview.length,
+          validCount: preview.length,
+          invalidCount: 0,
+          preview,
+        });
+      }
+
+      let attached = 0;
+      let created = 0;
+      for (const ss of rowsIn) {
+        const match = findByName(existingAll, ss.name);
+        const serial = sheetSerialValue(ss.sheetSerial);
+
+        if (match) {
+          const marks: Record<string, any> = Object.assign({}, match.scores || {});
+          for (const [subject, comps] of Object.entries(ss.marks)) marks[subject] = comps;
+          match.scores = marks;
+          if (ss.average !== null && ss.average !== undefined) match.resultsTotal = ss.average;
+          if (!match.course) match.course = course;
+          if (!match.intake && intake) match.intake = intake;
+          if (serial && !match.serial) match.serial = serial;
+          match.updatedAt = new Date().toISOString();
+          await stampSerial(match);
+          attached++;
+        } else {
+          const now = new Date().toISOString();
+          const rec: any = {
+            id: nextId(),
+            regId: "",
+            // Sheets write names in no fixed order, so the full name is kept
+            // intact — an admin can split it into surname/first name later.
+            surname: "",
+            firstName: ss.name,
+            name: ss.name,
+            phone: "",
+            email: "",
+            course,
+            track: course,
+            intake,
+            scores: ss.marks,
+            resultsTotal: ss.average ?? null,
+            totalFee: 0,
+            paidAmount: 0,
+            payments: [],
+            registrationDate: now,
+            submittedAt: now,
+            locked: true,
+            updatedAt: now,
+          };
+          if (serial) {
+            rec.serial = serial;
+            const digits = String(ss.sheetSerial).match(/\d+/);
+            if (digits) await ensureIndexAtLeast(Number(digits[0]));
+          }
+          await stampSerial(rec);
+          existingAll.push(rec);
+          created++;
+        }
+      }
+
+      await kv.set("registrations", existingAll);
+      await logEvent(
+        "students",
+        `Score-sheet import (${course}${intake ? ` ${intake}` : ""}): attached marks to ${attached} existing, created ${created} new record(s)`,
+        "admin"
+      );
+      return NextResponse.json({ ok: true, mode: "scoresheet", attached, created, course, intake, preview });
+    }
+
     // Build header map from the first row's keys.
     const headerMap: Record<string, string> = {};
     const firstRow = rows[0];
@@ -204,10 +364,10 @@ export async function POST(request: NextRequest) {
     const invalid = mapped.filter((m) => !/^\d{11}$/.test(m.rec.phone));
 
     // If the caller only wants a preview (dry run), return without saving.
-    const dryRun = String(formData.get("dryRun") || "0") === "1";
     if (dryRun) {
       return NextResponse.json({
         dryRun: true,
+        mode: "studentlist",
         headerMap,
         unknownHeaders,
         totalRows: rows.length,
@@ -218,6 +378,7 @@ export async function POST(request: NextRequest) {
           phone: m.rec.phone,
           course: m.rec.course,
           intake: m.rec.intake,
+          serial: m.rec.serial || null,
           fee: m.rec.totalFee,
           paid: m.rec.paidAmount,
         })),
@@ -242,9 +403,12 @@ export async function POST(request: NextRequest) {
         existing.gender = rec.gender || existing.gender;
         if (!existing.totalFee) existing.totalFee = rec.totalFee;
         if (!existing.paidAmount) existing.paidAmount = rec.paidAmount;
+        if (rec.serial && !existing.serial) existing.serial = rec.serial;
         existing.updatedAt = rec.updatedAt;
+        await stampSerial(existing);
         updated++;
       } else {
+        await stampSerial(rec);
         all.push(rec);
         byPhone.set(rec.phone, rec);
         added++;
