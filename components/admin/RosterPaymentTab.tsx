@@ -112,6 +112,7 @@ export function RosterPaymentTab() {
   const [payAmt, setPayAmt]     = useState<Record<string, string>>({});
   const [payRef, setPayRef]     = useState<Record<string, string>>({});
   const [saving, setSaving]     = useState<Record<string, boolean>>({});
+  const [actionLoading, setActionLoading] = useState<string | null>(null); // pull | remind
   // Unified year filter — ONE shared selection (persisted + cross-tab synced),
   // the SAME intake year drives roster, payments, attendance and scores, so every
   // tab shows the SAME students in the SAME order.
@@ -262,6 +263,84 @@ export function RosterPaymentTab() {
       showToast("Error: " + e.message);
     }
   }
+  // ─── toolbar actions ────────────────────────────────────────────────────────
+
+  async function pullRegistrations() {
+    setActionLoading("pull");
+    try {
+      // Step 1: sync Google Forms → KV (if a form is configured)
+      const syncRes = await fetch("/api/admin/google-forms/sync", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ id: "default", dryRun: false }),
+      });
+      const syncJson = await syncRes.json();
+      const syncMsg = syncRes.ok
+        ? `Forms sync: ${syncJson.summary?.matched ?? "—"} matched, ${syncJson.summary?.written ?? "—"} written.`
+        : (syncJson.error || "Forms sync skipped (no form configured).");
+
+      // Step 2: import the freshly-synced rows into the roster
+      const importRes = await fetch("/api/admin/import-students", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ mode: "scoresheet", intake: yearFilter === "all" ? undefined : yearFilter }),
+      });
+      const importJson = await importRes.json();
+      if (!importRes.ok) throw new Error(importJson.error || "Import failed");
+
+      const added = importJson.added ?? 0;
+      const updated = importJson.updated ?? 0;
+      const skipped = importJson.skipped ?? 0;
+      const total = added + updated + skipped;
+      showToast(`Pulled ${total} registration(s): ${added} new, ${updated} updated, ${skipped} skipped. ${syncMsg}`);
+      load();
+    } catch (e: any) {
+      showToast("Pull failed: " + e.message);
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
+  async function exportCsv() {
+    // Export the SAME filtered list the user is looking at (honours the year filter).
+    const params = new URLSearchParams();
+    if (yearFilter !== "all") params.set("intake", yearFilter);
+    const url = "/api/admin/export/students?" + params.toString();
+    const res = await fetch(url, { headers: getAuthHeaders(), cache: "no-store" });
+    if (!res.ok) {
+      const j = await res.json();
+      showToast("Export failed: " + (j.error || ""));
+      return;
+    }
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = blob.type.startsWith("text/csv") ? `students-${yearFilter !== "all" ? yearFilter : "all"}.csv` : "students.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast(`Exported ${visibleStudents.length} student(s).`);
+  }
+
+  async function remindDebtors() {
+    // Only students in the currently selected year, matching the roster filter.
+    setActionLoading("remind");
+    try {
+      const res = await fetch("/api/admin/reminders", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ intake: yearFilter !== "all" ? yearFilter : undefined }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Reminder failed");
+      showToast(`Reminder sent to ${j.sent} student(s) with outstanding balances${j.errors ? ` (${j.errors} failed)` : ""}.`);
+    } catch (e: any) {
+      showToast("Reminder failed: " + e.message);
+    } finally {
+      setActionLoading(null);
+    }
+  }
+
+
 
   // ─── render ───────────────────────────────────────────────────────────────
   // The SAME intake year drives every Records tab (roster, attendance, scores)
@@ -289,6 +368,24 @@ export function RosterPaymentTab() {
             style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: "#0B192C", color: "#fff", fontSize: ".8rem", fontWeight: 700, cursor: "pointer" }}>
             + Add Student
           </button>
+            <button
+              onClick={pullRegistrations}
+              disabled={actionLoading === "pull"}
+              style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: actionLoading === "pull" ? "default" : "pointer", opacity: actionLoading === "pull" ? 0.6 : 1, color: "#0B192C" }}>
+              {actionLoading === "pull" ? "⟳ Syncing..." : "▼ Pull Registrations"}
+            </button>
+            <button
+              onClick={exportCsv}
+              disabled={visibleStudents.length === 0 || actionLoading === "export"}
+              style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: visibleStudents.length === 0 ? "default" : "pointer", opacity: visibleStudents.length === 0 ? 0.4 : 1, color: "#0B192C" }}>
+              ⬇ Export CSV
+            </button>
+            <button
+              onClick={remindDebtors}
+              disabled={actionLoading === "remind"}
+              style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: actionLoading === "remind" ? "default" : "pointer", opacity: actionLoading === "remind" ? 0.6 : 1, color: "#0B192C" }}>
+              {actionLoading === "remind" ? "⟳ Sending..." : "￼ Remind Debtors"}
+            </button>
         </div>
       </div>
 

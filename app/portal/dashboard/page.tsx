@@ -57,11 +57,22 @@ const CARDS = [
       </svg>
     ),
   },
+  {
+    href: "/portal/assignments",
+    title: "Assignments",
+    description: "View and submit your class assignments.",
+    icon: (
+      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+    ),
+  },
 ];
 
 export default function PortalDashboardPage() {
   const router = useRouter();
   const [student, setStudent] = useState<any>(null);
+  const [assignments, setAssignments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,23 +85,27 @@ export default function PortalDashboardPage() {
       router.replace("/portal/login");
       return;
     }
-    fetch(`/api/portal/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone, token: getPortalToken() }),
-      cache: "no-store",
-    })
+    fetch(`/api/portal/data?phone=${encodeURIComponent(phone)}&token=${encodeURIComponent(getPortalToken() || "")}`, { cache: "no-store" })
       .then(async (res) => {
         const data = await res.json();
-        if (res.status === 401) {
-          clearPortalSession();
-          router.replace("/portal/login");
-          throw new Error("Session expired. Please sign in again.");
+        if (!res.ok || !data.ok) {
+          if (res.status === 401) {
+            clearPortalSession();
+            router.replace("/portal/login");
+          }
+          setError(data.error || "Could not load your record.");
+          return;
         }
-        if (!res.ok) throw new Error(data.error || "Not found");
-        return data;
+        setStudent(data);
+        return fetch(`/api/portal/assignments?phone=${encodeURIComponent(phone)}`, { cache: "no-store" });
       })
-      .then((data) => setStudent(data.student))
+      .then((assignRes) => {
+        if (assignRes && assignRes.ok) return assignRes.json();
+        return null;
+      })
+      .then((assignData) => {
+        if (assignData) setAssignments(assignData.assignments || []);
+      })
       .catch((e: any) => setError(e.message || "Could not load your record."))
       .finally(() => setLoading(false));
   }, [router]);
@@ -149,13 +164,50 @@ export default function PortalDashboardPage() {
                         ? `Current average: ${student.average}%${student.grade?.grade ? ` (Grade ${student.grade.grade})` : ""}`
                         : "Your academic record is ready to view."}
                     </p>
-                  </div>
+
+                  {/* Quick stats */}
+                  {student.attendance && (
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {student.outstanding !== undefined && student.outstanding > 0 && (
+                        <div className="flex-1 min-w-[140px] bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+                          <p className="text-xs font-semibold text-red-700 uppercase tracking-wide">Balance</p>
+                          <p className="text-lg font-extrabold text-red-800 mt-1">
+                            ₥{String(student.outstanding || 0).replace(/\D/g, "")}
+                          </p>
+                          <p className="text-xs text-red-600 mt-0.5">
+                            of ₥{String(student.totalFee || 0).replace(/\D/g, "")}
+                          </p>
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-[140px] bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+                        <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide">Attendance</p>
+                        <p className="text-lg font-extrabold text-amber-800 mt-1">
+                          {student.attendance.percent}%
+                        </p>
+                        <p className="text-xs text-amber-600 mt-0.5">
+                          {student.attendance.present} of {student.attendance.expected} sessions
+                        </p>
+                      </div>
+                      {assignments.length > 0 && (
+                        <div className="flex-1 min-w-[140px] bg-blue-50 border border-blue-200 rounded-xl px-4 py-3">
+                          <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide">Active Assignments</p>
+                          <p className="text-lg font-extrabold text-blue-800 mt-1">
+                            {assignments.filter((a) => a.status === "pending").length}
+                          </p>
+                          <p className="text-xs text-blue-600 mt-0.5">
+                            awaiting your submission
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <button
                     onClick={signOut}
                     className="shrink-0 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition-colors text-sm"
                   >
                     Sign Out
                   </button>
+                </div>
                 </div>
               </div>
 

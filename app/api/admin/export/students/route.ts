@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
     const status = searchParams.get("status") || "";
+    const intake = searchParams.get("intake") || "";
     let students = await kv.get<any[]>("registrations") || [];
     if (search) {
       const q = search.toLowerCase();
@@ -23,10 +24,13 @@ export async function GET(request: NextRequest) {
     if (status) {
       students = students.filter(s => status === "locked" ? s.locked : !s.locked);
     }
+    if (intake) {
+      students = students.filter(s => String(s.intake || "") === intake);
+    }
     const esc = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const header = "Reg ID,Surname,First Name,Track,Phone,Date,Status\n";
+    const header = "Reg ID,Surname,First Name,Class,Intake,Phone,Total Fee,Paid,Outstanding,Date,Status\n";
     const rows = students.map(s =>
-      `${esc(s.regId || s.id)},${esc(s.surname)},${esc(s.firstName)},${esc(s.track || s.course)},${esc(s.phone)},${esc(s.submittedAt)},${esc(s.locked ? "Locked" : "Pending")}`
+      `${esc(s.regId || s.id)},${esc(s.surname)},${esc(s.firstName)},${esc(s.course || s.track || "")},${esc(s.intake || "")},${esc(s.phone)},${esc(s.totalFee ?? s.fee ?? 0)},${esc(s.paidAmount ?? 0)},${esc(Math.max(0, (s.totalFee ?? s.fee ?? 0) - (s.paidAmount ?? 0)))},${esc(s.submittedAt)},${esc(s.locked ? "Locked" : "Pending")}`
     ).join("\n");
     return new NextResponse(header + rows, {
       headers: {

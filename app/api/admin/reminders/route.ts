@@ -41,10 +41,19 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
   try {
+    const { searchParams } = new URL(request.url);
+    const intakeFilter = String(searchParams.get("intake") || "").trim();
+    const jsonBody = await request.json().catch(() => ({}));
+    const bodyIntake = String(jsonBody?.intake || "").trim();
+    const intake = intakeFilter || bodyIntake;
     const students = (await kv.get<any[]>("registrations")) || [];
     let sent = 0;
     let errors = 0;
-    for (const s of students) {
+    let filtered = students;
+    if (intake) {
+      filtered = students.filter(s => String(s.intake || "") === intake);
+    }
+    for (const s of filtered) {
       const payments = Array.isArray(s.payments) ? s.payments : [];
       const totalFee = Number(s.totalFee ?? s.fee ?? 0);
       const paidAmount = Number(s.paidAmount ?? payments.reduce((sum: number, p: any) => sum + (Number(p?.amount) || 0), 0));
@@ -58,8 +67,8 @@ export async function POST(request: NextRequest) {
       });
       if (ok) sent++; else errors++;
     }
-    await logEvent("payments", `Sent reminders to ${sent} student(s) with outstanding balances${errors ? ` (${errors} failed)` : ""}`, "admin");
-    return NextResponse.json({ ok: true, sent, errors });
+    await logEvent("payments", `Sent reminders to ${sent} student(s) with outstanding balances${errors ? ` (${errors} failed)` : ""}${intake ? ` (year: ${intake})` : ""}`, "admin");
+    return NextResponse.json({ ok: true, sent, errors, intake });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }
