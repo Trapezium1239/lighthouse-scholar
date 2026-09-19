@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders } from "@/lib/api";
+import { useUnifiedYear, unifiedRoster, type StudentLike } from "@/lib/students";
+import { YearFilterSelect } from "@/components/admin/YearFilterSelect";
 import { getCourseConfig } from "@/lib/scores";
 import { gradeColor, calculateGrade } from "@/lib/grading";
 
@@ -207,6 +209,9 @@ export function ScoreSheetTab() {
   const [history,    setHistory]    = useState<ScoresStore[]>([]);
   const [saving,     setSaving]     = useState<Record<string, boolean>>({});
 
+  // ONE shared year selection — identical to Roster & Payment and Attendance.
+  const [yearFilter, setYearFilter] = useUnifiedYear();
+
   // ── load ─────────────────────────────────────────────────────────────────
   const load = useCallback(async () => {
     setLoading(true);
@@ -318,6 +323,9 @@ export function ScoreSheetTab() {
     }
   }
 
+  // ── unified view: same list, same order, same year as every other tab ─────
+  const visibleStudents = unifiedRoster(students, yearFilter);
+
   // ── render ────────────────────────────────────────────────────────────────
   if (loading) {
     return <div style={{ padding: 32, color: "#6b7280", textAlign: "center" }}>Loading scores…</div>;
@@ -328,6 +336,12 @@ export function ScoreSheetTab() {
       {/* header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
         <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📊 Score Sheet</h2>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <YearFilterSelect students={students} year={yearFilter} onChange={setYearFilter} />
+          <span style={{ fontSize: ".75rem", color: "#6b7280", fontWeight: 600 }}>
+            Showing {visibleStudents.length} of {students.length}
+          </span>
+        </div>
         <button onClick={undo} disabled={history.length === 0}
           style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: history.length ? "pointer" : "default", opacity: history.length ? 1 : 0.4 }}>
           ↩ Undo
@@ -349,7 +363,7 @@ export function ScoreSheetTab() {
             </tr>
           </thead>
           <tbody>
-            {students.map((s, i) => {
+            {visibleStudents.map((s, i) => {
               const recKey  = recKeyOf(students, s);
               const entry   = scores[recKey] || { subjects: {}, attendance: 0, total: 0, grade: "F" };
               const isExp   = expanded === recKey;

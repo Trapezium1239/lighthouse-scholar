@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders } from "@/lib/api";
+import { unifiedRoster, useUnifiedYear } from "@/lib/students";
+import { YearFilterSelect } from "@/components/admin/YearFilterSelect";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -110,6 +112,12 @@ export function RosterPaymentTab() {
   const [payAmt, setPayAmt]     = useState<Record<string, string>>({});
   const [payRef, setPayRef]     = useState<Record<string, string>>({});
   const [saving, setSaving]     = useState<Record<string, boolean>>({});
+  // Unified year filter — ONE shared selection (persisted + cross-tab synced),
+  // the SAME intake year drives roster, payments, attendance and scores, so every
+  // tab shows the SAME students in the SAME order.
+  const [yearFilter, setYearFilter] = useUnifiedYear();
+  // Class is a per-tab refinement on top of the shared year choice.
+  const [courseFilter, setCourseFilter] = useState<string>("all");
 
   // ── load ──────────────────────────────────────────────────────────────────
   const load = useCallback(async () => {
@@ -256,6 +264,13 @@ export function RosterPaymentTab() {
   }
 
   // ─── render ───────────────────────────────────────────────────────────────
+  // The SAME intake year drives every Records tab (roster, attendance, scores)
+  // so students appear in the SAME order everywhere. `unifiedRoster` is the
+  // canonical filter+sort; the class dropdown is a roster-only refinement.
+  const courses = Array.from(new Set(students.map((s) => s.course).filter(Boolean))).sort();
+  const visibleStudents = unifiedRoster(students, yearFilter)
+    .filter((s) => (courseFilter === "all" ? true : s.course === courseFilter));
+
   if (loading) {
     return <div style={{ padding: 32, color: "#6b7280", textAlign: "center" }}>Loading roster…</div>;
   }
@@ -277,6 +292,26 @@ export function RosterPaymentTab() {
         </div>
       </div>
 
+      {/* unified filters - the same Year / Class choice applies to Attendance and Scores */}
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 14, padding: "12px 14px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10 }}>
+        <YearFilterSelect students={students} year={yearFilter} onChange={setYearFilter} />
+        <label style={{ fontSize: ".75rem", fontWeight: 700, color: "#475569" }}>
+          Class
+          <select
+            value={courseFilter}
+            onChange={(e) => setCourseFilter(e.target.value)}
+            style={{ display: "block", marginTop: 4, padding: "6px 10px", border: "1.5px solid #e5e7eb", borderRadius: 8, fontSize: ".82rem", background: "#fff", color: "#0B192C" }}>
+            <option value="all">All classes</option>
+            {courses.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <span style={{ fontSize: ".75rem", color: "#64748b", fontWeight: 600 }}>
+          Showing {visibleStudents.length} of {students.length}
+        </span>
+      </div>
+
       {/* table */}
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: ".82rem" }}>
@@ -288,7 +323,7 @@ export function RosterPaymentTab() {
             </tr>
           </thead>
           <tbody>
-            {students.map((s, i) => {
+            {visibleStudents.map((s, i) => {
               const balance = (s.totalFee || 0) - (s.paidAmount || 0);
               const badge   = statusBadge(s.totalFee || 0, s.paidAmount || 0);
               const isExp   = expanded === s.id;
@@ -392,8 +427,12 @@ export function RosterPaymentTab() {
         </table>
       </div>
 
-      {students.length === 0 && (
-        <p style={{ textAlign: "center", color: "#9ca3af", marginTop: 32 }}>No students found. Add one or run the seed script.</p>
+      {visibleStudents.length === 0 && (
+        <p style={{ textAlign: "center", color: "#9ca3af", marginTop: 32 }}>
+          {students.length === 0
+            ? "No students found. Add one or run the seed script."
+            : "No students match the selected Year / Class filter."}
+        </p>
       )}
 
       {/* toast */}

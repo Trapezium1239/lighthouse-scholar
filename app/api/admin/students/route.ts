@@ -12,12 +12,20 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
     const status = searchParams.get("status") || "";
+    const course = searchParams.get("course") || "";
+    const intake = searchParams.get("intake") || "";
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "20");
 
     const all = (await kv.get<any[]>("registrations")) || [];
     
     let filtered = all;
+    if (course) {
+      filtered = filtered.filter((r: any) => r.course === course);
+    }
+    if (intake) {
+      filtered = filtered.filter((r: any) => String(r.intake || "") === String(intake));
+    }
     if (search) {
       const s = search.toLowerCase();
       filtered = filtered.filter((r: any) => 

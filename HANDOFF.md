@@ -50,6 +50,45 @@ Grade scale (`lib/grading.ts`): **A** ≥70 · **B** ≥60 · **C** ≥50 · **D
 
 ---
 
+## Unified records system (latest batch — uncommitted at time of writing)
+
+There is **ONE record set**; each tab just renders a different view of it. Picking a year once
+(e.g. 2023) makes the roster/payment sheet, the attendance register and the score sheet all show
+the exact same 2023 students, in the exact same order.
+
+| File | Role |
+|---|---|
+| `lib/students.ts` | Shared `Student`/`Payment` types, `recKeyOf()` (sibling-safe record keys), `sortStudents()`, `intakeYears()`, `filterByIntake()`, `studentByKey()`, and the **shared year engine**: `setUnifiedYear()`, `useUnifiedYear()`, `unifiedRoster()` |
+| `components/admin/YearFilterSelect.tsx` | The single year dropdown — one `<select>` reused by every records tab |
+| `components/admin/RosterPaymentTab.tsx` | Roster + payments, driven by `useUnifiedYear` + `unifiedRoster` (filter state is shared, not local) |
+| `components/admin/AttendanceTrackerTab.tsx` | Attendance grid — same shared year state, same student order |
+| `components/admin/ScoreSheetTab.tsx` | Score sheet — same shared year state, same student order |
+| `app/admin/page.tsx` | Old `Students` / `Past Students` tabs REMOVED — the unified year-filtered roster replaces them |
+
+Year selection persists in `localStorage` (`YEAR_FILTER_KEY`) and is broadcast via a custom
+window event + `storage` events, so switching tabs — or another browser tab entirely — stays in
+lock-step. Start state is `"all"` to avoid hydration mismatches.
+
+### Assignments feature (same batch)
+| File | Role |
+|---|---|
+| `lib/assignments.ts` | Assignment/submission types + KV helpers (Redis key `assignments`) |
+| `app/api/admin/assignments/route.ts` + `submissions/route.ts` | Admin CRUD + grading |
+| `components/admin/AssignmentsTab.tsx` | Admin "Assignments" tab (🗒️, Records group) |
+| `app/api/portal/assignments/route.ts` + `app/portal/assignments/page.tsx` | Student view + submit |
+| `app/api/portal/data/route.ts` | One consolidated token-scoped payload: profile, scores, payments, attendance, materials |
+| `app/api/portal/materials/route.ts` + `lib/materialsTheme.ts` | Token-scoped materials + per-class theming |
+| `app/portal/materials/page.tsx` | Now calls token-scoped `/api/portal/materials` (falls back to public `/api/course-materials`) |
+
+⚠️ **KV key gotcha (fixed):** portal materials routes read the SAME key the admin route writes —
+`course_materials` (underscore). Do not "fix" it back to a hyphenated key.
+
+### Known gaps
+- Registrations submitted via the public form land in Google Sheets/Drive, not the KV `registrations`
+  roster — bring them in via `/api/admin/import-students` or the Google Forms sync route.
+
+---
+
 ## What was just shipped
 
 ### Batch 1 — commit `369e4a2`

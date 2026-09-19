@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders } from "@/lib/api";
+import { useUnifiedYear, unifiedRoster, type StudentLike } from "@/lib/students";
+import { YearFilterSelect } from "@/components/admin/YearFilterSelect";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -141,6 +143,9 @@ export function AttendanceTrackerTab() {
   const [toast, setToast]         = useState<string | null>(null);
   const [history, setHistory]     = useState<AttendanceStore[]>([]);
   const [pendingSaves, setPending] = useState<Array<{ week: string; day: string; records: Record<string, string> }>>([]);
+
+  // ONE shared year selection — identical to Roster & Payment and Scores.
+  const [yearFilter, setYearFilter] = useUnifiedYear();
 
   // ── load ─────────────────────────────────────────────────────────────────
   const load = useCallback(async () => {
@@ -302,6 +307,9 @@ export function AttendanceTrackerTab() {
     }
   }, []);
 
+  // ── unified view: same list, same order, same year as every other tab ─────
+  const visibleStudents = unifiedRoster(students, yearFilter);
+
   // ── render ────────────────────────────────────────────────────────────────
   if (loading) {
     return <div style={{ padding: 32, color: "#6b7280", textAlign: "center" }}>Loading attendance…</div>;
@@ -312,7 +320,11 @@ export function AttendanceTrackerTab() {
       {/* header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
         <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📅 Attendance — Week {numWeeks}</h2>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <YearFilterSelect students={students} year={yearFilter} onChange={setYearFilter} />
+          <span style={{ fontSize: ".75rem", color: "#6b7280", fontWeight: 600 }}>
+            Showing {visibleStudents.length} of {students.length}
+          </span>
           <button onClick={undo} disabled={history.length === 0}
             style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: history.length ? "pointer" : "default", opacity: history.length ? 1 : 0.4 }}>
             ↩ Undo
@@ -349,7 +361,7 @@ export function AttendanceTrackerTab() {
             </tr>
           </thead>
           <tbody>
-            {students.map((s, i) => {
+            {visibleStudents.map((s, i) => {
               const recKey = recKeyOf(students, s);
               const total = visibleSessions.filter((sess) => getVal(store, sess.week, sess.day, recKey) === "1").length;
               return (
@@ -380,6 +392,11 @@ export function AttendanceTrackerTab() {
 
       {students.length === 0 && (
         <p style={{ textAlign: "center", color: "#9ca3af", marginTop: 32 }}>No students found. Run the seed script first.</p>
+      )}
+      {students.length > 0 && visibleStudents.length === 0 && (
+        <p style={{ textAlign: "center", color: "#9ca3af", marginTop: 32 }}>
+          No students in {yearFilter}. Pick another year or “All years”.
+        </p>
       )}
 
       {toast && (

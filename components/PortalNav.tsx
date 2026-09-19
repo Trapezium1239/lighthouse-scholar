@@ -8,6 +8,7 @@ const PORTAL_LINKS = [
   { href: "/portal/attendance", title: "Attendance", desc: "Records and percentage" },
   { href: "/portal/transcript", title: "Transcript", desc: "Official transcript (PDF)" },
   { href: "/portal/materials", title: "Materials", desc: "Course materials for your class" },
+  { href: "/portal/assignments", title: "Assignments", desc: "Your assignments, answers and grades" },
 ];
 
 export function PortalNav({ current }: { current: string }) {

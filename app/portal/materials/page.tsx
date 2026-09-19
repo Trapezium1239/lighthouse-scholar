@@ -54,11 +54,18 @@ export default function PortalMaterials() {
       })
       .catch(() => {});
 
-    // Fetch course materials
-    fetch("/api/course-materials", { cache: "no-store" })
+    // Fetch course materials (token-scoped for this student; falls back to public list)
+    fetch(`/api/portal/materials?phone=${encodeURIComponent(p)}&token=${encodeURIComponent(getPortalToken() || "")}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         if (j?.materials) setMaterials(j.materials);
+        else {
+          return fetch("/api/course-materials", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((k) => {
+              if (k?.materials) setMaterials(k.materials);
+            });
+        }
       })
       .catch(() => {});
 

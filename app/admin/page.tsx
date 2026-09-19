@@ -3,7 +3,6 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 import { OverviewTab } from "@/components/admin/OverviewTab";
-import { StudentsTab } from "@/components/admin/StudentsTab";
 import { CodesTab } from "@/components/admin/CodesTab";
 import { TutorsTab } from "@/components/admin/TutorsTab";
 import { CoursesTab } from "@/components/admin/CoursesTab";
@@ -19,9 +18,9 @@ import { RosterPaymentTab } from "@/components/admin/RosterPaymentTab";
 import { AttendanceTrackerTab } from "@/components/admin/AttendanceTrackerTab";
 import { ScoreSheetTab } from "@/components/admin/ScoreSheetTab";
 import { TranscriptsTab } from "@/components/admin/TranscriptsTab";
-import { PastStudentsTab } from "@/components/admin/PastStudentsTab";
 import { MaterialsTab } from "@/components/admin/MaterialsTab";
 import { ContactsTab } from "@/components/admin/ContactsTab";
+import { AssignmentsTab } from "@/components/admin/AssignmentsTab";
 import { CertificatesTab } from "@/components/admin/CertificatesTab";
 import { FormsTab } from "@/components/admin/FormsTab";
 import { ShowcaseTab } from "@/components/admin/ShowcaseTab";
@@ -92,12 +91,11 @@ function AdminContent() {
     { id: "tracker", label: "Attendance", icon: "📅", group: "Records" },
     { id: "scoresheet", label: "Scores", icon: "📊", group: "Records" },
     { id: "forms", label: "Forms", icon: "📝", group: "Records" },
+    { id: "assignments", label: "Assignments", icon: "🗒️", group: "Records" },
     { id: "transcripts", label: "Transcripts", icon: "📜", group: "Records" },
     { id: "certificates", label: "Certificates", icon: "🎓", superOnly: true, group: "Records" },
     // People & access
     { id: "tutors", label: "Tutors", icon: "👨‍🏫", group: "People" },
-    { id: "students", label: "Students", icon: "👥", group: "People" },
-    { id: "past-students", label: "Past Students", icon: "🎓", group: "People" },
     { id: "codes", label: "Codes", icon: "🔑", superOnly: true, group: "People" },
     { id: "contacts", label: "Messages", icon: "✉️", group: "People" },
     // Website content
@@ -133,14 +131,12 @@ function AdminContent() {
   const renderTab = () => {
     switch (activeTab) {
       case "overview": return <OverviewTab isSuper={isSuper} onNavigate={setActiveTab} />;
-      case "students": return <StudentsTab isSuper={isSuper} />;
-      case "past-students": return <PastStudentsTab />;
-      case "codes": return isSuper ? <CodesTab /> : <OverviewTab isSuper={false} onNavigate={setActiveTab} />;
       case "tutors": return <TutorsTab isSuper={isSuper} />;
       case "roster": return <RosterPaymentTab />;
       case "tracker": return <AttendanceTrackerTab />;
       case "scoresheet": return <ScoreSheetTab />;
       case "forms": return <FormsTab />;
+      case "assignments": return <AssignmentsTab />;
       case "transcripts": return <TranscriptsTab />;
       case "certificates": return <CertificatesTab isSuper={isSuper} />;
       case "showcase": return <ShowcaseTab />;
