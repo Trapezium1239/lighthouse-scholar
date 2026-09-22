@@ -14,6 +14,8 @@ export default function TutorPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [msgOk, setMsgOk] = useState(true);
   const [course, setCourse] = useState("Basic Class");
+  const [assignedCourses, setAssignedCourses] = useState<string[]>([]);
+  const [courseLoading, setCourseLoading] = useState(false);
   const [week, setWeek] = useState("Week 1");
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
@@ -38,6 +40,16 @@ export default function TutorPage() {
     if (isTutor && tutorName) {
       setMsg(`✅ Signed in as tutor — ${tutorName}. You can upload materials.`);
       setMsgOk(true);
+      // Scope uploads to this tutor's assigned class(es).
+      setCourseLoading(true);
+      fetch("/api/tutor/scores", { headers: { Authorization: `Bearer ${tutorName}` }, cache: "no-store" })
+        .then((r) => r.json())
+        .then((j) => {
+          const courses = Array.isArray(j.courses) ? j.courses.filter((c: string) => c) : [];
+          setAssignedCourses(courses);
+          if (courses.length > 0) setCourse(courses[0]);
+        })
+        .finally(() => setCourseLoading(false));
     }
   }, [isTutor, tutorName]);
 
@@ -71,6 +83,9 @@ export default function TutorPage() {
   }
 
   async function handleUpload() {
+    if (isTutor && !assignedCourses.includes(course)) {
+      setMsg("You can only upload for the class you are assigned to. Ask the admin to assign you a course track if needed."); setMsgOk(false); return;
+    }
     if (!file) { setMsg("Choose a file first (pdf/doc/docx/ppt/pptx/txt…)."); setMsgOk(false); return; }
     const ext = (file.name.split(".").pop() || "").toLowerCase();
     const blocked = ["mp4", "mov", "avi", "mkv", "webm", "mp3", "wav", "m4a", "ogg", "flac", "aac", "wma"];
@@ -172,10 +187,30 @@ export default function TutorPage() {
       {tab === "materials" && canUpload && (
         <>
           {(msg || (isTutor && tutorName)) && <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: msgOk ? "#dcfce7" : "#fef3c7", color: msgOk ? "#166534" : "#92400e", fontSize: ".85rem" }}>{msg || `Signed in as ${tutorName}`}</div>}
+          {isTutor && !courseLoading && assignedCourses.length === 0 && (
+            <div style={{ marginTop: 16, padding: "18px", background: "#fef3c7", border: "1.5px solid #f59e0b", borderRadius: 16, color: "#92400e", fontWeight: 600, lineHeight: 1.6 }}>
+              📌 You don&apos;t have a class assigned yet, so uploading is paused for you.
+              Ask an administrator to assign your course track (Admin → Tutors) and this area will unlock for your class.
+            </div>
+          )}
           <div style={{ background: "#fff", border: "1.5px solid #e5e7eb", borderRadius: 16, padding: 16, marginTop: 16 }}>
             <h3 style={{ fontWeight: 800, color: "#0B192C" }}>Upload Material {isTutor && tutorName ? `— ${tutorName}` : ""}</h3>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 12 }}>
-              <label style={{ fontSize: ".82rem", fontWeight: 600 }}>Course *<select value={course} onChange={e => setCourse(e.target.value)} style={{ width: "100%", marginTop: 4, padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 10 }}><option>Basic Class</option><option>Master Class</option><option>Professional Class</option></select></label>
+              <label style={{ fontSize: ".82rem", fontWeight: 600 }}>Course *
+                {isTutor ? (
+                  assignedCourses.length > 1 ? (
+                    <select value={course} onChange={e => setCourse(e.target.value)} style={{ width: "100%", marginTop: 4, padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 10 }}>
+                      {assignedCourses.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  ) : (
+                    <span style={{ display: "block", marginTop: 4, padding: "10px 12px", background: "#f3f4f6", border: "1.5px solid #e5e7eb", borderRadius: 10, color: "#0B192C" }}>
+                      {courseLoading ? "Loading your class…" : course}
+                    </span>
+                  )
+                ) : (
+                  <select value={course} onChange={e => setCourse(e.target.value)} style={{ width: "100%", marginTop: 4, padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 10 }}><option>Basic Class</option><option>Master Class</option><option>Professional Class</option></select>
+                )}
+              </label>
               <label style={{ fontSize: ".82rem", fontWeight: 600 }}>Week *<select value={week} onChange={e => setWeek(e.target.value)} style={{ width: "100%", marginTop: 4, padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 10 }}>{Array.from({ length: 12 }, (_, i) => <option key={i}>Week {i + 1}</option>)}</select></label>
             </div>
             <label style={{ fontSize: ".82rem", fontWeight: 600, display: "block", marginTop: 12 }}>Title *<input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g., Intro to HTML — Week 3" style={{ width: "100%", marginTop: 4, padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 10 }} /></label>

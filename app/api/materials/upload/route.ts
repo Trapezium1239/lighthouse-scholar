@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { resolveRoleFromToken, getTutorNames } from "@/lib/auth";
+import { getTutorContext } from "@/lib/tutor";
 import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +61,18 @@ export async function POST(request: NextRequest) {
   const tutorName = String(body.tutorName || "Unknown tutor").trim();
   const course = String(body.course || "Basic Class").trim();
   const week = String(body.week || "Week 1").trim();
+
+  // Plain tutors may only upload materials to the class(es) they are assigned.
+  if (role === "tutor") {
+    const ctx = await getTutorContext(request);
+    if (!ctx.courses.includes(course)) {
+      const assigned = ctx.courses.length ? ctx.courses.join(", ") : "no class assigned yet";
+      return NextResponse.json(
+        { error: `You can only upload for your assigned class (${assigned}). Ask an admin to assign your course track.` },
+        { status: 403 }
+      );
+    }
+  }
 
   if (!fileName) return NextResponse.json({ error: "File is required." }, { status: 400 });
   if (!title) return NextResponse.json({ error: "Title is required." }, { status: 400 });
