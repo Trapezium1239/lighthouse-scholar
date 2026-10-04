@@ -31,6 +31,14 @@ const nextConfig = {
       { source: "/tutor-upload", destination: "/tutor", permanent: true },
     ];
   },
+  // Exclude client-only routes from static export
+  async exportPathMap(defaultPathMap, { dev, dir, outDir, distDir, buildId }) {
+    const paths = await defaultPathMap(dev, dir, outDir, distDir, buildId);
+    // Exclude client-only routes from static export
+    delete paths['/typing-game'];
+    delete paths['/typing-game-dashboard'];
+    return paths;
+  },
 };
 
 export default nextConfig;
