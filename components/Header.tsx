@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { href: "/resources", label: "Resources" },
   { href: "/materials", label: "Class Slides" },
   { href: "/team", label: "Team" },
+  { href: "/typing-game", label: "Typing Game" },
   { href: "/register", label: "Register" },
   { href: "/portal", label: "Student Portal" },
   { href: "/tutor", label: "Tutor" },

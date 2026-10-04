@@ -20,7 +20,7 @@ type Student = {
 export default function TutorDashboard() {
   const { isTutor, isAdmin, isSuper, tutorName, secret, superSecret, hydrated, logoutAll } = useSecretAuth();
   const router = useRouter();
-  const [tab, setTab] = useState<"scores" | "charts" | "attendance">("scores");
+  const [tab, setTab] = useState<"scores" | "charts" | "attendance" | "typing-game">("scores");
   const [auth, setAuth] = useState<string | null>(null);
   const [role, setRole] = useState<"tutor" | "staff">("tutor");
 
@@ -54,10 +54,10 @@ export default function TutorDashboard() {
           <button onClick={() => { logoutAll(); router.push("/tutor"); }} style={{ padding: "8px 14px", background: "rgba(255,255,255,0.12)", color: "#fff", borderRadius: 8, border: "none", fontSize: "0.8rem", fontWeight: 700, cursor: "pointer" }}>Sign out</button>
         </div>
         <div style={{ maxWidth: 1200, margin: "14px auto 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {(["scores", "charts", "attendance"] as const).map((t) => (
+          {(["scores", "charts", "attendance", "typing-game"] as const).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               style={{ padding: "8px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: "0.82rem", fontWeight: 700, background: tab === t ? "#fff" : "rgba(255,255,255,0.12)", color: tab === t ? "#0B192C" : "#fff" }}>
-              {t === "scores" ? "✏️ Enter & auto-calc scores" : t === "charts" ? "📈 Improvement charts" : "🗓 Attendance"}
+              {t === "scores" ? "✏️ Enter & auto-calc scores" : t === "charts" ? "📈 Improvement charts" : t === "attendance" ? "🗓 Attendance" : "🎮 Typing Game"}
             </button>
           ))}
         </div>
@@ -67,6 +67,7 @@ export default function TutorDashboard() {
         {tab === "scores" && <ScoreEntry auth={auth} />}
         {tab === "charts" && <Charts auth={auth} />}
         {tab === "attendance" && <Attendance auth={auth} />}
+        {tab === "typing-game" && <iframe src="/typing-game" style={{ width: "100%", height: "90vh", border: "none", borderRadius: "12px", boxShadow: "0 4px 24px rgba(0,0,0,0.1)" }} />}
       </main>
     </div>
   );
