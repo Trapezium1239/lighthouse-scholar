@@ -181,7 +181,7 @@ commits (`d3148ab`, `7bf4b96`, …) and pushed to `origin/main`. Keep the **conc
 
 | Priority | Item |
 |---|---|
-| Medium | **simple-scores → transcript bridge**: `lib/transcript.ts` reads `student.scores` (old key). A one-way sync from `simple-scores` → `student.scores` shape would make transcripts reflect ScoreSheetTab marks. Straightforward but untested — flag before building. |
-| Low | **Portal auth**: students log in with phone only — no password/PIN. Real security gap; needs product decision before implementing. |
-| Low | Dead exports: `ROLE_HINTS` (roles.ts:44), `positionLabel` (grading.ts:48), `clearLog` (log.ts:47), `classLabel`/`courseTitle`/`COURSE_CONFIGS` internal-only. Optional cleanup. |
-| Low | Transcript Master/Pro live smoke test: 14 seeded students include 3 Master + 2 Pro — use those once seed is run. |
+| ~~Medium~~ | ~~simple-scores → transcript bridge~~ — **already shipped & verified**: `scoresFromSimpleStore()` is wired into `app/api/admin/transcripts`, `app/api/portal/transcript`, `app/api/portal/scores`, `app/api/portal/data`. Validated via a 17-case pure-logic run of `computeTranscript` (free-mode Master/Pro with/without marks, Basic component paths, phone-vs-id key resolution, `resultsTotal` precedence) plus a live HTTP smoke test against the built app (40 students render, release→fetch→revoke round-trip, gating works). Seeded Master/Pro currently have **no entered marks**, so their 0/F is correct; add marks on the Scores tab and transcripts reflect them. |
+| Low | **Portal auth**: leave **phone-only login** for now — owner decision on 2026-10-06 (optional per-student PIN is the recommended future path if this is revisited). |
+| ~~Low~~ | ~~Dead exports~~ — already removed in earlier commits (`ROLE_HINTS`/`positionLabel`/`clearLog` gone; `classLabel`/`courseTitle`/`COURSE_CONFIGS` are internal-only). |
+| Low | Stray `total` note: `lib/transcript.ts` shows a stored per-subject `total` as a single SCORE row even if components also exist (Google Forms sync writes totals; imports write components — the two never mix). Documented behavior, not a bug. |
