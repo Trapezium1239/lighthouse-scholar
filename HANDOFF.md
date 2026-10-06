@@ -91,6 +91,18 @@ lock-step. Start state is `"all"` to avoid hydration mismatches.
 
 ## What was just shipped
 
+### Batch 3 — commit `bd49945`
+- `app/page.tsx` was converted to a `'use client'` page but left with broken JSX nesting (a missing
+  `</div>` before the "How it works" `</section>`, an extra trailing `</div>`, and a dropped `<Footer />`),
+  which made `next build` fail with a confusing SWC `Unexpected token div` error. Nesting repaired and
+  `<Footer />` restored. Verified with `next build`, `tsc --noEmit`, `next lint`, and a `next start`
+  smoke test (200, hero/quick-links/footer present).
+- `next.config.mjs`: removed the dead `exportPathMap` (no `output: 'export'`; the typing-game routes
+  render fine as static `○`).
+- `tests/typing-game.spec.ts`: fixed `window.__TEST_TELEMETRY_QUEUE` type errors (cast + `?? 0`).
+- Removed debug scratch routes (`app/test-*.tsx`, `app/minimal-test.tsx`) and one-off scripts
+  (`fix-*.js`, `write-page.js`, `add-react-import.js`).
+
 ### Batch 1 — commit `369e4a2`
 - `lib/transcript.ts`: fixed hardcoded `test/exam/component1/2/3` — now iterates `subject.components` dynamically so Master/Pro Cumulative no longer shows 0/F. Includes subject-level-total fallback + `round2()` rounding. Verified with 9-case logic test.
 - Certificates: new `app/api/admin/certificates/route.ts` + `CertificatesTab.tsx`, fixes permanently-broken `/verify`.
@@ -135,26 +147,13 @@ Attendance & score records are keyed by **`student.phone || student.id`** (not b
 
 ---
 
-## Git blocker ⚠️
+## Git — available now ✅
 
-`git` is **not on PATH** on this machine (not in Program Files or LOCALAPPDATA). All Batch 2 changes are uncommitted. Vercel was deployed directly via CLI.
+`git` works on this machine now. Batch 2 (roster/attendance/scores) has been committed in subsequent
+commits (`d3148ab`, `7bf4b96`, …) and pushed to `origin/main`. Keep the **concurrent-actor rule**:
+`git fetch && git rebase origin/main` before pushing.
 
-**Next actor with git:**
-```bash
-git fetch && git rebase origin/main
-# resolve any conflicts on the files listed above
-git add scripts/seed-students.cjs \
-      app/api/admin/weekly-attendance/route.ts \
-      app/api/admin/simple-scores/route.ts \
-      components/admin/RosterPaymentTab.tsx \
-      components/admin/AttendanceTrackerTab.tsx \
-      components/admin/ScoreSheetTab.tsx \
-      app/api/admin/students/route.ts \
-      app/admin/page.tsx app/tutor/page.tsx \
-      lib/auth.ts lib/api.ts HANDOFF.md
-git commit -m "feat: roster/attendance/scores — seed, weekly-attendance + simple-scores APIs, 3 tab components"
-git push -u origin main
-```
+**Latest commit:** `bd49945` — restored the homepage build (see Batch 3 below).
 
 ---
 
@@ -162,9 +161,9 @@ git push -u origin main
 
 | Check | Result |
 |---|---|
-| `npx tsc --noEmit` | ✅ exit 0 |
-| `npm run build` | ✅ Compiled successfully, all routes emitted (`/tutor` 5.83 kB) |
-| `npx next lint` | ✅ 0 errors — only pre-existing warnings (RegisterPage.tsx, MediaTab.tsx, OverviewTab.tsx — none of them touched) |
+| `npx tsc --noEmit` | ✅ exit 0 (as of `bd49945`) |
+| `npm run build` | ✅ Compiled successfully, all routes emitted (as of `bd49945`) |
+| `npx next lint` | ✅ 0 errors (page.tsx clean; only pre-existing warnings elsewhere) |
 | Seed script | ✅ **RUN** — 14 students live in Redis `registrations` (LIA-001…LIA-014). Safe to re-run (merge-on-name-key) |
 | Dev server smoke test | ⚠️ Not run (`next dev` hung at "Starting…" — env flake). Production build is the validated artifact |
 
