@@ -52,7 +52,7 @@ test.describe('The Cyber-Courier: Planet Key-Pad', () => {
     
     // Check that telemetry event was queued (would need to expose via window for testing)
     const telemetryQueued = await page.evaluate(() => {
-      return window.__TEST_TELEMETRY_QUEUE?.length > 0;
+      return ((window as unknown as { __TEST_TELEMETRY_QUEUE?: unknown[] }).__TEST_TELEMETRY_QUEUE?.length ?? 0) > 0;
     });
     // Note: This requires exposing telemetry queue for testing
     // For now, just verify no errors
