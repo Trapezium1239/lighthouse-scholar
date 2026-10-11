@@ -19,7 +19,7 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
       const secret = getAuthSecret();
       const res = await fetch("/api/admin/pages", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) setPages(await res.json());
-    } catch {}
+    } catch (err) { console.error("ContentTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -68,7 +68,7 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
         body: JSON.stringify({ isPublished: !p.isPublished }),
       });
       fetchPages();
-    } catch {}
+    } catch (err) { console.error("ContentTab load/mutation failed", err); }
   };
 
   if (editing) {

@@ -6,6 +6,7 @@ import html2canvas from 'html2canvas';
 import { exportAllData, getAllStudents } from '@/lib/typing-game/indexed-db';
 import type { StudentTypingGameRecord, GameSession, TelemetryEvent } from '@/lib/typing-game/types';
 import { GAME_CONSTANTS } from '@/lib/typing-game/constants';
+import { Icon } from '@/components/ui/icon';
 
 interface ExportPanelProps {
   studentId?: string;
@@ -232,7 +233,7 @@ export function ExportPanel({ studentId }: ExportPanelProps) {
       </div>
       
       <button style={{ ...styles.exportBtn, opacity: exporting ? 0.7 : 1 }} onClick={handleExport} disabled={exporting || !selectedStudentId}>
-        {exporting ? '⏳ Exporting...' : '📥 Export'}
+        {exporting ? (<><Icon name="stopwatch" className="mr-2" />Exporting...</>) : (<><Icon name="download" className="mr-2" />Export</>)}
       </button>
       
       {message && (
@@ -265,8 +266,8 @@ const styles: Record<string, React.CSSProperties> = {
   checkbox: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, color: '#ccc' },
   checkboxInput: { accentColor: '#00D4FF', width: 16, height: 16 },
   exportBtn: { 
-    width: '100%', padding: '16px', background: 'linear-gradient(90deg, #00D4FF, #FFD700)', 
-    border: 'none', borderRadius: 12, color: '#0B192C', fontSize: 16, fontWeight: 800, 
+    width: '100%', padding: '16px', background: '#1F2937', 
+    border: 'none', borderRadius: 12, color: '#fff', fontSize: 16, fontWeight: 800, 
     cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.1em',
     transition: 'opacity 0.2s',
   },

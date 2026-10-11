@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { getAuthSecret, getAuthHeaders } from "@/lib/api";
 import { COURSE_NAMES } from "@/lib/classConfig";
+import { Icon } from "@/components/ui/icon";
 
 const EMPTY = { course: "", subjects: [], totalMax: 0 };
 
@@ -21,7 +22,7 @@ export function ScoringPatterns() {
         const j = await res.json();
         setConfigs(j.configs || {});
       }
-    } catch {}
+    } catch (err) { console.error("ScoringPatterns load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -120,7 +121,7 @@ export function ScoringPatterns() {
 
   return (
     <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px", marginBottom: "16px" }}>
-      <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "6px" }}>📐 Scoring Patterns (Calculator)</h3>
+      <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "6px" }}><Icon name="layerGroup" className="mr-2" />Scoring Patterns (Calculator)</h3>
       <p style={{ fontSize: "0.78rem", color: "#6b7280", marginBottom: "12px" }}>
         Define the subjects and mark weights (parts) for each class. Totals, percentages, grades and
         tutor portal calculations update instantly when you save.
@@ -133,7 +134,7 @@ export function ScoringPatterns() {
           {COURSE_NAMES.map((course) => {
             const cfg = drafts[course];
             return (
-              <div key={course} style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px" }}>
+              <div key={course} style={{ border: "1px solid #e2e8f0", padding: "14px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
                   <strong style={{ color: "#0B192C", fontSize: "0.95rem" }}>{course}</strong>
                   <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
@@ -146,7 +147,7 @@ export function ScoringPatterns() {
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                       <input value={subject.name} onChange={(e) => renameSubject(course, si, e.target.value)} style={{ flex: 1, minWidth: "160px", padding: "6px 8px", border: "1px solid #e5e7eb", borderRadius: "6px", fontSize: "0.82rem", fontWeight: 600 }} />
                       <button onClick={() => addComponent(course, si)} style={{ padding: "4px 8px", background: "#dbeafe", color: "#1e40af", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600, border: "none" }}>+ Part</button>
-                      <button onClick={() => removeSubject(course, si)} style={{ padding: "4px 8px", background: "#fee2e2", color: "#991b1b", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600, border: "none" }}>✕ Subject</button>
+                      <button onClick={() => removeSubject(course, si)} style={{ padding: "4px 8px", background: "#fee2e2", color: "#991b1b", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600, border: "none" }}><Icon name="xmark" className="mr-2" />Subject</button>
                     </div>
                     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "8px" }}>
                       {subject.components.map((c: any, ci: number) => (
@@ -154,7 +155,7 @@ export function ScoringPatterns() {
                           <input value={c.label || ""} onChange={(e) => setComponent(course, si, ci, "label", e.target.value)} placeholder="Label" style={{ width: 70, padding: "4px 6px", border: "none", fontSize: "0.75rem" }} />
                           <input value={c.max} type="number" min={1} onChange={(e) => setComponent(course, si, ci, "max", Number(e.target.value))} style={{ width: 56, padding: "4px 6px", border: "1px solid #e5e7eb", borderRadius: 6, fontSize: "0.75rem", textAlign: "center" }} />
                           <span style={{ fontSize: "0.7rem", color: "#9ca3af", fontFamily: "monospace", width: 90 }}>{c.name}</span>
-                          <button onClick={() => removeComponent(course, si, ci)} style={{ border: "none", background: "transparent", color: "#ef4444", fontWeight: 700, cursor: "pointer" }}>✕</button>
+                          <button onClick={() => removeComponent(course, si, ci)} style={{ border: "none", background: "transparent", color: "#ef4444", fontWeight: 700, cursor: "pointer" }}><Icon name="xmark" /></button>
                         </div>
                       ))}
                     </div>

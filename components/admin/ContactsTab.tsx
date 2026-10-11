@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { getAuthHeaders } from "@/lib/api";
+import { Icon } from "@/components/ui/icon";
 
 interface Submission {
   id: string;
@@ -25,7 +26,7 @@ export function ContactsTab() {
         const j = await res.json();
         setItems(j.submissions || []);
       }
-    } catch {}
+    } catch (err) { console.error("ContactsTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -40,7 +41,7 @@ export function ContactsTab() {
         setMsg("Message deleted");
         setTimeout(() => setMsg(null), 2000);
       }
-    } catch {}
+    } catch (err) { console.error("ContactsTab load/mutation failed", err); setMsg("Failed to delete message"); }
   };
 
   const filtered = useMemo(() => {
@@ -57,7 +58,7 @@ export function ContactsTab() {
   return (
     <div style={{ padding: "24px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
-        <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}>📬 Contact Messages ({items.length})</h2>
+        <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}><Icon name="envelope" className="mr-2" />Contact Messages ({items.length})</h2>
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}

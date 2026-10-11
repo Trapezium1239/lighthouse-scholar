@@ -19,7 +19,7 @@ export default function PortalPaymentsPage() {
     let phone: string | null = null;
     try {
       phone = localStorage.getItem(PHONE_KEY);
-    } catch {}
+    } catch (err) { console.warn("PortalPaymentsPage failed to read phone", err); }
     if (!phone) {
       router.replace("/portal");
       return;
@@ -61,7 +61,7 @@ export default function PortalPaymentsPage() {
 
           {!loading && !error && data && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
-              <div className="h-1.5 bg-primary" style={{ background: "linear-gradient(90deg,#0B192C,#C9A227)" }} />
+              <div className="h-1.5 bg-primary" />
               <div className="p-6">
                 <h1 className="text-2xl font-extrabold" style={{ color: "#0B192C" }}>My Payments</h1>
                 <p className="text-sm text-gray-500 mt-1">Fee balance and payment history.</p>
@@ -89,7 +89,7 @@ export default function PortalPaymentsPage() {
                     <span>{data.percent}%</span>
                   </div>
                   <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full" style={{ width: `${data.percent}%`, background: "linear-gradient(90deg,#0B192C,#C9A227)" }} />
+                    <div className="h-full rounded-full" style={{ width: `${data.percent}%`, background: "#0B192C" }} />
                   </div>
                 </div>
 

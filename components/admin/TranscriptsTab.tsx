@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback, useMemo, type CSSProperties } from "react";
 import { getAuthHeaders } from "@/lib/api";
+import { Icon } from "@/components/ui/icon";
 
 interface TranscriptRow {
   id: string;
@@ -49,7 +50,7 @@ export function TranscriptsTab() {
         }));
         setRows(mapped);
       }
-    } catch {}
+    } catch (err) { console.error("TranscriptsTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -117,7 +118,7 @@ export function TranscriptsTab() {
   return (
     <div style={{ padding: "24px" }} id="transcripts">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "12px" }}>
-        <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}>📜 Transcripts</h2>
+        <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}><Icon name="scroll" className="mr-2" />Transcripts</h2>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <button
             onClick={() => action("release", undefined, true)}

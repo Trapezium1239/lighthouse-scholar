@@ -2,6 +2,7 @@
 
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Icon, type IconName } from "@/components/ui/icon";
 import React from "react";
 import { useState } from "react";
 import styles from "./page.module.css";
@@ -156,12 +157,12 @@ export default function HomePage() {
         <section style={{ maxWidth: 800, margin: "0 auto", padding: "48px 20px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 14 }}>
             {[
-              { href: "/resources/", label: "Learning Resources", icon: "📚" },
-              { href: "/team/", label: "Meet Our Team", icon: "👥" },
-              { href: "/community/", label: "Community", icon: "💬" },
-              { href: "/showcase/", label: "Showcase", icon: "🎨" },
-              { href: "/faq/", label: "FAQ", icon: "❓" },
-              { href: "/contact/", label: "Contact Us", icon: "📞" },
+              { href: "/resources/", label: "Learning Resources", icon: "bookOpen" as IconName },
+              { href: "/team/", label: "Meet Our Team", icon: "users" as IconName },
+              { href: "/community/", label: "Community", icon: "comments" as IconName },
+              { href: "/showcase/", label: "Showcase", icon: "palette" as IconName },
+              { href: "/faq/", label: "FAQ", icon: "lightbulb" as IconName },
+              { href: "/contact/", label: "Contact Us", icon: "envelope" as IconName },
             ].map((l) => (
               <a key={l.href} href={l.href} style={{
                 display: "flex", alignItems: "center", gap: 10, padding: "14px 16px",
@@ -169,7 +170,7 @@ export default function HomePage() {
                 textDecoration: "none", color: "#0B192C", fontWeight: 600, fontSize: "0.88rem",
                 transition: "box-shadow 0.15s",
               }}>
-                <span style={{ fontSize: "1.1rem" }}>{l.icon}</span> {l.label}
+                <Icon name={l.icon} size="lg" className="text-primary" /> {l.label}
               </a>
             ))}
           </div>

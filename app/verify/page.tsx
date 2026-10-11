@@ -20,7 +20,8 @@ export default function VerifyPage() {
       const res = await fetch(`/api/verify?certId=${encodeURIComponent(certId.trim())}`);
       const data = await res.json();
       setResult(data);
-    } catch {
+    } catch (err) {
+      console.error("VerifyPage failed", err);
       setResult({ found: false });
     } finally {
       setLoading(false);

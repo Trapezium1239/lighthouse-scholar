@@ -18,7 +18,7 @@ export default function PortalLoginAlias() {
           <Link
             href={PORTAL_LOGIN}
             className="mt-6 inline-block py-3 px-8 rounded-xl text-white font-bold hover:opacity-90 transition-opacity"
-            style={{ background: "linear-gradient(90deg,#0B192C,#1a2d4a)" }}
+            style={{ background: "#0B192C" }}
           >
             Go to Student Login
           </Link>

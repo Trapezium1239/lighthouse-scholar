@@ -39,7 +39,7 @@ export function CertificatesTab({ isSuper = false }: { isSuper?: boolean }) {
         const j = await res.json();
         setCertificates(j.certificates || []);
       }
-    } catch {}
+    } catch (err) { console.error("CertificatesTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -117,7 +117,7 @@ export function CertificatesTab({ isSuper = false }: { isSuper?: boolean }) {
       const res = await fetch(`/api/admin/certificates?id=${id}`, { method: "DELETE", headers: getAuthHeaders() });
       if (res.ok) { fetchCertificates(); setMsg({ text: "Certificate revoked", ok: true }); setTimeout(() => setMsg(null), 2000); }
       else { const j = await res.json().catch(() => ({})); setMsg({ text: j.error || "Failed", ok: false }); }
-    } catch {}
+    } catch (err) { console.error("CertificatesTab load/mutation failed", err); setMsg({ text: "Revoke failed", ok: false }); }
   };
 
   return (

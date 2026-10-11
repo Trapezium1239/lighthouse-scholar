@@ -70,7 +70,7 @@ const btnPrimary: CSSProperties = {
   padding: "9px 18px",
   borderRadius: 9,
   border: "none",
-  background: "linear-gradient(135deg, #0B192C, #1e3a5f)",
+  background: "#0B192C",
   color: "#fff",
   fontWeight: 700,
   fontSize: ".85rem",

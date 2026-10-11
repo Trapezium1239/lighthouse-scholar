@@ -34,6 +34,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Icon } from "@/components/ui/icon";
 
 const OPERATIONS_TEAM = [
   {
@@ -430,7 +431,7 @@ const handleChatActivate = async () => {
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setChatOpen(false)}>
               <div className="bg-white rounded-2xl p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-gray-900">🔐 Staff Access</h3>
+                  <h3 className="text-lg font-bold text-gray-900"><Icon name="lock" className="mr-2" />Staff Access</h3>
                   <button onClick={() => setChatOpen(false)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
                 </div>
                 <p className="text-sm text-gray-500 mb-4">Enter your access code.</p>

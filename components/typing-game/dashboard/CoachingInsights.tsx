@@ -1,20 +1,20 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import type { CoachingInsight } from '@/lib/typing-game/types';
-import { GAME_CONSTANTS } from '@/lib/typing-game/constants';
+import { Icon, type IconName } from '@/components/ui/icon';
 
 interface CoachingInsightsProps {
   insights: CoachingInsight[];
   onDrillStart?: (drill: CoachingInsight['actionableDrill']) => void;
 }
 
-const TYPE_ICONS = {
-  strength: '💪',
-  weakness: '⚠️',
-  pattern: '📊',
-  milestone: '🏆',
-  recommendation: '💡',
+const TYPE_ICONS: Record<CoachingInsight['type'], IconName> = {
+  strength: 'dumbbell',
+  weakness: 'triangleExclamation',
+  pattern: 'chart',
+  milestone: 'trophy',
+  recommendation: 'lightbulb',
 };
 
 const TYPE_COLORS = {
@@ -34,7 +34,7 @@ export function CoachingInsights({ insights, onDrillStart }: CoachingInsightsPro
   if (visibleInsights.length === 0) {
     return (
       <div style={styles.emptyState}>
-        <div style={styles.emptyIcon}>✨</div>
+        <div style={styles.emptyIcon}><Icon name="sparkles" /></div>
         <div style={styles.emptyText}>All caught up! No new insights at this time.</div>
       </div>
     );
@@ -77,10 +77,9 @@ function InsightCard({ insight, isExpanded, onToggleExpand, onDismiss, onDrillSt
     <div style={{ 
       ...styles.card, 
       borderLeft: `4px solid ${color}`,
-      ...(isExpanded && { boxShadow: `0 0 24px ${color}40` }),
     }}>
       <div style={styles.cardHeader} onClick={onToggleExpand}>
-        <div style={{ ...styles.cardIcon, background: color }}>{icon}</div>
+        <div style={{ ...styles.cardIcon, background: color }}><Icon name={icon} /></div>
         <div style={styles.cardTitle}>
           <div style={{ ...styles.titleText, color }}>{insight.title}</div>
           <div style={{ ...styles.priorityBadge, background: color }}>{insight.priority.toUpperCase()}</div>
@@ -120,7 +119,7 @@ function InsightCard({ insight, isExpanded, onToggleExpand, onDismiss, onDrillSt
                 style={{ ...styles.drillBtn, background: color }}
                 onClick={() => onDrillStart?.(insight.actionableDrill!)}
               >
-                🎯 Start Drill: {insight.actionableDrill.name}
+                <Icon name="bullseye" className="mr-2" />Start Drill: {insight.actionableDrill.name}
               </button>
             )}
           </>
@@ -156,7 +155,7 @@ const styles: Record<string, React.CSSProperties> = {
     gap: 12, 
     padding: 16, 
     cursor: 'pointer',
-    background: 'rgba(0,0,0,0.2)',
+    borderBottom: '1px solid rgba(255,255,255,0.1)',
   },
   cardIcon: { width: 36, height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 },
   cardTitle: { flex: 1, display: 'flex', flexDirection: 'column', gap: 4 },

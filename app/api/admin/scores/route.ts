@@ -62,7 +62,9 @@ export async function POST(request: NextRequest) {
           });
         }
       }
-    } catch {}
+    } catch (err) {
+      console.error("Scores saved but WhatsApp notification failed:", err);
+    }
 
     return NextResponse.json({ ok: true, student: all[idx] });
   } catch (e: any) {

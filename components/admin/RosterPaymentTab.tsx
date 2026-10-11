@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders } from "@/lib/api";
 import { unifiedRoster, useUnifiedYear } from "@/lib/students";
 import { YearFilterSelect } from "@/components/admin/YearFilterSelect";
+import { Icon } from "@/components/ui/icon";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -358,11 +359,11 @@ export function RosterPaymentTab() {
     <div style={{ padding: "20px 16px" }}>
       {/* header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
-        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📋 Roster &amp; Payment</h2>
+        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}><Icon name="clipboard" className="mr-2" />Roster &amp; Payment</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button onClick={undo} disabled={history.length === 0}
             style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: history.length ? "pointer" : "default", opacity: history.length ? 1 : 0.4 }}>
-            ↩ Undo
+            <Icon name="rotate" className="mr-1" />Undo
           </button>
           <button onClick={addStudent}
             style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: "#0B192C", color: "#fff", fontSize: ".8rem", fontWeight: 700, cursor: "pointer" }}>
@@ -378,13 +379,13 @@ export function RosterPaymentTab() {
               onClick={exportCsv}
               disabled={visibleStudents.length === 0 || actionLoading === "export"}
               style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: visibleStudents.length === 0 ? "default" : "pointer", opacity: visibleStudents.length === 0 ? 0.4 : 1, color: "#0B192C" }}>
-              ⬇ Export CSV
+              <Icon name="download" className="mr-2" />Export CSV
             </button>
             <button
               onClick={remindDebtors}
               disabled={actionLoading === "remind"}
               style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: actionLoading === "remind" ? "default" : "pointer", opacity: actionLoading === "remind" ? 0.6 : 1, color: "#0B192C" }}>
-              {actionLoading === "remind" ? "⟳ Sending..." : "￼ Remind Debtors"}
+              {actionLoading === "remind" ? "⟳ Sending..." : <><Icon name="envelope" className="mr-2" />Remind Debtors</>}
             </button>
         </div>
       </div>
@@ -461,12 +462,12 @@ export function RosterPaymentTab() {
                         <button
                           onClick={() => setExpanded(isExp ? null : s.id)}
                           style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #0B192C", background: isExp ? "#0B192C" : "#fff", color: isExp ? "#fff" : "#0B192C", fontSize: ".75rem", fontWeight: 700, cursor: "pointer" }}>
-                          {isExp ? "▲" : "💳"}
+                          {isExp ? "▲" : <Icon name="moneyBill" />}
                         </button>
                         <button
                           onClick={() => deleteStudent(s.id)}
                           style={{ padding: "4px 8px", borderRadius: 6, border: "1px solid #fca5a5", background: "#fff", color: "#dc2626", fontSize: ".75rem", cursor: "pointer" }}>
-                          🗑️
+                          <Icon name="trash" />
                         </button>
                       </div>
                     </td>

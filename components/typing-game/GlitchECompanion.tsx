@@ -94,15 +94,6 @@ export function GlitchECompanion() {
     <div style={{ ...styles.container, ...(prefersReducedMotion ? {} : { animation: 'slideIn 0.3s ease-out' }) }}>
       <div style={styles.avatar}>
         <svg viewBox="0 0 64 64" style={styles.avatarSvg}>
-          <defs>
-            <filter id="glow">
-              <feGaussianBlur stdDeviation={3} result="coloredBlur"/>
-              <feMerge>
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
           <circle cx="32" cy="32" r="28" fill="rgba(0,212,255,0.1)" stroke="#00D4FF" strokeWidth="2" />
           <circle cx="32" cy="24" r="4" fill="#00D4FF" />
           <circle cx="44" cy="24" r="4" fill="#00D4FF" />
@@ -143,7 +134,6 @@ const styles: Record<string, React.CSSProperties> = {
     height: 64,
     flexShrink: 0,
     pointerEvents: 'auto',
-    filter: 'drop-shadow(0 4px 16px rgba(0,212,255,0.3))',
   },
   avatarSvg: { width: '100%', height: '100%' },
   bubble: {

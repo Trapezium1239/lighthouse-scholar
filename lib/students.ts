@@ -145,12 +145,16 @@ export function setUnifiedYear(year: string): void {
   try {
     if (!year || year === "all") localStorage.removeItem(YEAR_FILTER_KEY);
     else localStorage.setItem(YEAR_FILTER_KEY, year);
-  } catch {}
+  } catch (err) {
+    console.warn("Could not persist intake-year filter:", err);
+  }
 
   // Same-tab listeners don't receive `storage` events, so fire our own.
   try {
     window.dispatchEvent(new CustomEvent(YEAR_FILTER_EVENT, { detail: year || "all" }));
-  } catch {}
+  } catch (err) {
+    console.warn("Could not dispatch year-filter event:", err);
+  }
 }
 
 /**

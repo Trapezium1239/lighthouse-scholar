@@ -30,7 +30,7 @@ export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
       const secret = getAuthSecret();
       const res = await fetch("/api/admin/reviews", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) setReviews(await res.json());
-    } catch {}
+    } catch (err) { console.error("ReviewsTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -69,7 +69,7 @@ export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
         body: JSON.stringify({ publish: !r.isPublished }),
       });
       fetchReviews();
-    } catch {}
+    } catch (err) { console.error("ReviewsTab load/mutation failed", err); }
   };
 
   const removeReview = async (id: string) => {

@@ -7,6 +7,7 @@ import { CoachingInsights } from '@/components/typing-game/dashboard/CoachingIns
 import { SessionTimeline } from '@/components/typing-game/dashboard/SessionTimeline';
 import { ExportPanel } from '@/components/typing-game/dashboard/ExportPanel';
 import { getAllStudents, getStudentRecord, getStudentSessions } from '@/lib/typing-game/indexed-db';
+import { Icon } from '@/components/ui/icon';
 import { createEmptyHeatmap } from '@/lib/typing-game/key-map';
 import type { StudentTypingGameRecord, GameSession, KeyHeatmap } from '@/lib/typing-game/types';
 
@@ -55,7 +56,7 @@ export default function TypingGameDashboardPage() {
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <h1 style={styles.title}>🎮 Cyber-Courier Analytics Dashboard</h1>
+        <h1 style={styles.title}><Icon name="keyboard" className="mr-2" />Cyber-Courier Analytics Dashboard</h1>
         <div style={styles.studentSelect}>
           <label htmlFor="student-select" style={styles.label}>Student:</label>
           <select id="student-select" style={styles.select} value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>

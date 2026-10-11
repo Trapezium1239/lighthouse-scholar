@@ -106,13 +106,12 @@ export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }:
         {images.length > 0 ? (
           <SwipeablePhoto images={images} name={instructor.name} />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center">
+          <div className="w-full h-full bg-primary flex items-center justify-center">
             <div className="w-24 h-24 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center">
               <span className="text-2xl font-bold text-accent">{initials || "?"}</span>
             </div>
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent pointer-events-none" />
         <div className="absolute top-3 right-3">
           <Badge variant={instructor.isActive ? "success" : "warning"}>
             {instructor.isActive ? "Active" : "Inactive"}
@@ -193,7 +192,7 @@ export function InstructorCard({ instructor, isAdmin, onEdit, onDelete, onAdd }:
               className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl object-cover flex-shrink-0 mx-auto sm:mx-0"
             />
           ) : (
-            <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center flex-shrink-0 mx-auto sm:mx-0">
+            <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl bg-primary flex items-center justify-center flex-shrink-0 mx-auto sm:mx-0">
               <span className="text-2xl font-bold text-accent">{initials || "?"}</span>
             </div>
           )}

@@ -2,7 +2,7 @@
 
 import { useGameEngine } from './GameEngine';
 import { getZoneConfig } from '@/lib/typing-game/zone-config';
-import { GAME_CONSTANTS } from '@/lib/typing-game/constants';
+import { Icon } from '@/components/ui/icon';
 
 export function CyberHUD() {
   const { state, pause, toggleGhost, toggleHUD, toggleHeatmap } = useGameEngine();
@@ -38,9 +38,8 @@ export function CyberHUD() {
       <div style={styles.right}>
         <div style={styles.combo}>
           <span style={styles.comboLabel}>COMBO</span>
-          <span style={{ ...styles.comboValue, color: state.stats.combo > 10 ? '#FFD700' : '#fff' }}>
+          <span style={{ ...styles.comboValue, color: state.stats.combo > 10 ? '#C9A227' : '#fff' }}>
             {state.stats.combo}
-            {state.ddaSnapshot.grooveActive && <span style={styles.grooveIndicator} />}
           </span>
           {state.stats.maxCombo > 0 && (
             <span style={styles.maxCombo}>Best: {state.stats.maxCombo}</span>
@@ -48,18 +47,18 @@ export function CyberHUD() {
         </div>
         <div style={styles.controls}>
           <button style={styles.controlBtn} onClick={toggleGhost} title="Toggle Ghost Racer">
-            {state.showGhost ? '👻' : '👻̸'}
+            {state.showGhost ? <Icon name="ghost" /> : <span style={{ opacity: 0.4 }}><Icon name="ghost" /></span>}
           </button>
           <button style={styles.controlBtn} onClick={toggleHeatmap} title="Toggle Heatmap">
-            🔥
+            <Icon name="fire" />
           </button>
           <button style={styles.controlBtn} onClick={pause} title="Pause">
-            ⏸
+            <Icon name="pause" />
           </button>
         </div>
         {state.ddaSnapshot.coolDownActive && (
           <div style={styles.cooldownWarning}>
-            ⚠ SYSTEMS OVERHEATED - COOL DOWN ACTIVE
+            <Icon name="triangleExclamation" className="mr-1" />SYSTEMS OVERHEATED - COOL DOWN ACTIVE
           </div>
         )}
       </div>
@@ -81,14 +80,6 @@ function SolarMomentumGauge({ ddaSnapshot, stats, sessionProgress, onClick }: {
     <div style={styles.gaugeContainer} onClick={onClick} title="Click for detailed heatmap">
       <div style={styles.gaugeWrapper}>
         <svg viewBox="0 0 200 200" style={styles.gaugeSvg}>
-          <defs>
-            <linearGradient id="grooveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#00D4FF" />
-              <stop offset="50%" stopColor="#FFD700" />
-              <stop offset="100%" stopColor="#FF6B35" />
-            </linearGradient>
-          </defs>
-          
           <circle 
             cx="100" cy="100" r="85" 
             fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="12"
@@ -97,7 +88,7 @@ function SolarMomentumGauge({ ddaSnapshot, stats, sessionProgress, onClick }: {
           <circle 
             cx="100" cy="100" r="85" 
             fill="none" 
-            stroke={coolDownActive ? '#EF4444' : grooveActive ? 'url(#grooveGradient)' : '#00D4FF'}
+            stroke={coolDownActive ? '#EF4444' : grooveActive ? '#C9A227' : '#00D4FF'}
             strokeWidth="12"
             strokeDasharray={`${Math.max(0, Math.min(1, sessionProgress)) * 534} 534`}
             strokeLinecap="round"
@@ -112,7 +103,7 @@ function SolarMomentumGauge({ ddaSnapshot, stats, sessionProgress, onClick }: {
               strokeWidth="8"
               strokeDasharray={`${grooveIntensity * 534} 534`}
               strokeLinecap="round"
-              style={{ ...styles.grooveRing, animation: 'pulse 1s ease-in-out infinite' }}
+              style={{ animation: 'pulse 1s ease-in-out infinite' }}
             />
           )}
         </svg>
@@ -153,7 +144,7 @@ const styles: Record<string, React.CSSProperties> = {
   left: { display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 200 },
   zoneBadge: { display: 'flex', alignItems: 'center', gap: '8px' },
   zoneIcon: { width: 28, height: 28, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, color: '#0B192C' },
-  zoneName: { color: '#fff', fontWeight: 600, fontSize: 14, textShadow: '0 0 8px currentColor' },
+  zoneName: { color: '#fff', fontWeight: 600, fontSize: 14 },
   progressBar: { height: 4, background: 'rgba(255,255,255,0.1)', borderRadius: 2, overflow: 'hidden', width: 200 },
   progressFill: { height: '100%', transition: 'width 0.3s ease' },
   center: { flex: 1, display: 'flex', justifyContent: 'center' },
@@ -161,9 +152,8 @@ const styles: Record<string, React.CSSProperties> = {
   gaugeWrapper: { position: 'relative', width: 180, height: 180 },
   gaugeSvg: { width: '100%', height: '100%', transform: 'rotate(-90deg)' },
   progressCircle: { transition: 'stroke-dashoffset 0.3s ease, stroke 0.5s ease' },
-  grooveRing: { filter: 'dropShadow(0 0 8px #FFD700)' },
   gaugeCenter: { position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center' },
-  wpm: { fontSize: 36, fontWeight: 800, color: '#fff', lineHeight: 1, textShadow: '0 0 16px rgba(0,212,255,0.5)' },
+  wpm: { fontSize: 36, fontWeight: 800, color: '#fff', lineHeight: 1 },
   wpmLabel: { fontSize: 10, color: '#999', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 },
   accuracy: { fontSize: 18, fontWeight: 700, color: '#FFD700', marginTop: 4 },
   accuracyLabel: { fontSize: 9, color: '#666', textTransform: 'uppercase', letterSpacing: '0.1em' },
@@ -172,7 +162,6 @@ const styles: Record<string, React.CSSProperties> = {
   combo: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 },
   comboLabel: { fontSize: 10, color: '#888', textTransform: 'uppercase', letterSpacing: '0.1em' },
   comboValue: { fontSize: 28, fontWeight: 800, fontFamily: 'monospace', lineHeight: 1 },
-  grooveIndicator: { display: 'inline-block', width: 8, height: 8, background: '#FFD700', borderRadius: '50%', marginLeft: 6, animation: 'pulse 0.5s ease-in-out infinite' },
   maxCombo: { fontSize: 10, color: '#666' },
   controls: { display: 'flex', gap: 8 },
   controlBtn: { 
@@ -191,6 +180,5 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 700, 
     textAlign: 'right',
     animation: 'pulse 0.5s ease-in-out infinite',
-    textShadow: '0 0 8px #EF4444',
   },
 };

@@ -1,6 +1,7 @@
 ﻿"use client";
 import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders, getAuthSecret } from "@/lib/api";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavigate?: (tab: string) => void }) {
   const [stats, setStats] = useState<any>({});
@@ -20,7 +21,7 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
         setStats(data.stats || {});
         setRecent(data.recent || []);
       }
-    } catch { }
+    } catch (err) { console.error("OverviewTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -62,16 +63,16 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
       await navigator.clipboard.writeText(genCodes.map((c) => c.Code).join("\n"));
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch { }
+    } catch (err) { console.error("OverviewTab load/mutation failed", err); }
   };
 
-  const statCards = [
-    { label: "Registrations Today", value: stats.today || "—", icon: "👤", color: "#0B192C", bg: "#f0f4ff" },
-    { label: "This Week", value: stats.week || "—", icon: "📅", color: "#0B192C", bg: "#f0f4ff" },
-    { label: "This Month", value: stats.month || "—", icon: "📈", color: "#0B192C", bg: "#f0f4ff" },
-    { label: "Unused Codes", value: stats.unusedCodes || "—", icon: "🔑", color: "#d97706", bg: "#fef9ee" },
-    { label: "Pending Tutors", value: stats.pendingTutors || "—", icon: "👨‍🏫", color: "#2563eb", bg: "#eff6ff" },
-    { label: "Active Alert", value: stats.activeAlert ? "Live" : "None", icon: "🚨", color: stats.activeAlert ? "#dc2626" : "#6b7280", bg: stats.activeAlert ? "#fef2f2" : "#f9fafb", dot: stats.activeAlert },
+  const statCards: { label: string; value: any; icon: IconName; color: string; bg: string; dot?: boolean }[] = [
+    { label: "Registrations Today", value: stats.today || "—", icon: "userPlus", color: "#0B192C", bg: "#f0f4ff" },
+    { label: "This Week", value: stats.week || "—", icon: "calendar", color: "#0B192C", bg: "#f0f4ff" },
+    { label: "This Month", value: stats.month || "—", icon: "chartLine", color: "#0B192C", bg: "#f0f4ff" },
+    { label: "Unused Codes", value: stats.unusedCodes || "—", icon: "key", color: "#d97706", bg: "#fef9ee" },
+    { label: "Pending Tutors", value: stats.pendingTutors || "—", icon: "userTie", color: "#2563eb", bg: "#eff6ff" },
+    { label: "Active Alert", value: stats.activeAlert ? "Live" : "None", icon: "bell", color: stats.activeAlert ? "#dc2626" : "#6b7280", bg: stats.activeAlert ? "#fef2f2" : "#f9fafb", dot: stats.activeAlert },
   ];
 
   const primaryBtn = {
@@ -103,7 +104,7 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
       {/* Unlock Codes quick generator — right on the Super Admin landing */}
       {isSuper && (
         <div style={{
-          background: "linear-gradient(135deg, #fef3c7, #fde68a)",
+          background: "#fef3c7",
           border: "2px solid #f59e0b",
           borderRadius: "14px",
           padding: "18px 20px",
@@ -111,7 +112,7 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
         }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
             <div>
-              <h3 style={{ fontSize: "1rem", fontWeight: 800, color: "#78350f", margin: 0 }}>🔑 Unlock Registration Codes (18-digit)</h3>
+              <h3 style={{ fontSize: "1rem", fontWeight: 800, color: "#78350f", margin: 0 }}><Icon name="key" className="mr-2" />Unlock Registration Codes (18-digit)</h3>
               <p style={{ fontSize: "0.8rem", color: "#92400e", margin: "4px 0 0" }}>Each code unlocks ONE registration form. Expire in 24h.</p>
             </div>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -129,7 +130,7 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
                   cursor: "pointer",
                   opacity: generating ? 0.6 : 1,
                 }}
-              >{generating ? "Generating…" : "⚡ Generate 50 Codes"}</button>
+              >{generating ? "Generating…" : <><Icon name="bolt" className="mr-2" />Generate 50 Codes</>}</button>
               <button onClick={() => onNavigate?.("codes")} style={{ padding: "10px 16px", borderRadius: "8px", border: "1px solid #d97706", background: "#fff", color: "#78350f", fontWeight: 600, fontSize: "0.85rem", cursor: "pointer" }}>Full Codes Tab →</button>
             </div>
           </div>
@@ -139,8 +140,8 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
           {genCodes.length > 0 && (
             <div style={{ marginTop: "12px" }}>
               <div style={{ display: "flex", gap: "8px", marginBottom: "8px", flexWrap: "wrap" }}>
-                <button onClick={copyCodes} style={{ padding: "8px 14px", borderRadius: "8px", border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>{copied ? "✓ Copied!" : "📋 Copy All Codes"}</button>
-                <button onClick={downloadCodesCsv} style={{ padding: "8px 14px", borderRadius: "8px", border: "1px solid #d97706", background: "#fff", color: "#78350f", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>⬇️ Download CSV</button>
+                <button onClick={copyCodes} style={{ padding: "8px 14px", borderRadius: "8px", border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>{copied ? "✓ Copied!" : <><Icon name="clipboard" className="mr-2" />Copy All Codes</>}</button>
+                <button onClick={downloadCodesCsv} style={{ padding: "8px 14px", borderRadius: "8px", border: "1px solid #d97706", background: "#fff", color: "#78350f", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}><Icon name="download" className="mr-2" />Download CSV</button>
               </div>
               <textarea
                 readOnly
@@ -193,7 +194,7 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: "1.2rem",
-              }}>{s.icon}</div>
+              }}><Icon name={s.icon} /></div>
               {s.dot && <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#dc2626", animation: "pulse 2s infinite" }} />}
             </div>
             <div style={{ fontSize: "1.8rem", fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.value}</div>
@@ -212,12 +213,12 @@ export function OverviewTab({ isSuper, onNavigate }: { isSuper: boolean; onNavig
         <button
           onClick={() => onNavigate?.("students")}
           style={{ ...outlineBtn, display: "flex", alignItems: "center", gap: "6px" }}
-        >👥 View Students</button>
+        ><Icon name="users" className="mr-2" />View Students</button>
         {isSuper && (
           <button
             onClick={() => onNavigate?.("codes")}
             style={{ ...primaryBtn, display: "flex", alignItems: "center", gap: "6px" }}
-          >🔑 Generate Codes</button>
+          ><Icon name="key" className="mr-2" />Generate Codes</button>
         )}
       </div>
 

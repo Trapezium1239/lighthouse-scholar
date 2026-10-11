@@ -3,12 +3,20 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useSecretAuth } from "@/lib/useSecretAuth";
 import { calcTotalEarned, calcPercentage, gradeInfo, gradeColor, type CourseCfg, type Subject } from "@/lib/calc";
+import { Icon } from "@/components/ui/icon";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell,
   LineChart, Line, CartesianGrid, Legend, PieChart, Pie,
 } from "recharts";
 
 const COLORS = ["#0B192C", "#3b82f6", "#10b981", "#f59e0b", "#ef4444"];
+
+const TABS = [
+  { id: "scores", label: "Enter & auto-calc scores", icon: "pen" },
+  { id: "charts", label: "Improvement charts", icon: "chartLine" },
+  { id: "attendance", label: "Attendance", icon: "calendar" },
+  { id: "typing-game", label: "Typing Game", icon: "keyboard" },
+] as const;
 
 type Student = {
   phone: string; firstName: string; surname: string; course: string;
@@ -54,10 +62,10 @@ export default function TutorDashboard() {
           <button onClick={() => { logoutAll(); router.push("/tutor"); }} style={{ padding: "8px 14px", background: "rgba(255,255,255,0.12)", color: "#fff", borderRadius: 8, border: "none", fontSize: "0.8rem", fontWeight: 700, cursor: "pointer" }}>Sign out</button>
         </div>
         <div style={{ maxWidth: 1200, margin: "14px auto 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {(["scores", "charts", "attendance", "typing-game"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)}
-              style={{ padding: "8px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: "0.82rem", fontWeight: 700, background: tab === t ? "#fff" : "rgba(255,255,255,0.12)", color: tab === t ? "#0B192C" : "#fff" }}>
-              {t === "scores" ? "✏️ Enter & auto-calc scores" : t === "charts" ? "📈 Improvement charts" : t === "attendance" ? "🗓 Attendance" : "🎮 Typing Game"}
+          {TABS.map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)}
+              style={{ padding: "8px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: "0.82rem", fontWeight: 700, background: tab === t.id ? "#fff" : "rgba(255,255,255,0.12)", color: tab === t.id ? "#0B192C" : "#fff" }}>
+              <Icon name={t.icon} className="mr-1" />{t.label}
             </button>
           ))}
         </div>
@@ -241,7 +249,7 @@ function StudentRow({ student, config, auth, onSaved, setSaving }: {
               )}
             </div>
             <button onClick={save} disabled={loading} style={{ padding: "8px 18px", background: "#0B192C", color: "#fff", borderRadius: 8, fontWeight: 700, border: "none", cursor: "pointer", opacity: loading ? 0.6 : 1 }}>
-              {loading ? "Saving…" : "💾 Save scores"}
+              {loading ? "Saving…" : <><Icon name="floppyDisk" className="mr-1" />Save scores</>}
             </button>
           </div>
         </div>
@@ -280,7 +288,7 @@ function Charts({ auth }: { auth: string }) {
   const [data, setData] = useState<any>(null);
   useEffect(() => {
     fetch("/api/tutor/analytics", { headers: { Authorization: `Bearer ${auth}` }, cache: "no-store" })
-      .then((r) => r.json()).then(setData).catch(() => {});
+      .then((r) => r.json()).then(setData).catch((err) => { console.error("TutorDashboard failed", err); });
   }, [auth]);
 
   if (!data) return <Card title="Loading charts…"><p style={{ color: "#6b7280" }}>Crunching the numbers…</p></Card>;
@@ -442,7 +450,7 @@ function Attendance({ auth }: { auth: string }) {
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ padding: "8px 10px", border: "1px solid #e5e7eb", borderRadius: 8, fontSize: "0.85rem" }} />
           <span style={{ fontSize: "0.78rem", color: "#6b7280" }}>Marked {present} of {data.students.length} present</span>
           <button onClick={save} disabled={saving} style={{ marginLeft: "auto", padding: "8px 18px", background: "#0B192C", color: "#fff", borderRadius: 8, fontWeight: 700, border: "none" }}>
-            {saving ? "Saving…" : "💾 Save attendance"}
+            {saving ? "Saving…" : <><Icon name="floppyDisk" className="mr-1" />Save attendance</>}
           </button>
         </div>
       </Card>

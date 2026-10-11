@@ -15,7 +15,9 @@ export async function GET() {
     const now = Date.now();
     const exp = new Date(data.expiresAt).getTime();
     if (now > exp) {
-      await kv.del("global_alert").catch(()=>{});
+      await kv.del("global_alert").catch((err) => {
+        console.error("Failed to delete expired alert:", err);
+      });
       return NextResponse.json({ active: false });
     }
     return NextResponse.json({ active: true, ...data, remainingMs: exp - now });
@@ -35,8 +37,11 @@ export async function POST(request: NextRequest) {
   const isSuper = checkSuperAuth(request);
   const alert: Alert = { message, createdAt, expiresAt, createdBy: isSuper ? "super" : "admin" };
   await kv.set("global_alert", alert);
-  // also set TTL 24h if supported (Upstash set with ex)
-  try { await (kv as any).expire?.("global_alert", 86400); } catch {}
+  try {
+    await kv.expire("global_alert", 86400);
+  } catch (err) {
+    console.error("Failed to set alert TTL:", err);
+  }
   await logEvent("alert", `Alert posted: ${message.slice(0, 80)}${message.length > 80 ? "…" : ""}`, isSuper ? "super" : "admin");
   return NextResponse.json({ ok: true, ...alert });
 }
@@ -68,7 +73,11 @@ export async function PATCH(request: NextRequest) {
       : existing.expiresAt,             // keep current expiry
   };
   await kv.set("global_alert", alert);
-  try { await (kv as any).expire?.("global_alert", 86400); } catch {}
+  try {
+    await kv.expire("global_alert", 86400);
+  } catch (err) {
+    console.error("Failed to refresh alert TTL:", err);
+  }
   await logEvent("alert", body.extend ? `Alert extended to fresh 24h: ${newMessage.slice(0, 60)}…` : `Alert edited: ${newMessage.slice(0, 60)}…`, isSuper ? "super" : "admin");
   return NextResponse.json({ ok: true, ...alert });
 }

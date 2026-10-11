@@ -7,24 +7,30 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   if (!checkAuth(request)) return unauthorized();
 
+  const read = <T,>(key: string, fallback: T) =>
+    kv.get<T>(key).catch((err): T => {
+      console.error(`backup: failed to read "${key}":`, err);
+      return fallback;
+    });
+
   const [courses, instructors, pages, reviews, registrations, codes, tutors, features, maintenance, attendance, courseMaterials, submissions, simpleScores, weeklyAttendance, formsConfigs, formsSyncState, formResults] = await Promise.all([
-    kv.get("courses").catch(() => []),
-    kv.get("instructors").catch(() => []),
-    kv.get("pages").catch(() => []),
-    kv.get("reviews").catch(() => []),
-    kv.get("registrations").catch(() => []),
-    kv.get("unlock_codes").catch(() => []),
-    kv.get("tutors_whitelist").catch(() => []),
-    kv.get("feature_flags").catch(() => null),
-    kv.get("maintenance_mode").catch(() => null),
-    kv.get("attendance").catch(() => {}),
-    kv.get("course_materials").catch(() => []),
-    kv.get("contact_submissions").catch(() => []),
-    kv.get("simple-scores").catch(() => ({})),
-    kv.get("weekly-attendance").catch(() => ({})),
-    kv.get("google_forms_configs").catch(() => ({})),
-    kv.get("google_forms_sync_state").catch(() => ({})),
-    kv.get("google_form_results").catch(() => ({})),
+    read("courses", []),
+    read("instructors", []),
+    read("pages", []),
+    read("reviews", []),
+    read("registrations", []),
+    read("unlock_codes", []),
+    read("tutors_whitelist", []),
+    read("feature_flags", null),
+    read("maintenance_mode", null),
+    read("attendance", {}),
+    read("course_materials", []),
+    read("contact_submissions", []),
+    read("simple-scores", {}),
+    read("weekly-attendance", {}),
+    read("google_forms_configs", {}),
+    read("google_forms_sync_state", {}),
+    read("google_form_results", {}),
   ]);
 
   const backup = {

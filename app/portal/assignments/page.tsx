@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PortalShell } from "@/components/PortalNav";
 import { PHONE_KEY, getPortalToken, withToken } from "@/lib/portalSession";
+import { Icon } from "@/components/ui/icon";
 
 interface PortalAssignment {
   id: string;
@@ -63,7 +64,7 @@ export default function PortalAssignments() {
           setCourse(j.student.course || "");
         }
         await loadData(phone);
-      } catch {}
+      } catch (err) { console.error("PortalAssignments failed to load student", err); }
       finally { setLoading(false); }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,7 +105,7 @@ export default function PortalAssignments() {
   const fmtDue = (d: string) =>
     d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString(undefined, { dateStyle: "medium" }) : "";
   return (
-    <PortalShell current="/portal/assignments" title="🗒️ Assignments" subtitle={name ? name + (course ? " — " + course : "") : undefined}>
+    <PortalShell current="/portal/assignments" title={<><Icon name="listCheck" className="mr-2" />Assignments</>} subtitle={name ? name + (course ? " — " + course : "") : undefined}>
       {loading && <p style={{ color: "#64748b", textAlign: "center", padding: 24 }}>Loading assignments…</p>}
 
       {!loading && items.length === 0 && (
@@ -141,7 +142,7 @@ export default function PortalAssignments() {
               </button>
               {expanded && (
                 <div style={{ padding: "0 18px 16px" }}>
-                  <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 12, fontSize: "0.88rem", color: "#334155", whiteSpace: "pre-wrap" }}>
+                  <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 12, fontSize: "0.88rem", color: "#334155", whiteSpace: "pre-wrap" }}>
                     {a.instructions}
                   </div>
 
@@ -151,7 +152,7 @@ export default function PortalAssignments() {
                         {"Score: " + a.score + "/" + a.maxScore}
                       </span>
                       {a.feedback && (
-                        <p style={{ marginTop: 10, fontSize: "0.88rem", color: "#065f46", background: "#ecfdf5", borderRadius: 10, padding: 12 }}>💬 {a.feedback}</p>
+                        <p style={{ marginTop: 10, fontSize: "0.88rem", color: "#065f46", background: "#ecfdf5", borderRadius: 10, padding: 12 }}><Icon name="comment" className="mr-1" />{a.feedback}</p>
                       )}
                       <p style={{ marginTop: 10, fontSize: "0.85rem", color: "#475569", whiteSpace: "pre-wrap" }}>{a.answer}</p>
                     </div>
@@ -169,7 +170,7 @@ export default function PortalAssignments() {
                         style={{ width: "100%", padding: "12px 14px", border: "1.5px solid #e2e8f0", borderRadius: 10, fontSize: "0.9rem", boxSizing: "border-box", resize: "vertical", fontFamily: "inherit" }} />
                       <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
                         <button onClick={() => submit(a)} disabled={sending}
-                          style={{ padding: "11px 24px", background: "linear-gradient(135deg, #0B192C, #1e3a5f)", color: "#fff", fontWeight: 800, fontSize: "0.88rem", border: "none", borderRadius: 10, cursor: sending ? "wait" : "pointer", opacity: sending ? 0.7 : 1 }}>
+                          style={{ padding: "11px 24px", background: "#0B192C", color: "#fff", fontWeight: 800, fontSize: "0.88rem", border: "none", borderRadius: 10, cursor: sending ? "wait" : "pointer", opacity: sending ? 0.7 : 1 }}>
                           {sending ? "Submitting…" : a.submittedAt ? "Re-submit answer" : "Submit answer"}
                         </button>
                         <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>{answer.trim().length} characters</span>

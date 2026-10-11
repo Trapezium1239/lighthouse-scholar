@@ -23,8 +23,8 @@ export default function ContactPage() {
         setSubmitted(true);
         setForm({ name: "", email: "", subject: "", message: "" });
       }
-    } catch {
-      // Silently fail — form submissions can fail without internet
+    } catch (err) {
+      console.error("ContactPage failed", err);
     } finally {
       setLoading(false);
     }

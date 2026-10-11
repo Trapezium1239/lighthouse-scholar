@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Icon } from "@/components/ui/icon";
 
 const STUDENT_SCRIPT_URL = (process.env.NEXT_PUBLIC_STUDENT_SCRIPT_URL as string) || "";
 type Track = "Basic" | "Master" | "Professional";
@@ -44,7 +45,7 @@ export default function RegisterPage(){
           registrationClosed: j?.features?.registration === false,
         });
       })
-      .catch(()=>{});
+      .catch((err)=>{ console.error("RegisterPage failed to load system status", err); });
   },[]);
 
   useEffect(()=>{
@@ -58,13 +59,13 @@ export default function RegisterPage(){
         setUnlockCode(chatCode);
         localStorage.removeItem("lia_reg_code");
         // Only auto-unlock if we haven't already verified a code.
-        try{ if(!JSON.parse(localStorage.getItem(LS_PAY)||"null")?.payVerified){ setPayVerified(true); localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:chatCode,payVerified:true,at:new Date().toISOString(),track})); } }catch{}
+        try{ if(!JSON.parse(localStorage.getItem(LS_PAY)||"null")?.payVerified){ setPayVerified(true); localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:chatCode,payVerified:true,at:new Date().toISOString(),track})); } }catch(err){ console.warn("RegisterPage failed to persist pay gate", err); }
       }
-    }catch{}
+    }catch(err){ console.warn("RegisterPage failed to restore registration state", err); }
     const today=new Date().toISOString().slice(0,10);
     setF(s=>({...s, sigDate: s.sigDate||today, course: s.course||`${TRACKS.Basic.label} - I know very little/nothing`}));
   },[]);
-  useEffect(()=>{ try{ localStorage.setItem(LS_DRAFT, JSON.stringify({...f,kw,decl,cur})); }catch{} },[f,kw,decl,cur]);
+  useEffect(()=>{ try{ localStorage.setItem(LS_DRAFT, JSON.stringify({...f,kw,decl,cur})); }catch(err){ console.warn("RegisterPage failed to save draft", err); } },[f,kw,decl,cur]);
   useEffect(()=>{ if(payVerified && regRef.current) setTimeout(()=>regRef.current?.scrollIntoView({behavior:"smooth",block:"start"}),250); },[payVerified]);
 
   async function verifyCode(){
@@ -75,9 +76,9 @@ export default function RegisterPage(){
         setPayVerified(false); setPayMsg("Payment verification is not configured. Contact admin."); return;
       }
       // demo mode: accept super or any 18-digit for preview
-      if(code==="999999999999999999"){ setPayVerified(true); setPayMsg("✅ Super code — bypassed (demo)."); try{ localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:code,payVerified:true,at:new Date().toISOString(),track})); }catch{} return; }
+      if(code==="999999999999999999"){ setPayVerified(true); setPayMsg("✅ Super code — bypassed (demo)."); try{ localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:code,payVerified:true,at:new Date().toISOString(),track})); }catch(err){ console.warn("RegisterPage failed to persist pay gate", err); } return; }
       setPayVerified(true); setPayMsg("✅ Code accepted (demo — connect STUDENT_SCRIPT_URL for real 24h/single-use check).");
-      try{ localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:code,payVerified:true,at:new Date().toISOString(),track})); }catch{}
+      try{ localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:code,payVerified:true,at:new Date().toISOString(),track})); }catch(err){ console.warn("RegisterPage failed to persist pay gate", err); }
       return;
     }
     setVerifying(true); setPayMsg(null);
@@ -87,7 +88,7 @@ export default function RegisterPage(){
       if(j.valid){
         setPayVerified(true);
         setPayMsg(j.isSuper ? "✅ Super code — paygate bypassed. Form unlocked!" : "✅ Code verified — registration unlocked!");
-        try{ localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:code,payVerified:true,at:new Date().toISOString(),track, isSuper: !!j.isSuper})); }catch{}
+        try{ localStorage.setItem(LS_PAY, JSON.stringify({unlockCode:code,payVerified:true,at:new Date().toISOString(),track, isSuper: !!j.isSuper})); }catch(err){ console.warn("RegisterPage failed to persist pay gate", err); }
       } else {
         setPayVerified(false);
         const reason = j.reason==="used" ? "This code has already been used (single-use). Request a new code from admin." : j.reason==="expired" ? "This code expired after 24h. Request a new code from admin." : j.reason==="not_found" ? "Invalid code. Check your 18-digit code." : "Invalid code.";
@@ -129,14 +130,14 @@ export default function RegisterPage(){
       window.open("/print-form.html","_blank");
       setShowPdfHint(true);
       setTimeout(()=>setShowPdfHint(false), 4000);
-    }catch{}
+    }catch(err){ console.warn("RegisterPage failed to prepare PDF data", err); }
   }
 
   async function submit(){
     // validate all steps
     for(let s=1;s<=6;s++) if(!validStep(s)){ setCur(s); setPayMsg(`Please complete Step ${s} first (11-digit phone must be exactly 11 numbers, keyword lighthouse).`); return; }
     if(!isValidPhone(f.phone)){ setCur(3); setPayMsg("Phone must be exactly 11 digits numeric."); return; }
-    try{ if(localStorage.getItem(LS_LOCKED)){ setLocked(JSON.parse(localStorage.getItem(LS_LOCKED)!)); return; }}catch{}
+    try{ if(localStorage.getItem(LS_LOCKED)){ setLocked(JSON.parse(localStorage.getItem(LS_LOCKED)!)); return; }}catch(err){ console.warn("RegisterPage failed to read locked record", err); }
     const code = unlockCode.trim().replace(/\s/g,"");
     if(!/^\d{18}$/.test(code)){ setPayMsg("Enter your 18-digit unlock code to submit."); return; }
     setSubmitting(true);
@@ -144,7 +145,7 @@ export default function RegisterPage(){
     const regId=makeId(); const now=new Date().toISOString();
     const persist=(rid:string,at:string,driveUrl?:string|null)=>{
       const payload={regId:rid,submittedAt:at,data:d,track:TRACKS[track].label,unlockCode:code,driveUrl:driveUrl||""};
-      try{ localStorage.setItem(LS_LOCKED,JSON.stringify(payload)); localStorage.setItem("lia_reg_data",JSON.stringify({...d,regId:rid,submittedAt:at,declaration:true})); localStorage.removeItem(LS_DRAFT);}catch{}
+      try{ localStorage.setItem(LS_LOCKED,JSON.stringify(payload)); localStorage.setItem("lia_reg_data",JSON.stringify({...d,regId:rid,submittedAt:at,declaration:true})); localStorage.removeItem(LS_DRAFT);}catch(err){ console.warn("RegisterPage failed to persist submission", err); }
       setLocked(payload); setCur(7);
     };
     if(!STUDENT_SCRIPT_URL){
@@ -178,7 +179,7 @@ export default function RegisterPage(){
       <main className="min-h-screen bg-gray-50 py-12">
         <div className="max-w-2xl mx-auto px-4">
           <div className="bg-white rounded-2xl p-6 border border-amber-200 shadow-xl text-center">
-            <div className="inline-flex items-center gap-2 bg-primary text-white px-3 py-1.5 rounded-full text-xs font-bold">🔒 Locked — No Edits</div>
+            <div className="inline-flex items-center gap-2 bg-primary text-white px-3 py-1.5 rounded-full text-xs font-bold"><Icon name="lock" className="mr-1" />Locked — No Edits</div>
             <h1 className="text-2xl font-extrabold mt-3" style={{color:"#0B192C"}}>Registration Locked &amp; Sealed</h1>
             <p className="text-sm text-gray-500">Reg ID <strong style={{color:"#0B192C"}}>{locked.regId}</strong> · {locked.submittedAt?new Date(locked.submittedAt).toLocaleString("en-GB"):""}</p>
             <div className="mt-4 text-left border rounded-xl overflow-hidden divide-y text-sm">
@@ -196,7 +197,7 @@ export default function RegisterPage(){
               ? <a href={locked.driveUrl} target="_blank" rel="noopener" className="mt-4 block text-center font-bold text-primary underline">Open saved copy on Drive →</a>
               : <p className="text-xs text-gray-400 mt-3">Saved to Drive (link appears after script is connected).</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-              <button onClick={directPdfDownload} className="bg-primary text-white font-bold rounded-xl py-3">⬇ Download PDF (2-page A4)</button>
+              <button onClick={directPdfDownload} className="bg-primary text-white font-bold rounded-xl py-3"><Icon name="download" className="mr-1" />Download PDF (2-page A4)</button>
               <button onClick={()=>{
                 const text=`Lighthouse — Registration Locked 🔒%0AReg ID: ${encodeURIComponent(locked.regId)}%0AName: ${encodeURIComponent([d.surname,d.firstName].filter(Boolean).join(" "))}%0ADrive: ${encodeURIComponent(locked.driveUrl||"pending")}`;
                 const url=`https://wa.me/?text=${text}`; if(navigator.share) navigator.share({title:`Lighthouse ${locked.regId}`,text:decodeURIComponent(text.replace(/%0A/g,"\n"))}).catch(()=>window.open(url,"_blank")); else window.open(url,"_blank");
@@ -214,13 +215,13 @@ export default function RegisterPage(){
     <>
       <Header />
       {closed.maintenance && (
-        <div style={{ background: "linear-gradient(90deg,#92400e,#d97706,#92400e)", color: "#fff", textAlign: "center", padding: "14px 16px", fontWeight: 700, fontSize: "0.95rem" }}>
-          ⛔ {closed.maintenance}
+        <div style={{ background: "#d97706", color: "#fff", textAlign: "center", padding: "14px 16px", fontWeight: 700, fontSize: "0.95rem" }}>
+          <Icon name="powerOff" className="mr-1" />{closed.maintenance}
         </div>
       )}
       {!closed.maintenance && closed.registrationClosed && (
-        <div style={{ background: "linear-gradient(90deg,#b91c1c,#dc2626,#b91c1c)", color: "#fff", textAlign: "center", padding: "14px 16px", fontWeight: 700, fontSize: "0.95rem" }}>
-          📋 Registration is currently closed. Please contact the academy when it reopens.
+        <div style={{ background: "#dc2626", color: "#fff", textAlign: "center", padding: "14px 16px", fontWeight: 700, fontSize: "0.95rem" }}>
+          <Icon name="clipboard" className="mr-1" />Registration is currently closed. Please contact the academy when it reopens.
         </div>
       )}
       <main className="min-h-screen bg-gray-50">
@@ -284,12 +285,12 @@ export default function RegisterPage(){
 
             {!payVerified ? (
               <div className="rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-8 text-center">
-                <p className="font-bold text-gray-600">🔒 Registration form locked</p>
+                <p className="font-bold text-gray-600"><Icon name="lock" className="mr-1" />Registration form locked</p>
                 <p className="text-sm text-gray-500 mt-1">Enter your 18-digit code and Verify above — 7-step form opens here automatically.</p>
               </div>
             ) : (
               <div ref={regRef} className="rounded-2xl border border-amber-200 bg-white shadow-xl overflow-hidden">
-                <div className="h-1.5 bg-primary" style={{background:"linear-gradient(90deg,#0B192C,#C9A227)"}} />
+                <div className="h-1.5 bg-primary" style={{background:"#0B192C"}} />
                 <div className="p-6">
                   <div className="flex justify-between items-center mb-2">
                     <div className="flex gap-2">{[1,2,3,4,5,6].map(i=>(
@@ -297,7 +298,7 @@ export default function RegisterPage(){
                     ))}</div>
                     <span className="text-xs font-bold text-gray-400">{cur<=6?`Step ${cur} of 6`:"Review & Submit"}</span>
                   </div>
-                  <div className="h-2 bg-gray-200 rounded-full mb-6 overflow-hidden"><div className="h-full bg-primary" style={{width:`${(cur/7)*100}%`,background:"linear-gradient(90deg,#0B192C,#C9A227)"}} /></div>
+                  <div className="h-2 bg-gray-200 rounded-full mb-6 overflow-hidden"><div className="h-full bg-primary" style={{width:`${(cur/7)*100}%`,background:"#0B192C"}} /></div>
 
                   {cur===1&&<div><h3 className="font-bold text-gray-900">Student Details</h3><div className="grid gap-4 sm:grid-cols-2 mt-4">
                     <label className="text-sm font-medium text-gray-700">Surname *<input value={f.surname} onChange={e=>setF({...f,surname:e.target.value})} className="mt-1 w-full px-3 py-2.5 border rounded-lg bg-white border-gray-300" /></label>
@@ -355,7 +356,7 @@ export default function RegisterPage(){
                         <div key={String(k)} className="flex justify-between gap-4 px-4 py-2.5 bg-white"><span className="text-xs uppercase tracking-widest text-gray-400">{String(k)}</span><span className="font-medium text-gray-900 text-right max-w-[60%] break-words">{String(v)}</span></div>
                       ))}
                     </div>
-                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 flex gap-2 items-start mt-4 text-sm text-amber-900">🔒 <b>Locked after Save &amp; Submit.</b> No edits/deletes. PDF opens automatically.</div>
+                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 flex gap-2 items-start mt-4 text-sm text-amber-900"><Icon name="lock" className="mt-0.5" /><b>Locked after Save &amp; Submit.</b> No edits/deletes. PDF opens automatically.</div>
                     <button type="button" disabled={submitting} onClick={submit} className="mt-4 w-full bg-primary text-white font-extrabold rounded-xl py-3.5 disabled:opacity-50">{submitting?"Saving to Drive…":"Save & Submit — Lock & Save to Drive + PDF"}</button>
                     <p className="text-xs text-gray-400 text-center mt-2">Creates Drive file in <b>Lighthouse Student Registrations</b> + official 2-page PDF.</p>
                   </div>}

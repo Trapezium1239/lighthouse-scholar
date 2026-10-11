@@ -40,7 +40,7 @@ export default function MaterialPage() {
   return (
     <main style={{ minHeight: "100vh", background: "#f8fafc" }}>
       {/* Header */}
-      <div style={{ background: "linear-gradient(135deg, #0B192C 0%, #1e3a5f 100%)", padding: "40px 20px 36px" }}>
+      <div style={{ background: "#0B192C", padding: "40px 20px 36px" }}>
         <div style={{ maxWidth: 760, margin: "0 auto" }}>
           <Link href="/resources" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#94a3b8", fontSize: "0.8rem", textDecoration: "none", marginBottom: 16 }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>

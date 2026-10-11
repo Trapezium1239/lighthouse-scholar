@@ -43,7 +43,9 @@ export async function POST(request: Request) {
     let body: any = {};
     try {
       body = await request.json();
-    } catch {}
+    } catch (err) {
+      console.error("Portal login received an unparseable body:", err);
+    }
     const { phone, firstName, token } = body;
     const normalized = String(phone || "").trim();
 

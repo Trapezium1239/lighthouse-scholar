@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PortalNav } from "@/components/PortalNav";
 import { PHONE_KEY, getPortalToken } from "@/lib/portalSession";
+import { Icon } from "@/components/ui/icon";
 
 const MAT_KEY = "course_materials";
 
@@ -52,7 +53,7 @@ export default function PortalMaterials() {
           setCourse(j.student.course || "Basic Class");
         }
       })
-      .catch(() => {});
+      .catch((err) => { console.error("PortalMaterials failed", err); });
 
     // Fetch course materials (token-scoped for this student; falls back to public list)
     fetch(`/api/portal/materials?phone=${encodeURIComponent(p)}&token=${encodeURIComponent(getPortalToken() || "")}`, { cache: "no-store" })
@@ -67,7 +68,7 @@ export default function PortalMaterials() {
             });
         }
       })
-      .catch(() => {});
+      .catch((err) => { console.error("PortalMaterials failed", err); });
 
     setLoading(false);
   }, [router]);
@@ -87,7 +88,7 @@ export default function PortalMaterials() {
       <main style={{ minHeight: "100vh", background: "#f8fafc" }}>
         {/* Header */}
         <div style={{
-          background: "linear-gradient(135deg, #0B192C 0%, #1e3a5f 100%)",
+          background: "#0B192C",
           padding: "40px 20px",
           color: "#fff",
         }}>
@@ -98,7 +99,7 @@ export default function PortalMaterials() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
                   Dashboard
                 </Link>
-                <h1 style={{ fontSize: "1.6rem", fontWeight: 800, margin: 0 }}>📚 Materials</h1>
+                <h1 style={{ fontSize: "1.6rem", fontWeight: 800, margin: 0 }}><Icon name="bookOpen" className="mr-2" />Materials</h1>
                 {student?.name && <p style={{ color: "#94a3b8", margin: "6px 0 0" }}>{student.name} — {student.course}</p>}
               </div>
               <button onClick={signOut} style={{
@@ -156,10 +157,10 @@ export default function PortalMaterials() {
                   {(m.videoLink || m.audioLink) && (
                     <div style={{ display: "flex", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
                       {m.videoLink && (
-                        <a href={m.videoLink} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={{ fontSize: "0.72rem", fontWeight: 700, color: "#dc2626", background: "#fee2e2", padding: "3px 10px", borderRadius: 999, textDecoration: "none" }}>▶ Video</a>
+                        <a href={m.videoLink} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={{ fontSize: "0.72rem", fontWeight: 700, color: "#dc2626", background: "#fee2e2", padding: "3px 10px", borderRadius: 999, textDecoration: "none" }}><Icon name="video" className="mr-1" />Video</a>
                       )}
                       {m.audioLink && (
-                        <a href={m.audioLink} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={{ fontSize: "0.72rem", fontWeight: 700, color: "#4338ca", background: "#e0e7ff", padding: "3px 10px", borderRadius: 999, textDecoration: "none" }}>♪ Audio</a>
+                        <a href={m.audioLink} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={{ fontSize: "0.72rem", fontWeight: 700, color: "#4338ca", background: "#e0e7ff", padding: "3px 10px", borderRadius: 999, textDecoration: "none" }}><Icon name="music" className="mr-1" />Audio</a>
                       )}
                     </div>
                   )}

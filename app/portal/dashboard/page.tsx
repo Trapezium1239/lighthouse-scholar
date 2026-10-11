@@ -90,7 +90,7 @@ export default function PortalDashboardPage() {
     let phone: string | null = null;
     try {
       phone = getPortalPhone();
-    } catch {}
+    } catch (err) { console.warn("PortalDashboard failed to read phone", err); }
     if (!phone) {
       router.replace("/portal/login");
       return;
@@ -123,7 +123,7 @@ export default function PortalDashboardPage() {
   function signOut() {
     try {
       clearPortalSession();
-    } catch {}
+    } catch (err) { console.warn("PortalDashboard failed to clear session", err); }
     router.replace("/portal/login");
   }
 
@@ -150,11 +150,11 @@ export default function PortalDashboardPage() {
           {!loading && !error && student && (
             <>
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden mb-8">
-                <div className="h-1.5 bg-primary" style={{ background: "linear-gradient(90deg,#0B192C,#C9A227)" }} />
+                <div className="h-1.5 bg-primary" />
                 <div className="p-6 flex flex-col sm:flex-row gap-5 items-start sm:items-center">
                   <div
                     className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-extrabold text-accent shrink-0"
-                    style={{ background: "linear-gradient(135deg,#0B192C,#1a2d4a)" }}
+                    style={{ background: "#0B192C" }}
                   >
                     {initials}
                   </div>

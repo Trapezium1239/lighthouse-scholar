@@ -32,7 +32,7 @@ export function MediaTab({ isSuper }: { isSuper: boolean }) {
     try {
       const res = await fetch("/api/admin/media", { headers: authHeader(), cache: "no-store" });
       if (res.ok) { const data = await res.json(); setAssets(data.assets || []); }
-    } catch {}
+    } catch (err) { console.error("MediaTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -72,7 +72,7 @@ export function MediaTab({ isSuper }: { isSuper: boolean }) {
               setSocialStatus(`Auto-post ${file.name}: ${ok}`);
             } catch { setSocialStatus(`Uploaded ${file.name} — auto-post failed (check tokens)`); }
           }
-        } catch {}
+        } catch (err) { console.error("MediaTab load/mutation failed", err); }
       }
       setUploading(false);
       setMsg("Upload complete");

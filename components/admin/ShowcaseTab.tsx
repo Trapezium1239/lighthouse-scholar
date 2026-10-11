@@ -53,7 +53,7 @@ export function ShowcaseTab() {
         const j = await res.json();
         setItems(j.items || []);
       }
-    } catch {}
+    } catch (err) { console.error("ShowcaseTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -123,7 +123,7 @@ export function ShowcaseTab() {
       const res = await fetch(`/api/admin/showcase?id=${id}`, { method: "DELETE", headers: getAuthHeaders() });
       if (res.ok) { fetchItems(); setMsg({ text: "Removed", ok: true }); setTimeout(() => setMsg(null), 2000); }
       else { const j = await res.json().catch(() => ({})); setMsg({ text: j.error || "Failed", ok: false }); }
-    } catch {}
+    } catch (err) { console.error("ShowcaseTab load/mutation failed", err); setMsg({ text: "Remove failed", ok: false }); }
   };
 
   return (

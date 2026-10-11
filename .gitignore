@@ -16,6 +16,11 @@ out/
 .DS_Store
 tsconfig.tsbuildinfo
 
+# playwright output
+test-results/
+playwright-report/
+blob-report/
+
 # deployment
 .vercel
 .vercel/

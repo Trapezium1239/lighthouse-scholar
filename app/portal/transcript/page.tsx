@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PortalNav } from "@/components/PortalNav";
 import { PHONE_KEY, withToken, clearPortalSession } from "@/lib/portalSession";
+import { Icon } from "@/components/ui/icon";
 
 export default function PortalTranscriptPage() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export default function PortalTranscriptPage() {
 
   useEffect(() => {
     let p: string | null = null;
-    try { p = localStorage.getItem(PHONE_KEY); } catch {}
+    try { p = localStorage.getItem(PHONE_KEY); } catch (err) { console.warn("PortalTranscriptPage failed to read phone", err); }
     if (!p) {
       router.replace("/portal");
       return;
@@ -38,7 +39,7 @@ export default function PortalTranscriptPage() {
   }, [router]);
 
   function signOut() {
-    try { clearPortalSession(); } catch {}
+    try { clearPortalSession(); } catch (err) { console.warn("PortalTranscriptPage failed to clear session", err); }
     router.replace("/portal");
   }
 
@@ -88,7 +89,7 @@ export default function PortalTranscriptPage() {
                     onClick={() => window.print()}
                     style={{ padding: "10px 20px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 700, fontSize: "0.85rem", border: "none", cursor: "pointer" }}
                   >
-                    ⬇ Download PDF
+                    <Icon name="download" className="mr-1" />Download PDF
                   </button>
                 )}
                 <button
@@ -105,7 +106,7 @@ export default function PortalTranscriptPage() {
 
             {!data.released ? (
               <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 14, padding: 48, textAlign: "center", boxShadow: "0 8px 30px rgba(0,0,0,0.06)" }}>
-                <div style={{ fontSize: "2.4rem", marginBottom: 12 }}>🔒</div>
+                <div style={{ fontSize: "2.4rem", marginBottom: 12 }}><Icon name="lock" /></div>
                 <h1 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", margin: "0 0 8px" }}>Transcript Not Yet Released</h1>
                 <p style={{ color: "#64748b", fontSize: "0.9rem", maxWidth: 420, margin: "0 auto" }}>
                   Your official transcript for <strong>{data.courseTitle}</strong> is still being processed.
@@ -132,7 +133,7 @@ function TranscriptDocument({ transcript }: { transcript: any }) {
   return (
     <div id="transcript-print" style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, boxShadow: "0 12px 40px rgba(0,0,0,0.12)", overflow: "hidden" }}>
       {/* Gold header rule */}
-      <div style={{ height: 6, background: "linear-gradient(90deg,#0B192C,#C9A227,#0B192C)" }} />
+      <div style={{ height: 6, background: "#0B192C" }} />
 
       {/* Header */}
       <div style={{ padding: "28px 40px 18px", textAlign: "center", borderBottom: "3px double #0B192C" }}>

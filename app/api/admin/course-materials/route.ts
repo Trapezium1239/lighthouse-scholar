@@ -52,7 +52,9 @@ export async function DELETE(request: NextRequest) {
     await kv.set("course_materials", materials);
     // Clean up the stored file blob for tutor uploads (internal /api/materials/file links).
     if (target && target.link && String(target.link).startsWith("/api/materials/file/")) {
-      await kv.del(`material_file:${id}`).catch(() => {});
+      await kv.del(`material_file:${id}`).catch((err) => {
+        console.error("Failed to delete material file blob:", id, err);
+      });
     }
     await logEvent("materials", `Removed course material: ${target?.name || id}`, "admin");
     return NextResponse.json({ ok: true });

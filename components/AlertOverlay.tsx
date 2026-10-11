@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback, useRef } from "react";
+import { Icon } from "@/components/ui/icon";
 
 type AlertData = { active: boolean; message?: string; createdAt?: string; expiresAt?: string; remainingMs?: number };
 
@@ -21,7 +22,9 @@ export default function AlertOverlay() {
       const res = await fetch("/api/alert", { cache: "no-store" });
       const data = await res.json() as AlertData;
       setAlert(data.active && data.message ? data : null);
-    } catch { /* keep previous state on network hiccup */ }
+    } catch (err) {
+      console.error("AlertOverlay failed", err);
+    }
   }, []);
 
   useEffect(() => {
@@ -47,16 +50,12 @@ export default function AlertOverlay() {
         style={{
           position: "fixed", bottom: 20, left: 20, width: 46, height: 46,
           borderRadius: "50%", border: "2px solid #fff",
-          background: "linear-gradient(135deg,#dc2626,#b91c1c)", color: "#fff",
+          background: "#dc2626", color: "#fff",
           fontSize: "1.15rem", cursor: "pointer", zIndex: 900,
           boxShadow: "0 6px 18px rgba(220,38,38,0.45)",
         }}
       >
-        📢
-        <span style={{
-          position: "absolute", top: -2, right: -2, width: 12, height: 12,
-          borderRadius: "50%", background: "#fbbf24", border: "2px solid #fff",
-        }} />
+        <Icon name="bullhorn" />
       </button>
     );
   }
@@ -68,14 +67,14 @@ export default function AlertOverlay() {
       <div
         style={{
           animation: "alertDrop 0.45s ease-out",
-          background: "linear-gradient(90deg,#b91c1c,#dc2626,#b91c1c)",
+          background: "#dc2626",
           color: "#fff",
           boxShadow: "0 4px 18px rgba(0,0,0,0.25)",
           borderBottom: "2px solid rgba(255,255,255,0.25)",
         }}
       >
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "10px 44px 10px 16px", display: "flex", alignItems: "center", gap: 12, position: "relative" }}>
-          <span style={{ fontSize: "1.3rem", flexShrink: 0 }}>📢</span>
+          <Icon name="bullhorn" className="mr-2" />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: "0.6rem", fontWeight: 900, letterSpacing: "0.14em", opacity: 0.85, textTransform: "uppercase" }}>
               Announcement · {liveLabel}
@@ -93,7 +92,7 @@ export default function AlertOverlay() {
               color: "#fff", fontSize: "0.85rem", cursor: "pointer", flexShrink: 0,
             }}
           >
-            ✕
+            <Icon name="xmark" />
           </button>
         </div>
       </div>

@@ -58,7 +58,7 @@ export function PortalShell({
 }: {
   children: React.ReactNode;
   current: string;
-  title: string;
+  title: React.ReactNode;
   subtitle?: string;
 }) {
   return (
@@ -68,7 +68,7 @@ export function PortalShell({
         <div className="max-w-4xl mx-auto px-4">
           <PortalBackLink />
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
-            <div className="h-1.5 bg-primary" style={{ background: "linear-gradient(90deg,#0B192C,#C9A227)" }} />
+            <div className="h-1.5 bg-primary" />
             <div className="p-6">
               <h1 className="text-2xl font-extrabold" style={{ color: "#0B192C" }}>{title}</h1>
               {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}

@@ -22,7 +22,9 @@ export async function GET(
     let list: any[] = [];
     try {
       list = (await kv.get<any[]>("course_materials")) || [];
-    } catch {}
+    } catch (err) {
+      console.error("Failed to load course_materials metadata:", err);
+    }
     const meta = list.find((m) => m && m.id === id);
     const mimeType = meta?.mimeType || "application/octet-stream";
     const fileName = meta?.fileName || `${id}.file`;
@@ -37,7 +39,8 @@ export async function GET(
         "Cache-Control": "public, max-age=3600",
       },
     });
-  } catch {
+  } catch (err) {
+    console.error("Failed to stream material file:", id, err);
     return new Response("Not found", { status: 404 });
   }
 }

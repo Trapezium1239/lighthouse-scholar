@@ -12,19 +12,19 @@ export const CATEGORY_META: Record<
   { tile: string; badge: string; icon: string }
 > = {
   "Word Processing": {
-    tile: "from-blue-600 to-indigo-700",
+    tile: "bg-primary",
     badge: "bg-blue-100 text-blue-800",
-    icon: "📄",
+    icon: "fileWord",
   },
   Presentations: {
-    tile: "from-purple-600 to-fuchsia-700",
-    badge: "bg-purple-100 text-purple-800",
-    icon: "🖥️",
+    tile: "bg-gray-800",
+    badge: "bg-gray-100 text-gray-700",
+    icon: "filePowerpoint",
   },
   Spreadsheets: {
-    tile: "from-emerald-600 to-teal-700",
+    tile: "bg-emerald-700",
     badge: "bg-emerald-100 text-emerald-800",
-    icon: "📊",
+    icon: "table",
   },
 };
 

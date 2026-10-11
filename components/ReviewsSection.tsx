@@ -87,8 +87,8 @@ export function ReviewsSection() {
         const data = await res.json();
         setReviews(Array.isArray(data) ? data : []);
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      console.error("ReviewsSection failed to load reviews", err);
     } finally {
       setLoading(false);
     }

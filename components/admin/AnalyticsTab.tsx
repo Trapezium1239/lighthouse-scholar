@@ -1,5 +1,6 @@
 ﻿"use client";
 import { getAuthSecret } from '@/lib/api';
+import { Icon } from "@/components/ui/icon";
 import { useState, useEffect, useCallback } from "react";
 
 interface ChartSeries {
@@ -23,7 +24,7 @@ export function AnalyticsTab() {
         const data = await res.json();
         setCharts(data.charts || {});
       }
-    } catch { }
+    } catch (err) { console.error("AnalyticsTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -60,7 +61,7 @@ export function AnalyticsTab() {
 
   return (
     <div style={{ padding: "24px" }}>
-      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: "16px" }}>📈 Analytics Dashboard</h2>
+      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: "16px" }}><Icon name="chartLine" className="mr-2" />Analytics Dashboard</h2>
       <div style={{ display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap", alignItems: "center" }}>
         <div style={{ display: "flex", gap: "8px" }}>
           {(["7d", "30d", "90d"] as Range[]).map(r => (

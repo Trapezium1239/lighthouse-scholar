@@ -15,7 +15,9 @@ export function setPortalSession(token: string, phone: string): void {
   try {
     localStorage.setItem(PORTAL_TOKEN_KEY, token);
     localStorage.setItem(PHONE_KEY, phone);
-  } catch {}
+  } catch (err) {
+    console.warn("Could not persist portal session:", err);
+  }
 }
 
 export function getPortalPhone(): string | null {
@@ -30,7 +32,9 @@ export function clearPortalSession(): void {
   try {
     localStorage.removeItem(PORTAL_TOKEN_KEY);
     localStorage.removeItem(PHONE_KEY);
-  } catch {}
+  } catch (err) {
+    console.warn("Could not clear portal session:", err);
+  }
 }
 
 /** Add the portal bearer token to a URL for a GET data route. */

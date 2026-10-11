@@ -44,7 +44,7 @@ export default function ResourcesPage() {
   return (
     <main style={{ minHeight: "100vh", background: "#f8fafc" }}>
       {/* Hero */}
-      <section style={{ background: "linear-gradient(135deg, #0B192C 0%, #1e3a5f 100%)", padding: "60px 20px 48px", textAlign: "center" }}>
+      <section style={{ background: "#0B192C", padding: "60px 20px 48px", textAlign: "center" }}>
         <div style={{ maxWidth: 640, margin: "0 auto" }}>
           <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 56, height: 56, borderRadius: 16, background: "rgba(255,255,255,0.1)", marginBottom: 16 }}>
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>

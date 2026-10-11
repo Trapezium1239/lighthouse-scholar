@@ -23,7 +23,7 @@ export function InstructorsTab({ isSuper }: { isSuper: boolean }) {
       const secret = getAuthSecret();
       const res = await fetch("/api/admin/instructors", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) setInstructors(await res.json());
-    } catch {}
+    } catch (err) { console.error("InstructorsTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -72,7 +72,7 @@ export function InstructorsTab({ isSuper }: { isSuper: boolean }) {
         body: JSON.stringify({ isActive: !inst.isActive }),
       });
       fetchInstructors();
-    } catch {}
+    } catch (err) { console.error("InstructorsTab load/mutation failed", err); }
   };
 
   if (editing) {

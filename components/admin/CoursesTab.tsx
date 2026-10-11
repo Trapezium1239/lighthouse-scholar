@@ -23,7 +23,7 @@ export function CoursesTab({ isSuper }: { isSuper: boolean }) {
       const secret = getAuthSecret();
       const res = await fetch("/api/admin/courses", { headers: { Authorization: `Bearer ${secret}` }, cache: "no-store" });
       if (res.ok) setCourses(await res.json());
-    } catch {}
+    } catch (err) { console.error("CoursesTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -72,7 +72,7 @@ export function CoursesTab({ isSuper }: { isSuper: boolean }) {
         body: JSON.stringify({ isPublished: !c.isPublished }),
       });
       fetchCourses();
-    } catch {}
+    } catch (err) { console.error("CoursesTab load/mutation failed", err); }
   };
 
   if (editing) {

@@ -42,12 +42,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(
-    135deg,
-    rgba(11, 25, 44, 0.10) 0%,
-    rgba(11, 25, 44, 0.05) 55%,
-    rgba(11, 25, 44, 0.12) 100%
-  );
+  background: rgba(11, 25, 44, 0.12);
 }
 
 .heroContent {
@@ -110,17 +105,17 @@
 .ctaPrimary {
   padding: 14px 32px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: #f59e0b;
   color: #fff;
   font-weight: 700;
   font-size: 0.95rem;
   text-decoration: none;
-  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.28);
+  box-shadow: 0 4px 12px rgba(11, 25, 44, 0.18);
   transition: transform 0.15s, box-shadow 0.15s;
 }
 .ctaPrimary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 8px 20px rgba(11, 25, 44, 0.22);
 }
 
 .ctaSecondary {

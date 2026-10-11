@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders } from "@/lib/api";
+import { Icon } from "@/components/ui/icon";
 
 const COURSES = ["All", "Basic Class", "Master Class", "Professional Class"];
 const TYPES = ["Document", "Video", "Link", "Assignment", "Slides"];
@@ -24,7 +25,7 @@ export function MaterialsTab() {
         const j = await res.json();
         setMaterials(j.materials || []);
       }
-    } catch {}
+    } catch (err) { console.error("MaterialsTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -56,14 +57,14 @@ export function MaterialsTab() {
     try {
       const res = await fetch(`/api/admin/course-materials?id=${id}`, { method: "DELETE", headers: getAuthHeaders() });
       if (res.ok) { fetchMaterials(); setMsg({ text: "Material deleted", ok: true }); setTimeout(() => setMsg(null), 2000); }
-    } catch {}
+    } catch (err) { console.error("MaterialsTab load/mutation failed", err); setMsg({ text: "Delete failed", ok: false }); }
   };
 
   const filtered = materials.filter((m) => course === "All" || m.course === course || m.course === "All");
 
   return (
     <div style={{ padding: "24px" }}>
-      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: 16 }}>📚 Course Materials</h2>
+      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: 16 }}><Icon name="bookOpen" className="mr-2" />Course Materials</h2>
 
       {msg && (
         <div style={{ padding: "10px 16px", borderRadius: 10, marginBottom: 14, fontSize: "0.85rem", fontWeight: 600, background: msg.ok ? "#dcfce7" : "#fee2e2", color: msg.ok ? "#166534" : "#991b1b" }}>

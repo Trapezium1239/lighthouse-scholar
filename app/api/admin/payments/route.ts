@@ -63,7 +63,9 @@ export async function POST(request: NextRequest) {
           message: paymentReceived(name || "Student", Number(amount), totalFee, paidAmount, outstanding),
         });
       }
-    } catch {}
+    } catch (err) {
+      console.error("Payment recorded but WhatsApp confirmation failed:", err);
+    }
 
     return NextResponse.json({ ok: true, student: all[idx], payment });
   } catch (e: any) {

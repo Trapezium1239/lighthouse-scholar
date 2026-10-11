@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { SHOWCASE_CATEGORIES, CATEGORY_META } from "@/lib/showcase";
 import type { ShowcaseItem } from "@/types";
 
@@ -18,7 +19,10 @@ export default function ShowcasePage() {
     fetch("/api/showcase", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { items: [] }))
       .then((j) => setItems(j.items || []))
-      .catch(() => setItems([]))
+      .catch((err) => {
+        console.error("Failed to load showcase items:", err);
+        setItems([]);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -121,8 +125,8 @@ export default function ShowcasePage() {
                       key={item.id}
                       className="bg-white border border-gray-200 rounded-2xl overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
                     >
-                      <div className={`relative bg-gradient-to-br ${style.tile} h-44 flex items-center justify-center text-6xl`}>
-                        <span>{style.icon}</span>
+                      <div className={`relative ${style.tile} h-44 flex items-center justify-center`}>
+                        <Icon name={style.icon as IconName} size="5x" className="text-white" />
                         <span className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-xs font-semibold ${style.badge}`}>
                           {item.category}
                         </span>

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import type { StaffRole } from "./roles";
 
 const ADMIN_SECRET_KEY = "adminSecret";
@@ -227,7 +228,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       if (/^\d{11}$/.test(digits)) {
         try {
           localStorage.setItem("lia_portal_phone", digits);
-        } catch {}
+        } catch (err) { console.warn("useSecretAuth failed to save portal phone", err); }
         setChatMsg("Phone number set. Opening your student portal…");
         setChatText("");
         setTimeout(() => { window.location.href = "/portal"; }, 400);
@@ -354,7 +355,7 @@ function FloatingChat({
             zIndex: 60,
           }}
         >
-          💬
+          <Icon name="comment" />
         </button>
       )}
       {chatOpen && (
@@ -384,14 +385,14 @@ function FloatingChat({
             }}
           >
             <span style={{ fontWeight: 700, fontSize: "0.85rem" }}>
-              {isTutor && tutorName ? `📚 Tutor — ${tutorName}` : authed ? "📢 Broadcast" : "Staff Access"}
+              {isTutor && tutorName ? (<><Icon name="bookOpen" className="mr-1" />{`Tutor — ${tutorName}`}</>) : authed ? (<><Icon name="bullhorn" className="mr-1" />Broadcast</>) : "Staff Access"}
             </span>
             <button
               onClick={() => setChatOpen(false)}
               aria-label="Close chat"
               style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: "1.1rem", lineHeight: 1 }}
             >
-              ✕
+              <Icon name="xmark" />
             </button>
           </div>
           <div style={{ minHeight: 90, padding: "14px 16px", fontSize: "0.8rem", color: "#6b7280" }}>

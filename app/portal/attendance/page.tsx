@@ -17,7 +17,7 @@ export default function PortalAttendancePage() {
     let phone: string | null = null;
     try {
       phone = localStorage.getItem(PHONE_KEY);
-    } catch {}
+    } catch (err) { console.warn("PortalAttendancePage failed to read phone", err); }
     if (!phone) {
       router.replace("/portal");
       return;
@@ -65,7 +65,7 @@ export default function PortalAttendancePage() {
 
           {!loading && !error && data && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
-              <div className="h-1.5 bg-primary" style={{ background: "linear-gradient(90deg,#0B192C,#C9A227)" }} />
+              <div className="h-1.5 bg-primary" />
               <div className="p-6">
                 <h1 className="text-2xl font-extrabold" style={{ color: "#0B192C" }}>My Attendance</h1>
                 <p className="text-sm text-gray-500 mt-1">Your class attendance records.</p>

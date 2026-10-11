@@ -1,5 +1,6 @@
 ﻿"use client";
 import { getAuthSecret, getAuthHeaders } from '@/lib/api';
+import { Icon } from "@/components/ui/icon";
 import { useState, useCallback, useEffect } from "react";
 import { ScoringPatterns } from './ScoringPatterns';
 
@@ -31,7 +32,7 @@ export function SettingsTab({ isSuper }: { isSuper: boolean }) {
           });
         }
       })
-      .catch(() => {});
+      .catch((err) => { console.error("SettingsTab load/mutation failed", err); });
     fetch("/api/admin/maintenance", { headers: { Authorization: `Bearer ${secret}` } })
       .then(r => r.json())
       .then(j => {
@@ -40,7 +41,7 @@ export function SettingsTab({ isSuper }: { isSuper: boolean }) {
           setMaintenanceMessage(j.maintenance.message || "");
         }
       })
-      .catch(() => {});
+      .catch((err) => { console.error("SettingsTab load/mutation failed", err); });
   }, []);
 
   const handleMaintenance = useCallback(async (enabled: boolean) => {
@@ -105,12 +106,12 @@ export function SettingsTab({ isSuper }: { isSuper: boolean }) {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({ key, value: val })
-    }).catch(() => {});
+    }).catch((err) => { console.error("SettingsTab load/mutation failed", err); });
   };
 
   return (
     <div style={{ padding: "24px" }}>
-      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: "16px" }}>⚙️ System Settings</h2>
+      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: "16px" }}><Icon name="gear" className="mr-2" />System Settings</h2>
 
       <ScoringPatterns />
 
@@ -133,7 +134,7 @@ export function SettingsTab({ isSuper }: { isSuper: boolean }) {
       </div>
 
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px", marginBottom: "16px" }}>
-        <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "12px" }}>🔒 Maintenance Mode</h3>
+        <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "12px" }}><Icon name="lock" className="mr-2" />Maintenance Mode</h3>
         <p style={{ fontSize: "0.78rem", color: "#6b7280", marginBottom: "10px" }}>
           {maintenanceOn
             ? "Maintenance is ON — visitors see a notice instead of the site. Staff names still work to get in."
@@ -146,7 +147,7 @@ export function SettingsTab({ isSuper }: { isSuper: boolean }) {
           style={{ width: "100%", padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 8, fontSize: "0.85rem", marginBottom: 10 }}
         />
         <button onClick={() => handleMaintenance(!maintenanceOn)} style={{ padding: "10px 18px", background: maintenanceOn ? "#059669" : "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none" }}>
-          {maintenanceOn ? "🟢 Turn OFF Maintenance" : "⛔ Turn ON Maintenance"}
+          {maintenanceOn ? <><Icon name="powerOff" className="mr-2" />Turn OFF Maintenance</> : <><Icon name="powerOff" className="mr-2" />Turn ON Maintenance</>}
         </button>
         <div style={{ marginTop: 10, fontSize: "0.75rem", color: "#9ca3af" }}>Current status: <strong>{maintenanceOn ? "ON" : "OFF"}</strong></div>
       </div>
@@ -154,17 +155,17 @@ export function SettingsTab({ isSuper }: { isSuper: boolean }) {
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px", marginBottom: "16px" }}>
         <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "12px" }}>Cache & Updates</h3>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-          <button onClick={handlePurgeCache} style={{ padding: "8px 16px", background: "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>🗑️ Purge Edge Cache</button>
-          <button onClick={() => handleRevalidate("/")} style={{ padding: "8px 16px", background: "#3b82f6", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>🔄 Revalidate All</button>
-          <button onClick={() => handleRevalidate("/register")} style={{ padding: "8px 16px", background: "#10b981", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>🔄 Revalidate /register</button>
+          <button onClick={handlePurgeCache} style={{ padding: "8px 16px", background: "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}><Icon name="trash" className="mr-2" />Purge Edge Cache</button>
+          <button onClick={() => handleRevalidate("/")} style={{ padding: "8px 16px", background: "#3b82f6", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}><Icon name="rotate" className="mr-2" />Revalidate All</button>
+          <button onClick={() => handleRevalidate("/register")} style={{ padding: "8px 16px", background: "#10b981", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}><Icon name="rotate" className="mr-2" />Revalidate /register</button>
         </div>
         <p style={{ fontSize: "0.75rem", color: "#9ca3af", marginTop: 10 }}>Purge only refreshes the cache — it never deletes students, codes, or content.</p>
       </div>
 
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px", marginBottom: "16px" }}>
-        <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "8px" }}>💾 Download Full Backup</h3>
+        <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "8px" }}><Icon name="floppyDisk" className="mr-2" />Download Full Backup</h3>
         <p style={{ fontSize: "0.78rem", color: "#6b7280", marginBottom: "10px" }}>One-click JSON backup of courses, instructors, pages, reviews, students, codes, tutors and settings — export regularly instead of touching the backend.</p>
-        <button onClick={downloadBackup} style={{ padding: "10px 18px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none" }}>⬇️ Download Backup JSON</button>
+        <button onClick={downloadBackup} style={{ padding: "10px 18px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none" }}><Icon name="download" className="mr-2" />Download Backup JSON</button>
       </div>
     </div>
   );

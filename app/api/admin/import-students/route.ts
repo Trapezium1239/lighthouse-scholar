@@ -213,7 +213,11 @@ export async function POST(request: NextRequest) {
     const file = formData.get("file");
     const optionsRaw = (formData.get("options") as string) || "{}";
     let opts: ImportOptions = {};
-    try { opts = JSON.parse(optionsRaw); } catch {}
+    try {
+      opts = JSON.parse(optionsRaw);
+    } catch (err) {
+      console.warn("import-students: ignoring malformed options payload:", err);
+    }
 
     if (!file || !(file instanceof File)) {
       return NextResponse.json({ error: "No file uploaded." }, { status: 400 });

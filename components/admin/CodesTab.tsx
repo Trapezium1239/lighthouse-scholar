@@ -29,7 +29,7 @@ export function CodesTab() {
         const data = await res.json();
         setCodes((data.codes || []).map(mapCode));
       }
-    } catch { }
+    } catch (err) { console.error("CodesTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 

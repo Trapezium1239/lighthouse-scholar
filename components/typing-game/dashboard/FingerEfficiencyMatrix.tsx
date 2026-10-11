@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { KEY_LAYOUT, getKeysForFinger } from '@/lib/typing-game/key-map';
+import { KEY_LAYOUT } from '@/lib/typing-game/key-map';
 import type { FingerEfficiency, FingerId } from '@/lib/typing-game/types';
 import { GAME_CONSTANTS } from '@/lib/typing-game/constants';
+import { Icon } from '@/components/ui/icon';
 
 interface FingerEfficiencyMatrixProps {
   fingerEfficiency: FingerEfficiency[];
@@ -33,16 +34,6 @@ export function FingerEfficiencyMatrix({ fingerEfficiency, onFingerClick }: Fing
     <div style={styles.container}>
       <div style={styles.handDiagram}>
         <svg viewBox="0 0 400 300" style={styles.handSvg}>
-          <defs>
-            <filter id="glow">
-              <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-              <feMerge>
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
-          
           <path 
             d="M100,280 Q80,250 70,200 Q60,150 80,100 Q100,50 150,50 Q200,50 250,100 Q270,150 260,200 Q250,250 230,280 Z"
             fill="rgba(30,30,50,0.8)"
@@ -81,7 +72,6 @@ export function FingerEfficiencyMatrix({ fingerEfficiency, onFingerClick }: Fing
                   strokeWidth={isSelected ? 6 : hasWeakness ? 4 : 3}
                   fill="none"
                   strokeLinecap="round"
-                  filter={hasWeakness ? 'url(#glow)' : 'none'}
                   opacity={0.7 + intensity * 0.3}
                 />
                 <circle
@@ -89,7 +79,6 @@ export function FingerEfficiencyMatrix({ fingerEfficiency, onFingerClick }: Fing
                   cy={pos.tipY}
                   r={isSelected ? 10 : hasWeakness ? 8 : 6}
                   fill={color}
-                  filter={hasWeakness ? 'url(#glow)' : 'none'}
                 />
               </g>
             );
@@ -115,7 +104,7 @@ export function FingerEfficiencyMatrix({ fingerEfficiency, onFingerClick }: Fing
             <div key={finger} style={{ ...styles.barRow, borderLeft: isSelected ? `4px solid ${color}` : 'none' }} onClick={() => { setSelectedFinger(finger); onFingerClick?.(finger); }}>
               <div style={{ ...styles.fingerLabel, color, background: isSelected ? `${color}20` : 'transparent' }}>
                 {FINGER_LABELS[finger]}
-                {hasWeakness && <span style={styles.warningBadge}>⚠</span>}
+                {hasWeakness && <span style={styles.warningBadge}><Icon name="triangleExclamation" /></span>}
               </div>
               <div style={styles.barWrapper}>
                 <div style={{ 

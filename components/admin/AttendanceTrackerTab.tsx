@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders } from "@/lib/api";
 import { useUnifiedYear, unifiedRoster, type StudentLike } from "@/lib/students";
 import { YearFilterSelect } from "@/components/admin/YearFilterSelect";
+import { Icon } from "@/components/ui/icon";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -221,7 +222,7 @@ export function AttendanceTrackerTab() {
             headers: getAuthHeaders(),
             body: JSON.stringify({ week, day, records }),
           });
-        } catch {}
+        } catch (err) { console.error("AttendanceTrackerTab load/mutation failed", err); }
       }
       showToast("Saved ✓");
     }, 800);
@@ -319,7 +320,7 @@ export function AttendanceTrackerTab() {
     <div style={{ padding: "20px 16px" }}>
       {/* header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
-        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📅 Attendance — Week {numWeeks}</h2>
+        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}><Icon name="calendar" className="mr-2" />Attendance — Week {numWeeks}</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <YearFilterSelect students={students} year={yearFilter} onChange={setYearFilter} />
           <span style={{ fontSize: ".75rem", color: "#6b7280", fontWeight: 600 }}>
@@ -327,7 +328,7 @@ export function AttendanceTrackerTab() {
           </span>
           <button onClick={undo} disabled={history.length === 0}
             style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: history.length ? "pointer" : "default", opacity: history.length ? 1 : 0.4 }}>
-            ↩ Undo
+            <Icon name="rotate" className="mr-1" />Undo
           </button>
           <button
             onClick={() => setNumWeeks(numWeeks + 1)}

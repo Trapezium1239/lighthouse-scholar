@@ -4,6 +4,7 @@ import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
 import { RosterPaymentTab } from "@/components/admin/RosterPaymentTab";
 import { AttendanceTrackerTab } from "@/components/admin/AttendanceTrackerTab";
 import { ScoreSheetTab } from "@/components/admin/ScoreSheetTab";
+import { Icon } from "@/components/ui/icon";
 
 const DRIVE_FOLDER = "https://drive.google.com/drive/folders/1LnfiyKLC-vF0r18NYKVZdfyzeFvxSrTm";
 
@@ -33,7 +34,7 @@ export default function TutorPage() {
       .then((j) => {
         setUploadsPaused(j.features?.tutorUpload === false);
       })
-      .catch(() => {});
+      .catch((err) => { console.error("TutorPage failed", err); });
   }, []);
 
   useEffect(() => {
@@ -74,7 +75,8 @@ export default function TutorPage() {
         setMsg("Something went wrong. Try again.");
         setMsgOk(false);
       }
-    } catch {
+    } catch (err) {
+      console.error("TutorPage failed", err);
       setMsg("Network error checking your name. Try again.");
       setMsgOk(false);
     } finally {
@@ -125,8 +127,8 @@ export default function TutorPage() {
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {(isTutor || isSuper) && (
             <>
-              <a href="/tutor/dashboard" style={{ padding: "10px 18px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 800, textDecoration: "none", fontSize: ".9rem" }}>📊 Open Dashboard</a>
-              <button onClick={() => { logoutAll(); window.location.href = "/"; }} style={{ padding: "10px 18px", background: "linear-gradient(135deg, #ef4444, #b91c1c)", color: "#fff", borderRadius: 10, fontWeight: 800, border: "2px solid #dc2626", cursor: "pointer", fontSize: ".9rem", boxShadow: "0 4px 14px rgba(220,38,38,0.4)" }}>Sign Out</button>
+              <a href="/tutor/dashboard" style={{ padding: "10px 18px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 800, textDecoration: "none", fontSize: ".9rem" }}><Icon name="chart" className="mr-1" />Open Dashboard</a>
+              <button onClick={() => { logoutAll(); window.location.href = "/"; }} style={{ padding: "10px 18px", background: "#dc2626", color: "#fff", borderRadius: 10, fontWeight: 800, border: "2px solid #dc2626", cursor: "pointer", fontSize: ".9rem", boxShadow: "0 4px 14px rgba(220,38,38,0.4)" }}>Sign Out</button>
             </>
           )}
         </div>
@@ -137,17 +139,17 @@ export default function TutorPage() {
       {(isTutor || isSuper) && (
         <div style={{ display: "flex", gap: 4, background: "#fff", border: "1.5px solid #e5e7eb", borderRadius: 12, padding: 4, marginTop: 16, overflowX: "auto" }}>
           {([
-            ["materials", "📚 Materials"],
-            ["roster",    "📋 Roster & Pay"],
-            ["tracker",   "📅 Attendance"],
-            ["scoresheet","📊 Scores"],
-          ] as const).map(([id, label]) => (
+            ["materials", "Materials", "bookOpen"],
+            ["roster",    "Roster & Pay", "clipboard"],
+            ["tracker",   "Attendance", "calendar"],
+            ["scoresheet","Scores", "chart"],
+          ] as const).map(([id, label, icon]) => (
             <button
               key={id}
               onClick={() => setTab(id)}
               style={{ flex: 1, minWidth: 90, padding: "10px 8px", borderRadius: 8, border: "none", background: tab === id ? "#0B192C" : "transparent", color: tab === id ? "#fff" : "#64748b", fontWeight: tab === id ? 700 : 500, fontSize: ".8rem", cursor: "pointer", whiteSpace: "nowrap" }}
             >
-              {label}
+              <Icon name={icon} className="mr-1" />{label}
             </button>
           ))}
         </div>

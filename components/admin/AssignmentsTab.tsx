@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getAuthHeaders } from "@/lib/api";
 import { appliesToCourse, subKeyFor } from "@/lib/assignments";
+import { Icon } from "@/components/ui/icon";
 
 interface Assignment {
   id: string;
@@ -81,7 +82,7 @@ export function AssignmentsTab() {
         const known = Array.from(set).sort((a, b) => a.localeCompare(b));
         setCourses(known.length > 0 ? known : DEFAULT_COURSES);
       }
-    } catch {}
+    } catch (err) { console.error("AssignmentsTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -132,7 +133,7 @@ export function AssignmentsTab() {
         if (openId === a.id) setOpenId(null);
         await load();
       }
-    } catch {}
+    } catch (err) { console.error("AssignmentsTab load/mutation failed", err); }
   };
 
   const saveGrade = async (a: Assignment, sub: Submission) => {
@@ -166,7 +167,7 @@ export function AssignmentsTab() {
   const courseOf = (s: any) => String(s?.course || s?.track || "").trim();
   return (
     <div style={{ padding: "24px" }}>
-      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: 4 }}>🗒️ Assignments</h2>
+      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: 4 }}><Icon name="listCheck" className="mr-2" />Assignments</h2>
       <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 18 }}>
         Publish work for a class — students see and submit it in their portal, then you grade their answers here.
       </p>
@@ -178,7 +179,7 @@ export function AssignmentsTab() {
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 16, marginBottom: 20 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
           <h3 style={{ fontSize: "0.95rem", fontWeight: 800, color: "#0B192C", margin: 0 }}>
-            {editingId ? "✏️ Edit assignment" : "➕ New assignment"}
+            {editingId ? <><Icon name="pen" className="mr-2" />Edit assignment</> : <><Icon name="plus" className="mr-2" />New assignment</>}
           </h3>
           {editingId && (
             <button onClick={() => { setEditingId(null); setTitle(""); setCourse(""); setDueDate(""); setMaxScore("100"); setInstructions(""); }}
@@ -204,7 +205,7 @@ export function AssignmentsTab() {
           placeholder="Type the full instructions the students will see — questions, what to write, how long the answer should be…"
           style={{ width: "100%", padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 8, fontSize: "0.88rem", boxSizing: "border-box", resize: "vertical", fontFamily: "inherit" }} />
         <button onClick={save} disabled={saving}
-          style={{ marginTop: 10, padding: "10px 22px", background: "linear-gradient(135deg, #0B192C, #1e3a5f)", color: "#fff", fontWeight: 800, fontSize: "0.85rem", border: "none", borderRadius: 8, cursor: saving ? "wait" : "pointer", opacity: saving ? 0.7 : 1 }}>
+          style={{ marginTop: 10, padding: "10px 22px", background: "#0B192C", color: "#fff", fontWeight: 800, fontSize: "0.85rem", border: "none", borderRadius: 8, cursor: saving ? "wait" : "pointer", opacity: saving ? 0.7 : 1 }}>
           {saving ? "Saving…" : editingId ? "Save changes" : "Publish assignment"}
         </button>
       </div>
@@ -278,7 +279,7 @@ export function AssignmentsTab() {
                         const draft = sub ? grades[sub.recId] : undefined;
                         return (
                           <div key={sub?.recId || st?.id || label}
-                            style={{ border: "1px solid #f1f5f9", borderRadius: 10, padding: 12, marginBottom: 8, background: sub ? "#fafbfc" : "#fff" }}>
+                            style={{ border: "1px solid #f1f5f9", padding: 12, marginBottom: 8, background: sub ? "#fafbfc" : "#fff" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                               <span style={{ fontWeight: 700, color: "#0B192C", fontSize: "0.88rem" }}>{label}</span>
                               <span style={{ fontSize: "0.7rem", color: "#64748b" }}>{st ? courseOf(st) : sub?.course || "—"}</span>
@@ -301,7 +302,7 @@ export function AssignmentsTab() {
                               <>
                                 <p style={{ fontSize: "0.85rem", color: "#334155", background: "#fff", border: "1px solid #e5e7eb", borderRadius: 8, padding: 10, margin: "10px 0", whiteSpace: "pre-wrap" }}>{sub.answer}</p>
                                 {isGraded && sub.feedback && (
-                                  <p style={{ fontSize: "0.8rem", color: "#065f46", background: "#ecfdf5", borderRadius: 8, padding: 8, margin: "0 0 8px" }}>💬 {sub.feedback}</p>
+                                  <p style={{ fontSize: "0.8rem", color: "#065f46", background: "#ecfdf5", borderRadius: 8, padding: 8, margin: "0 0 8px" }}><Icon name="comment" className="mr-2" />{sub.feedback}</p>
                                 )}
                                 <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                                   <input type="number" min={0} max={a.maxScore} value={draft?.score ?? (sub.score ?? "")}
@@ -313,7 +314,7 @@ export function AssignmentsTab() {
                                     placeholder="Feedback for the student (optional)"
                                     style={{ flex: 1, minWidth: 200, padding: "8px 10px", border: "1.5px solid #e5e7eb", borderRadius: 6, fontSize: "0.85rem" }} />
                                   <button onClick={() => saveGrade(a, sub)}
-                                    style={{ padding: "8px 16px", background: "linear-gradient(135deg, #0B192C, #1e3a5f)", color: "#fff", fontWeight: 800, fontSize: "0.78rem", border: "none", borderRadius: 6, cursor: "pointer" }}>
+                                    style={{ padding: "8px 16px", background: "#0B192C", color: "#fff", fontWeight: 800, fontSize: "0.78rem", border: "none", borderRadius: 6, cursor: "pointer" }}>
                                     {isGraded ? "Update grade" : "Save grade"}
                                   </button>
                                 </div>

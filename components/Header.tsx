@@ -6,6 +6,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 const NAV_LINKS = [
   { href: "/about", label: "About" },
@@ -27,9 +28,9 @@ export function Header() {
   const { isAdmin, isSuper, isTutor, tutorName, logoutAll } = useSecretAuth();
   const [open, setOpen] = useState(false);
 
-  const mode = isSuper ? { label: "⭐ Super Admin", href: "/admin/", color: "linear-gradient(135deg, #f59e0b, #d97706)" }
-    : isAdmin ? { label: "🛡️ Admin", href: "/admin/", color: "linear-gradient(135deg, #0B192C, #1e3a5f)" }
-    : isTutor ? { label: `📚 Tutor${tutorName ? ` — ${tutorName}` : ""}`, href: "/tutor/", color: "linear-gradient(135deg, #047857, #059669)" }
+  const mode = isSuper ? { label: "Super Admin", href: "/admin/", color: "#d97706", icon: "star" as IconName }
+    : isAdmin ? { label: "Admin", href: "/admin/", color: "#0B192C", icon: "shield" as IconName }
+    : isTutor ? { label: `Tutor${tutorName ? ` — ${tutorName}` : ""}`, href: "/tutor/", color: "#059669", icon: "bookOpen" as IconName }
     : null;
 
   const handleSignOut = () => {
@@ -85,6 +86,7 @@ export function Header() {
                   style={{ background: mode.color }}
                   title={`You are in ${mode.label} mode`}
                 >
+                  <Icon name={mode.icon} className="mr-1" />
                   {mode.label}
                 </Link>
                 <button
@@ -133,6 +135,7 @@ export function Header() {
                   className="px-3 py-3 rounded-lg text-white font-extrabold text-center hover:opacity-90 transition-opacity border-2 border-white/60 tracking-wide"
                   style={{ background: mode.color }}
                 >
+                  <Icon name={mode.icon} className="mr-1" />
                   {mode.label}
                 </Link>
                 <button

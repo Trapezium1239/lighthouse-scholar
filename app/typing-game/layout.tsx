@@ -7,14 +7,16 @@ export const metadata: Metadata = {
 
 export default function TypingGameLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
-      <body className="h-full m-0 overflow-hidden bg-black" style={{ fontFamily: 'system-ui, sans-serif' }}>
-        {children}
-      </body>
-    </html>
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        overflow: 'hidden',
+        background: '#000',
+        fontFamily: 'system-ui, sans-serif',
+      }}
+    >
+      {children}
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 ﻿"use client";
 import { getAuthSecret } from '@/lib/api';
+import { Icon } from "@/components/ui/icon";
 import { useState, useEffect, useCallback } from "react";
 
 interface Alert {
@@ -27,7 +28,7 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
       } else {
         setActiveAlert(null);
       }
-    } catch {}
+    } catch (err) { console.error("AlertsTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -126,7 +127,7 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
 
   return (
     <div style={{ padding: "24px" }}>
-      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: "16px" }}>🚨 Global Alert</h2>
+      <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C", marginBottom: "16px" }}><Icon name="bell" className="mr-2" />Global Alert</h2>
       <p style={{ color: "#6b7280", fontSize: ".9rem", marginBottom: "16px" }}>Posts show as a drop-down banner on <strong>every page</strong> for <strong>24 hours</strong>. You can edit, extend, or delete at any time.</p>
 
       {msg && <div style={{ padding: "8px 16px", background: "#dcfce7", color: "#166534", borderRadius: "8px", marginBottom: "12px", fontSize: "0.85rem" }}>{msg}</div>}
@@ -153,7 +154,7 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
                 style={{
                   flex: "1 1 130px",
                   padding: "16px 12px",
-                  background: "linear-gradient(135deg, #0B192C, #1e3a5f)",
+                  background: "#0B192C",
                   color: "#fff",
                   borderRadius: "12px",
                   fontWeight: 800,
@@ -163,13 +164,13 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
                   boxShadow: "0 4px 14px rgba(11,25,44,0.35)",
                   transition: "transform 0.1s",
                 }}
-              >✏️ Edit</button>
+              ><Icon name="pen" className="mr-2" />Edit</button>
               <button
                 onClick={extendAlert}
                 style={{
                   flex: "1 1 130px",
                   padding: "16px 12px",
-                  background: "linear-gradient(135deg, #059669, #047857)",
+                  background: "#059669",
                   color: "#fff",
                   borderRadius: "12px",
                   fontWeight: 800,
@@ -178,14 +179,14 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
                   cursor: "pointer",
                   boxShadow: "0 4px 14px rgba(5,150,105,0.35)",
                 }}
-              >⏱️ Extend 24h</button>
+              ><Icon name="stopwatch" className="mr-2" />Extend 24h</button>
               {isSuper && (
                 <button
                   onClick={deleteAlert}
                   style={{
                     flex: "1 1 130px",
                     padding: "16px 12px",
-                    background: "linear-gradient(135deg, #dc2626, #b91c1c)",
+                    background: "#dc2626",
                     color: "#fff",
                     borderRadius: "12px",
                     fontWeight: 800,
@@ -194,7 +195,7 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
                     cursor: "pointer",
                     boxShadow: "0 4px 14px rgba(220,38,38,0.4)",
                   }}
-                >🗑️ Delete</button>
+                ><Icon name="trash" className="mr-2" />Delete</button>
               )}
             </div>
           </div>
@@ -206,7 +207,7 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
       {/* Send / Edit Alert */}
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-          <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C" }}>{editing ? "✏️ Edit Alert" : "🚨 Send New Alert"}</h3>
+          <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C" }}>{editing ? <><Icon name="pen" className="mr-2" />Edit Alert</> : <><Icon name="bell" className="mr-2" />Send New Alert</>}</h3>
           {editing && (
             <button onClick={cancelEdit} style={{ padding: "6px 12px", background: "#f3f4f6", color: "#374151", borderRadius: "6px", fontWeight: 600, border: "1px solid #d1d5db", cursor: "pointer", fontSize: "0.8rem" }}>Cancel Edit</button>
           )}
@@ -224,11 +225,11 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
           <span style={{ fontSize: "0.75rem", color: "#9ca3af" }}>{message.length}/500 characters</span>
           {editing ? (
             <button onClick={saveEdit} disabled={sending || !message.trim()} style={{ padding: "14px 28px", background: "#0B192C", color: "#fff", borderRadius: "10px", fontWeight: 800, fontSize: "1rem", border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
-              {sending ? "Saving..." : "💾 Save Changes"}
+              {sending ? "Saving..." : <><Icon name="floppyDisk" className="mr-2" />Save Changes</>}
             </button>
           ) : (
             <button onClick={sendAlert} disabled={sending || !message.trim()} style={{ padding: "14px 28px", background: "#dc2626", color: "#fff", borderRadius: "10px", fontWeight: 800, fontSize: "1rem", border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
-              {sending ? "Sending..." : "🚨 Send Alert — 24h"}
+              {sending ? "Sending..." : <><Icon name="bell" className="mr-2" />Send Alert — 24h</>}
             </button>
           )}
         </div>

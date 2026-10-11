@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders } from "@/lib/api";
 import { useUnifiedYear, unifiedRoster, type StudentLike } from "@/lib/students";
 import { YearFilterSelect } from "@/components/admin/YearFilterSelect";
+import { Icon } from "@/components/ui/icon";
 import { getCourseConfig } from "@/lib/scores";
 import { gradeColor, calculateGrade } from "@/lib/grading";
 
@@ -335,7 +336,7 @@ export function ScoreSheetTab() {
     <div style={{ padding: "20px 16px" }}>
       {/* header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
-        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}>📊 Score Sheet</h2>
+        <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "#0B192C", margin: 0 }}><Icon name="chart" className="mr-2" />Score Sheet</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <YearFilterSelect students={students} year={yearFilter} onChange={setYearFilter} />
           <span style={{ fontSize: ".75rem", color: "#6b7280", fontWeight: 600 }}>
@@ -344,7 +345,7 @@ export function ScoreSheetTab() {
         </div>
         <button onClick={undo} disabled={history.length === 0}
           style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", fontSize: ".8rem", fontWeight: 600, cursor: history.length ? "pointer" : "default", opacity: history.length ? 1 : 0.4 }}>
-          ↩ Undo
+          <Icon name="rotate" className="mr-1" />Undo
         </button>
       </div>
       <p style={{ fontSize: ".78rem", color: "#9ca3af", marginBottom: 12 }}>

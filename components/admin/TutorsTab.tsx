@@ -21,7 +21,7 @@ export function TutorsTab({ isSuper = false }: { isSuper?: boolean }) {
         const data = await res.json();
         setTutors(data.tutors || []);
       }
-    } catch { }
+    } catch (err) { console.error("TutorsTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 

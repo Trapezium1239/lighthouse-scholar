@@ -18,7 +18,9 @@ async function getWhitelist(): Promise<any[]> {
       addedAt: new Date().toISOString(),
       seed: true,
     }));
-    await kv.set("tutors_whitelist", seeded).catch(() => {});
+    await kv.set("tutors_whitelist", seeded).catch((err) => {
+      console.error("Failed to seed tutor whitelist:", err);
+    });
     return seeded;
   }
   return list;

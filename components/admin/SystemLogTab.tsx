@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { getAuthSecret } from "@/lib/api";
+import { Icon } from "@/components/ui/icon";
 
 interface LogEntry {
   id: string;
@@ -23,7 +24,7 @@ export function SystemLogTab() {
         const j = await res.json();
         setLog(j.log || []);
       }
-    } catch { }
+    } catch (err) { console.error("SystemLogTab load/mutation failed", err); }
     finally { setLoading(false); }
   }, []);
 
@@ -41,7 +42,7 @@ export function SystemLogTab() {
   return (
     <div style={{ padding: "24px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: 8 }}>
-        <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}>🛡️ System Activity Log</h2>
+        <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}><Icon name="shield" className="mr-2" />System Activity Log</h2>
         <button
           onClick={fetchLog}
           style={{ padding: "8px 16px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}
