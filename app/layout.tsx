@@ -87,7 +87,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <AdminAuthProvider>{children}</AdminAuthProvider>
+        <AdminAuthProvider>
+          <div className="app-shell">{children}</div>
+        </AdminAuthProvider>
         <AlertOverlay />
         <ServiceWorkerRegister />
         <JsonLd />

@@ -8,10 +8,19 @@ import { SessionTimeline } from '@/components/typing-game/dashboard/SessionTimel
 import { ExportPanel } from '@/components/typing-game/dashboard/ExportPanel';
 import { getAllStudents, getStudentRecord, getStudentSessions } from '@/lib/typing-game/indexed-db';
 import { Icon } from '@/components/ui/icon';
+import { CollapsibleSidebar, type SidebarItem } from '@/components/ui/CollapsibleSidebar';
 import { createEmptyHeatmap } from '@/lib/typing-game/key-map';
 import type { StudentTypingGameRecord, GameSession, KeyHeatmap } from '@/lib/typing-game/types';
 
 const ZONE_NAMES = { 1: 'Mouse Academy', 2: 'Alpha Asteroid Belt', 3: 'Zero-G Spacewalk', 4: 'Numeric Trench', 5: 'Boss Grid' };
+
+const ANALYTICS_TABS: SidebarItem[] = [
+  { id: 'heatmap', label: 'Heatmap', icon: 'table' },
+  { id: 'fingers', label: 'Fingers', icon: 'keyboard' },
+  { id: 'insights', label: 'Insights', icon: 'lightbulb' },
+  { id: 'timeline', label: 'Timeline', icon: 'stopwatch' },
+  { id: 'export', label: 'Export', icon: 'download' },
+];
 
 export default function TypingGameDashboardPage() {
   const [students, setStudents] = useState<StudentTypingGameRecord[]>([]);
@@ -54,83 +63,80 @@ export default function TypingGameDashboardPage() {
   };
   
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <h1 style={styles.title}><Icon name="keyboard" className="mr-2" />Cyber-Courier Analytics Dashboard</h1>
-        <div style={styles.studentSelect}>
-          <label htmlFor="student-select" style={styles.label}>Student:</label>
-          <select id="student-select" style={styles.select} value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>
-            {students.map(s => (
-              <option key={s.studentId} value={s.studentId}>
-                {s.studentName || s.studentId} — Zone {s.currentZone} — {s.totalSessions} sessions
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      
-      {studentRecord && (
-        <div style={styles.summaryBar}>
-          <div style={styles.summaryItem}>
-            <span style={styles.summaryLabel}>Current Zone</span>
-            <span style={styles.summaryValue}>{ZONE_NAMES[studentRecord.currentZone as keyof typeof ZONE_NAMES]}</span>
-          </div>
-          <div style={styles.summaryItem}>
-            <span style={styles.summaryLabel}>Total Play Time</span>
-            <span style={styles.summaryValue}>{Math.round(studentRecord.totalPlayTimeMs / 60000)} min</span>
-          </div>
-          <div style={styles.summaryItem}>
-            <span style={styles.summaryLabel}>Sessions</span>
-            <span style={styles.summaryValue}>{studentRecord.totalSessions}</span>
-          </div>
-          <div style={styles.summaryItem}>
-            <span style={styles.summaryLabel}>Best WPM</span>
-            <span style={styles.summaryValue}>{Math.max(...studentRecord.zones.map(z => z.bestWpm))}</span>
-          </div>
-          <div style={styles.summaryItem}>
-            <span style={styles.summaryLabel}>Zone Filter</span>
-            <select style={styles.smallSelect} value={selectedZone} onChange={e => setSelectedZone(e.target.value as any)}>
-              <option value="all">All Zones</option>
-              <option value="1">Zone 1: Mouse Academy</option>
-              <option value="2">Zone 2: Alpha Asteroid</option>
-              <option value="3">Zone 3: Zero-G Spacewalk</option>
-              <option value="4">Zone 4: Numeric Trench</option>
-              <option value="5">Zone 5: Boss Grid</option>
+    <CollapsibleSidebar
+      title="Cyber-Courier"
+      subtitle="Analytics"
+      groups={[{ items: ANALYTICS_TABS }]}
+      active={activeTab}
+      onSelect={(id) => setActiveTab(id as typeof activeTab)}
+      storageKey="typing-game-dashboard-sidebar"
+    >
+      <div style={styles.container}>
+        <div style={styles.header}>
+          <h1 style={styles.title}><Icon name="keyboard" className="mr-2" />Cyber-Courier Analytics Dashboard</h1>
+          <div style={styles.studentSelect}>
+            <label htmlFor="student-select" style={styles.label}>Student:</label>
+            <select id="student-select" style={styles.select} value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>
+              {students.map(s => (
+                <option key={s.studentId} value={s.studentId}>
+                  {s.studentName || s.studentId} — Zone {s.currentZone} — {s.totalSessions} sessions
+                </option>
+              ))}
             </select>
           </div>
         </div>
-      )}
-      
-      <div style={styles.tabs}>
-        {(['heatmap', 'fingers', 'insights', 'timeline', 'export'] as const).map(tab => (
-          <button
-            key={tab}
-            style={{ ...styles.tab, ...(activeTab === tab ? styles.tabActive : {}) }}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
-          </button>
-        ))}
+
+        {studentRecord && (
+          <div style={styles.summaryBar}>
+            <div style={styles.summaryItem}>
+              <span style={styles.summaryLabel}>Current Zone</span>
+              <span style={styles.summaryValue}>{ZONE_NAMES[studentRecord.currentZone as keyof typeof ZONE_NAMES]}</span>
+            </div>
+            <div style={styles.summaryItem}>
+              <span style={styles.summaryLabel}>Total Play Time</span>
+              <span style={styles.summaryValue}>{Math.round(studentRecord.totalPlayTimeMs / 60000)} min</span>
+            </div>
+            <div style={styles.summaryItem}>
+              <span style={styles.summaryLabel}>Sessions</span>
+              <span style={styles.summaryValue}>{studentRecord.totalSessions}</span>
+            </div>
+            <div style={styles.summaryItem}>
+              <span style={styles.summaryLabel}>Best WPM</span>
+              <span style={styles.summaryValue}>{Math.max(...studentRecord.zones.map(z => z.bestWpm))}</span>
+            </div>
+            <div style={styles.summaryItem}>
+              <span style={styles.summaryLabel}>Zone Filter</span>
+              <select style={styles.smallSelect} value={selectedZone} onChange={e => setSelectedZone(e.target.value as any)}>
+                <option value="all">All Zones</option>
+                <option value="1">Zone 1: Mouse Academy</option>
+                <option value="2">Zone 2: Alpha Asteroid</option>
+                <option value="3">Zone 3: Zero-G Spacewalk</option>
+                <option value="4">Zone 4: Numeric Trench</option>
+                <option value="5">Zone 5: Boss Grid</option>
+              </select>
+            </div>
+          </div>
+        )}
+
+        <div style={styles.content}>
+          {activeTab === 'heatmap' && studentRecord && (
+            <HeatmapKeyboard heatmap={getHeatmap()} selectedZone={selectedZone === 'all' ? undefined : selectedZone} />
+          )}
+          {activeTab === 'fingers' && studentRecord && (
+            <FingerEfficiencyMatrix fingerEfficiency={selectedZone === 'all' ? studentRecord.globalFingerEfficiency : studentRecord.zones.find(z => z.zone === selectedZone)?.fingerEfficiency || []} />
+          )}
+          {activeTab === 'insights' && studentRecord && (
+            <CoachingInsights insights={studentRecord.achievements.length > 0 ? [] : []} />
+          )}
+          {activeTab === 'timeline' && (
+            <SessionTimeline sessions={sessions} />
+          )}
+          {activeTab === 'export' && (
+            <ExportPanel studentId={selectedStudentId} />
+          )}
+        </div>
       </div>
-      
-      <div style={styles.content}>
-        {activeTab === 'heatmap' && studentRecord && (
-          <HeatmapKeyboard heatmap={getHeatmap()} selectedZone={selectedZone === 'all' ? undefined : selectedZone} />
-        )}
-        {activeTab === 'fingers' && studentRecord && (
-          <FingerEfficiencyMatrix fingerEfficiency={selectedZone === 'all' ? studentRecord.globalFingerEfficiency : studentRecord.zones.find(z => z.zone === selectedZone)?.fingerEfficiency || []} />
-        )}
-        {activeTab === 'insights' && studentRecord && (
-          <CoachingInsights insights={studentRecord.achievements.length > 0 ? [] : []} />
-        )}
-        {activeTab === 'timeline' && (
-          <SessionTimeline sessions={sessions} />
-        )}
-        {activeTab === 'export' && (
-          <ExportPanel studentId={selectedStudentId} />
-        )}
-      </div>
-    </div>
+    </CollapsibleSidebar>
   );
 }
 
@@ -146,8 +152,5 @@ const styles: Record<string, React.CSSProperties> = {
   summaryLabel: { fontSize: 11, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' },
   summaryValue: { fontSize: 18, fontWeight: 700, color: '#0B192C' },
   smallSelect: { background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6, padding: '8px 12px', fontSize: 13 },
-  tabs: { display: 'flex', gap: 8, marginBottom: 24, borderBottom: '1px solid #e5e7eb', paddingBottom: 8 },
-  tab: { padding: '10px 20px', background: 'transparent', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 600, color: '#64748b', cursor: 'pointer', transition: 'all 0.2s' },
-  tabActive: { color: '#0B192C', background: '#e0f2fe' },
   content: { minHeight: 500 },
 };

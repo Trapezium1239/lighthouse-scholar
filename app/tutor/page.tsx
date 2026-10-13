@@ -5,6 +5,7 @@ import { RosterPaymentTab } from "@/components/admin/RosterPaymentTab";
 import { AttendanceTrackerTab } from "@/components/admin/AttendanceTrackerTab";
 import { ScoreSheetTab } from "@/components/admin/ScoreSheetTab";
 import { Icon } from "@/components/ui/icon";
+import { CollapsibleSidebar, type SidebarItem } from "@/components/ui/CollapsibleSidebar";
 
 const DRIVE_FOLDER = "https://drive.google.com/drive/folders/1LnfiyKLC-vF0r18NYKVZdfyzeFvxSrTm";
 
@@ -119,48 +120,55 @@ export default function TutorPage() {
   }
 
   const canUpload = (isTutor || isSuper) && !uploadsPaused;
+  const staff = isTutor || isSuper;
+  const items: SidebarItem[] = [
+    { id: "materials", label: "Materials", icon: "bookOpen" },
+    ...(staff
+      ? ([
+          { id: "roster", label: "Roster & Pay", icon: "clipboard" },
+          { id: "tracker", label: "Attendance", icon: "calendar" },
+          { id: "scoresheet", label: "Scores", icon: "chart" },
+        ] as SidebarItem[])
+      : []),
+  ];
 
   return (
-    <main style={{ maxWidth: 720, margin: "0 auto", padding: "24px 14px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#0B192C" }}>Tutor Portal</h1>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          {(isTutor || isSuper) && (
-            <>
-              <a href="/tutor/dashboard" style={{ padding: "10px 18px", background: "#0B192C", color: "#fff", borderRadius: 10, fontWeight: 800, textDecoration: "none", fontSize: ".9rem" }}><Icon name="chart" className="mr-1" />Open Dashboard</a>
-              <button onClick={() => { logoutAll(); window.location.href = "/"; }} style={{ padding: "10px 18px", background: "#dc2626", color: "#fff", borderRadius: 10, fontWeight: 800, border: "2px solid #dc2626", cursor: "pointer", fontSize: ".9rem", boxShadow: "0 4px 14px rgba(220,38,38,0.4)" }}>Sign Out</button>
-            </>
-          )}
-        </div>
-      </div>
-      <p style={{ color: "#6b7280", fontSize: ".9rem", marginTop: 4 }}>Recognised tutors upload here and their materials go <strong>live immediately</strong> for everyone to view. Only <strong>pptx, word, pdf, or any text format</strong> — no video/audio files (use links fields for video/audio URLs).</p>
-
-      {/* Staff workspace tabs */}
-      {(isTutor || isSuper) && (
-        <div style={{ display: "flex", gap: 4, background: "#fff", border: "1.5px solid #e5e7eb", borderRadius: 12, padding: 4, marginTop: 16, overflowX: "auto" }}>
-          {([
-            ["materials", "Materials", "bookOpen"],
-            ["roster",    "Roster & Pay", "clipboard"],
-            ["tracker",   "Attendance", "calendar"],
-            ["scoresheet","Scores", "chart"],
-          ] as const).map(([id, label, icon]) => (
+    <CollapsibleSidebar
+      title="Tutor Portal"
+      subtitle={staff && tutorName ? tutorName : "Staff sign-in"}
+      groups={[{ items }]}
+      active={tab}
+      onSelect={(id) => setTab(id as typeof tab)}
+      storageKey="tutor-portal-sidebar"
+      footer={
+        staff ? (
+          <div className="space-y-2">
+            <a href="/tutor/dashboard" className="block rounded-lg bg-white/10 px-3 py-2 text-center text-sm font-bold text-white transition-colors hover:bg-white/20">
+              <Icon name="chart" className="mr-1" />Dashboard
+            </a>
             <button
-              key={id}
-              onClick={() => setTab(id)}
-              style={{ flex: 1, minWidth: 90, padding: "10px 8px", borderRadius: 8, border: "none", background: tab === id ? "#0B192C" : "transparent", color: tab === id ? "#fff" : "#64748b", fontWeight: tab === id ? 700 : 500, fontSize: ".8rem", cursor: "pointer", whiteSpace: "nowrap" }}
+              type="button"
+              onClick={() => { logoutAll(); window.location.href = "/"; }}
+              className="w-full rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-red-500"
             >
-              <Icon name={icon} className="mr-1" />{label}
+              Sign Out
             </button>
-          ))}
-        </div>
-      )}
-      {tab === "roster" && (isTutor || isSuper) && <div style={{ marginTop: 16 }}><RosterPaymentTab /></div>}
-      {tab === "tracker" && (isTutor || isSuper) && <div style={{ marginTop: 16 }}><AttendanceTrackerTab /></div>}
-      {tab === "scoresheet" && (isTutor || isSuper) && <div style={{ marginTop: 16 }}><ScoreSheetTab /></div>}
+          </div>
+        ) : undefined
+      }
+    >
+      <div className="min-h-screen bg-[#f8fafc]">
+        <div className="mx-auto max-w-[760px] px-4 py-6">
+          <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#0B192C" }}>Tutor Portal</h1>
+          <p style={{ color: "#6b7280", fontSize: ".9rem", marginTop: 4 }}>Recognised tutors upload here and their materials go <strong>live immediately</strong> for everyone to view. Only <strong>pptx, word, pdf, or any text format</strong> — no video/audio files (use links fields for video/audio URLs).</p>
 
-      {uploadsPaused && (
+          {tab === "roster" && staff && <div style={{ marginTop: 16 }}><RosterPaymentTab /></div>}
+          {tab === "tracker" && staff && <div style={{ marginTop: 16 }}><AttendanceTrackerTab /></div>}
+          {tab === "scoresheet" && staff && <div style={{ marginTop: 16 }}><ScoreSheetTab /></div>}
+
+          {uploadsPaused && (
         <div style={{ marginTop: 16, padding: "16px", background: "#fef3c7", border: "1.5px solid #f59e0b", borderRadius: 12, color: "#92400e", fontWeight: 600 }}>
-          ⏸️ Tutor uploads are currently paused by the school. Please check back later.
+          <Icon name="pause" className="mr-1" />Tutor uploads are currently paused by the school. Please check back later.
         </div>
       )}
 
@@ -169,7 +177,7 @@ export default function TutorPage() {
         <div style={{ background: "#fff", border: "1.5px solid #e5e7eb", borderRadius: 16, padding: 16, marginTop: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <label style={{ fontSize: ".82rem", fontWeight: 700, color: "#374151" }}>Your Tutor Name *</label>
-            {isSuper && <span style={{ fontSize: ".75rem", color: "#f59e0b", fontWeight: 700 }}>★ Super Admin — bypass roster, can upload</span>}
+            {isSuper && <span style={{ fontSize: ".75rem", color: "#f59e0b", fontWeight: 700 }}><Icon name="star" className="mr-1" />Super Admin — bypass roster, can upload</span>}
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
             <input value={nameInput} onChange={e => setNameInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") signInAsTutor(); }} placeholder="e.g., Israel" style={{ flex: 1, padding: "10px 12px", border: "1.5px solid #e5e7eb", borderRadius: 10, fontSize: ".9rem" }} />
@@ -227,6 +235,8 @@ export default function TutorPage() {
           </div>
         </>
       )}
-    </main>
+        </div>
+      </div>
+    </CollapsibleSidebar>
   );
 }

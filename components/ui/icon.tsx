@@ -3,6 +3,7 @@ import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import type { SizeProp } from "@fortawesome/fontawesome-svg-core";
 import {
   faArrowRight,
+  faBars,
   faBell,
   faBolt,
   faBook,
@@ -13,6 +14,8 @@ import {
   faChartColumn,
   faChartLine,
   faCheck,
+  faChevronLeft,
+  faChevronRight,
   faClipboardList,
   faComments,
   faComment,
@@ -86,6 +89,7 @@ import {
 
 const ICONS = {
   arrowRight: faArrowRight,
+  bars: faBars,
   bell: faBell,
   bolt: faBolt,
   book: faBook,
@@ -96,6 +100,8 @@ const ICONS = {
   chart: faChartColumn,
   chartLine: faChartLine,
   check: faCheck,
+  chevronLeft: faChevronLeft,
+  chevronRight: faChevronRight,
   clipboard: faClipboardList,
   comment: faComment,
   comments: faComments,

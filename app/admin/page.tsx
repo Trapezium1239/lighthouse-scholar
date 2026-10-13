@@ -24,9 +24,9 @@ import { AssignmentsTab } from "@/components/admin/AssignmentsTab";
 import { CertificatesTab } from "@/components/admin/CertificatesTab";
 import { FormsTab } from "@/components/admin/FormsTab";
 import { ShowcaseTab } from "@/components/admin/ShowcaseTab";
-import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { CollapsibleSidebar, type SidebarGroup } from "@/components/ui/CollapsibleSidebar";
 
 // useSearchParams() must be inside a component wrapped in <Suspense>.
 // We split the page so the outer wrapper renders a Suspense boundary around
@@ -162,134 +162,100 @@ function AdminContent() {
     window.location.href = "/";
   };
 
+  const sidebarGroups: SidebarGroup[] = groups
+    .map((g) => ({
+      label: g.label,
+      items: tabsToShow
+        .filter((t) => t.group === g.id)
+        .map((t) => ({ id: t.id, label: t.label, icon: t.icon })),
+    }))
+    .filter((g) => g.items.length > 0);
+
   return (
     <>
-      <Header />
-      <main style={{ minHeight: "100vh", background: "#f1f5f9" }}>
-        <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "20px 16px" }}>
-          {/* Top Bar */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#0B192C", margin: 0 }}>Dashboard</h1>
-              <span style={{
-                background: isSuper ? "#d97706" : "#0B192C",
-                color: "#fff",
-                padding: "4px 14px",
-                borderRadius: "999px",
-                fontSize: "0.65rem",
-                fontWeight: 800,
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-              }}>
-                {isSuper ? <><Icon name="star" className="mr-1" />Super Admin</> : "Admin"}
-              </span>
+      <CollapsibleSidebar
+        title="Admin"
+        subtitle={isSuper ? "Super Admin" : "Admin"}
+        groups={sidebarGroups}
+        active={activeTab}
+        onSelect={setActiveTab}
+        storageKey="admin-sidebar"
+        footer={
+          <div className="space-y-2">
+            <div className="px-1 text-[11px] text-white/60">
+              Signed in as <strong className="text-white">{isSuper ? "Super Admin" : "Admin"}</strong>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Logged in as <strong style={{ color: "#0B192C" }}>{isSuper ? "Super Admin" : "Admin"}</strong></span>
-              <button onClick={handleLogout} style={{
-                padding: "10px 22px",
-                borderRadius: "10px",
-                border: "2px solid #dc2626",
-                background: "#dc2626",
-                color: "#fff",
-                fontWeight: 800,
-                fontSize: "0.9rem",
-                cursor: "pointer",
-                boxShadow: "0 4px 14px rgba(220,38,38,0.4)",
-              }}>Sign Out</button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-red-500"
+            >
+              Sign Out
+            </button>
+          </div>
+        }
+      >
+        <div className="min-h-screen bg-[#f1f5f9]">
+          <div className="mx-auto max-w-[1400px] px-4 py-5">
+            {/* Top Bar */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#0B192C", margin: 0 }}>Dashboard</h1>
+                <span style={{
+                  background: isSuper ? "#d97706" : "#0B192C",
+                  color: "#fff",
+                  padding: "4px 14px",
+                  borderRadius: "999px",
+                  fontSize: "0.65rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                }}>
+                  {isSuper ? <><Icon name="star" className="mr-1" />Super Admin</> : "Admin"}
+                </span>
+              </div>
             </div>
-          </div>
 
-          {/* Quick Actions — the 3 daily record actions, always one tap away */}
-          <div style={{ display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
-            {quickActions.map((a, i) => (
-              <button
-                key={i}
-                onClick={a.onClick}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  padding: "8px 16px",
-                  borderRadius: "8px",
-                  border: "1px solid #e2e8f0",
-                  background: "#fff",
-                  color: "#0B192C",
-                  fontWeight: 600,
-                  fontSize: "0.8rem",
-                  cursor: "pointer",
-                  transition: "all 0.15s",
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = "#0B192C"; e.currentTarget.style.color = "#fff"; e.currentTarget.style.borderColor = "#0B192C"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#0B192C"; e.currentTarget.style.borderColor = "#e2e8f0"; }}
-              >
-                <Icon name={a.icon} /> {a.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Grouped Tab Navigation */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
-            {groups.map((g) => {
-              const groupTabs = tabsToShow.filter((t) => t.group === g.id);
-              if (groupTabs.length === 0) return null;
-              return (
-                <div key={g.id}>
-                  <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#94a3b8", marginBottom: "4px", paddingLeft: "4px" }}>
-                    {g.label}
-                  </div>
-                  <div style={{
+            {/* Quick Actions — the 3 daily record actions, always one tap away */}
+            <div style={{ display: "flex", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
+              {quickActions.map((a, i) => (
+                <button
+                  key={i}
+                  onClick={a.onClick}
+                  style={{
                     display: "flex",
-                    gap: "0",
-                    background: "#fff",
-                    borderRadius: "12px",
-                    padding: "4px",
+                    alignItems: "center",
+                    gap: "6px",
+                    padding: "8px 16px",
+                    borderRadius: "8px",
                     border: "1px solid #e2e8f0",
-                    overflowX: "auto",
-                  }}>
-                    {groupTabs.map((t) => (
-                      <button
-                        key={t.id}
-                        onClick={() => setActiveTab(t.id)}
-                        style={{
-                          flex: 1,
-                          minWidth: groupTabs.length > 5 ? "90px" : "120px",
-                          padding: "10px 10px",
-                          borderRadius: "8px",
-                          border: "none",
-                          background: activeTab === t.id ? "#0B192C" : "transparent",
-                          color: activeTab === t.id ? "#fff" : "#64748b",
-                          fontWeight: activeTab === t.id ? 700 : 500,
-                          fontSize: "0.78rem",
-                          cursor: "pointer",
-                          transition: "all 0.15s",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "5px",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        <Icon name={t.icon} /> {t.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                    background: "#fff",
+                    color: "#0B192C",
+                    fontWeight: 600,
+                    fontSize: "0.8rem",
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = "#0B192C"; e.currentTarget.style.color = "#fff"; e.currentTarget.style.borderColor = "#0B192C"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.color = "#0B192C"; e.currentTarget.style.borderColor = "#e2e8f0"; }}
+                >
+                  <Icon name={a.icon} /> {a.label}
+                </button>
+              ))}
+            </div>
 
-          {/* Tab Content */}
-          <div style={{
-            background: "#fff",
-            border: "1px solid #e2e8f0",
-            borderRadius: "12px",
-            overflow: "hidden",
-          }}>
-            {renderTab()}
+            {/* Tab Content */}
+            <div style={{
+              background: "#fff",
+              border: "1px solid #e2e8f0",
+              borderRadius: "12px",
+              overflow: "hidden",
+            }}>
+              {renderTab()}
+            </div>
           </div>
         </div>
-      </main>
+      </CollapsibleSidebar>
       <Footer />
     </>
   );

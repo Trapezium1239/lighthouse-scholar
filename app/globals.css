@@ -16,3 +16,17 @@ body {
 * {
   box-sizing: border-box;
 }
+
+/* Site-wide collapsible left sidebar (components/Header.tsx).
+   Content shifts right only on desktop AND only on routes that render the
+   sidebar, so pages without it (e.g. the full-screen game) stay full width. */
+.app-shell {
+  min-height: 100vh;
+}
+
+@media (min-width: 1024px) {
+  body:has([data-site-sidebar]) .app-shell {
+    padding-left: var(--app-sidebar-w, 16rem);
+    transition: padding-left 0.2s ease;
+  }
+}
