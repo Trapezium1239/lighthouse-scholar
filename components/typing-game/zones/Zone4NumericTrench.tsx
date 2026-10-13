@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { useGameEngine, useTargetQueue } from '../GameEngine';
-import { useAudioManager } from '../AudioManager';
 import { getZoneConfig } from '@/lib/typing-game/zone-config';
 import type { Target } from '@/lib/typing-game/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -19,7 +18,6 @@ const ARROW_KEYS = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 export function Zone4NumericTrench() {
   const { state, dispatch } = useGameEngine();
   const { registerTarget, unregisterTarget } = useTargetQueue();
-  const { playSfx, playKeySound, startZoneMusic, updateStemMix } = useAudioManager();
   const zoneConfig = getZoneConfig(4);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>();
@@ -33,20 +31,6 @@ export function Zone4NumericTrench() {
   const currentGateIndex = useRef(0);
   const gatesRef = useRef<Array<{ id: string; x: number; y: number; code: string; completed: boolean; progress: number }>>([]);
   const mazeWallsRef = useRef<Array<{ x1: number; y1: number; x2: number; y2: number }>>([]);
-  
-  useEffect(() => {
-    if (state.currentZone === 4 && state.isPlaying) {
-      startZoneMusic(zoneConfig.musicStems);
-      generateMaze();
-      generateGates();
-    }
-  }, [state.currentZone, state.isPlaying, startZoneMusic, zoneConfig.musicStems]);
-  
-  useEffect(() => {
-    if (state.currentZone === 4 && state.isPlaying) {
-      updateStemMix(state.ddaSnapshot);
-    }
-  }, [state.currentZone, state.isPlaying, state.ddaSnapshot, updateStemMix]);
   
   const generateMaze = useCallback(() => {
     const walls: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
@@ -101,6 +85,13 @@ export function Zone4NumericTrench() {
     codeProgressRef.current = 0;
   }, [state.ddaSnapshot.level]);
   
+  useEffect(() => {
+    if (state.currentZone === 4 && state.isPlaying) {
+      generateMaze();
+      generateGates();
+    }
+  }, [state.currentZone, state.isPlaying, generateMaze, generateGates]);
+  
   const handleNumpadInput = useCallback((digit: string) => {
     if (!state.isPlaying || state.isPaused) return;
     
@@ -111,12 +102,10 @@ export function Zone4NumericTrench() {
     
     if (digit === expectedDigit) {
       codeProgressRef.current++;
-      playKeySound('Numpad' + digit, 'hihat', 'C4');
       
       if (codeProgressRef.current >= currentGate.code.length) {
         currentGate.completed = true;
         currentGate.progress = 1;
-        playSfx('target-destroy');
         
         for (let i = 0; i < 12; i++) {
           particlesRef.current.push({
@@ -141,11 +130,10 @@ export function Zone4NumericTrench() {
         }, 500);
       }
     } else {
-      playSfx('target-miss');
       screenShakeRef.current = 10;
       codeProgressRef.current = 0;
     }
-  }, [state.isPlaying, state.isPaused, playKeySound, playSfx, dispatch]);
+  }, [state.isPlaying, state.isPaused, dispatch]);
   
   useEffect(() => {
     if (!state.isPlaying || state.isPaused) return;

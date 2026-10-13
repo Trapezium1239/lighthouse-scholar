@@ -4,7 +4,6 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { GameEngineProvider } from '@/components/typing-game/GameEngine';
 import { TargetQueueProvider } from '@/components/typing-game/TelemetryEngine';
-import { AudioManagerProvider } from '@/components/typing-game/AudioManager';
 import { CyberHUD } from '@/components/typing-game/CyberHUD';
 import { SolarMomentumGauge } from '@/components/typing-game/SolarMomentumGauge';
 import { GlitchECompanion } from '@/components/typing-game/GlitchECompanion';
@@ -34,23 +33,21 @@ export default function TypingGamePage() {
   return (
     <GameEngineProvider initialStudentId={studentId}>
       <TargetQueueProvider>
-        <AudioManagerProvider>
-          <div style={styles.gameContainer}>
-            {/* Each zone is mounted and self-gates its own canvas/audio/loop
-                on the active game state (state.currentZone + state.isPlaying). */}
-            <Zone1MouseAcademy />
-            <Zone2AlphaAsteroid />
-            <Zone3ZeroGSpacewalk />
-            <Zone4NumericTrench />
-            <Zone5BossGrid />
+        <div style={styles.gameContainer}>
+          {/* Each zone is mounted and self-gates its own canvas/loop
+              on the active game state (state.currentZone + state.isPlaying). */}
+          <Zone1MouseAcademy />
+          <Zone2AlphaAsteroid />
+          <Zone3ZeroGSpacewalk />
+          <Zone4NumericTrench />
+          <Zone5BossGrid />
 
-            <StartHub />
+          <StartHub />
 
-            <CyberHUD />
-            <SolarMomentumGauge />
-            <GlitchECompanion />
-          </div>
-        </AudioManagerProvider>
+          <CyberHUD />
+          <SolarMomentumGauge />
+          <GlitchECompanion />
+        </div>
       </TargetQueueProvider>
     </GameEngineProvider>
   );

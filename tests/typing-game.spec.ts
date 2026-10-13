@@ -41,16 +41,6 @@ test.describe('The Cyber-Courier: Planet Key-Pad', () => {
     await expect(page.locator('text=Mouse Academy')).toBeVisible();
   });
 
-  test.fixme('Audio context initializes', async ({ page }) => {
-    // Headless browsers cannot reach an AudioContext 'running' state without a
-    // user gesture (it stays 'suspended'), so this can never pass in CI.
-    // Check that Howler.js audio manager initializes
-    const audioInitialized = await page.evaluate(() => {
-      return typeof Howler !== 'undefined' && Howler.ctx && Howler.ctx.state === 'running';
-    });
-    expect(audioInitialized).toBeTruthy();
-  });
-
   test('Telemetry engine captures keystrokes', async ({ page }) => {
     // Simulate a keystroke
     await page.keyboard.press('KeyA');

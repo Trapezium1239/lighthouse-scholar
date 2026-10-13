@@ -119,14 +119,10 @@ const INITIAL_STATE: GameState = {
   showCoaching: false,
   coachingInsights: [],
   settings: {
-    masterVolume: 0.7,
-    musicVolume: 0.5,
-    sfxVolume: 0.8,
     showGhostRacer: true,
     showHUD: true,
     colorBlindMode: false,
     reducedMotion: false,
-    keySoundEnabled: true,
   },
 };
 

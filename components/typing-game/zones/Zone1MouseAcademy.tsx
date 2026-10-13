@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useGameEngine, useTargetQueue } from '../GameEngine';
-import { useAudioManager } from '../AudioManager';
 import { getZoneConfig, MouseTaskConfig } from '@/lib/typing-game/zone-config';
 import type { Target, ZoneId, KeyCode } from '@/lib/typing-game/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -11,7 +10,6 @@ import { GAME_CONSTANTS } from '@/lib/typing-game/constants';
 export function Zone1MouseAcademy() {
   const { state, dispatch, recordMouseEvent } = useGameEngine();
   const { registerTarget, unregisterTarget } = useTargetQueue();
-  const { playSfx, startZoneMusic, updateStemMix } = useAudioManager();
   const zoneConfig = getZoneConfig(1);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>();
@@ -22,18 +20,6 @@ export function Zone1MouseAcademy() {
   const taskProgress = useRef(0);
   const hoverStartTime = useRef<number | null>(null);
   const hoverTargetId = useRef<string | null>(null);
-  
-  useEffect(() => {
-    if (state.currentZone === 1 && state.isPlaying) {
-      startZoneMusic(zoneConfig.musicStems);
-    }
-  }, [state.currentZone, state.isPlaying, startZoneMusic, zoneConfig.musicStems]);
-  
-  useEffect(() => {
-    if (state.currentZone === 1 && state.isPlaying) {
-      updateStemMix(state.ddaSnapshot);
-    }
-  }, [state.currentZone, state.isPlaying, state.ddaSnapshot, updateStemMix]);
   
   const generatePath = useCallback((complexity: 'simple' | 'curved' | 'complex', pointCount: number) => {
     const points: { x: number; y: number }[] = [];
@@ -210,7 +196,6 @@ export function Zone1MouseAcademy() {
       }
       
       if (taskComplete) {
-        playSfx('level-up');
         advanceTask();
       }
       
@@ -223,7 +208,7 @@ export function Zone1MouseAcademy() {
     }, 100);
     
     return () => clearInterval(checkInterval);
-  }, [state.isPlaying, state.isPaused, zoneConfig.mouseTasks, currentTaskIndex, dispatch, unregisterTarget, playSfx, advanceTask]);
+  }, [state.isPlaying, state.isPaused, zoneConfig.mouseTasks, currentTaskIndex, dispatch, unregisterTarget, advanceTask]);
   
   useEffect(() => {
     const canvas = canvasRef.current;

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { useGameEngine, useTargetQueue } from '../GameEngine';
-import { useAudioManager } from '../AudioManager';
 import { getZoneConfig } from '@/lib/typing-game/zone-config';
 import type { Target, KeyCode } from '@/lib/typing-game/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -38,7 +37,6 @@ const BIOS_STRINGS = [
 export function Zone5BossGrid() {
   const { state, dispatch } = useGameEngine();
   const { registerTarget, unregisterTarget } = useTargetQueue();
-  const { playSfx, playKeySound, startZoneMusic, updateStemMix } = useAudioManager();
   const zoneConfig = getZoneConfig(5);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>();
@@ -59,16 +57,9 @@ export function Zone5BossGrid() {
   
   useEffect(() => {
     if (state.currentZone === 5 && state.isPlaying) {
-      startZoneMusic(zoneConfig.musicStems);
       setPhaseStartTime(performance.now());
     }
-  }, [state.currentZone, state.isPlaying, startZoneMusic, zoneConfig.musicStems]);
-  
-  useEffect(() => {
-    if (state.currentZone === 5 && state.isPlaying) {
-      updateStemMix(state.ddaSnapshot);
-    }
-  }, [state.currentZone, state.isPlaying, state.ddaSnapshot, updateStemMix]);
+  }, [state.currentZone, state.isPlaying]);
   
   const currentPhase = BOSS_PHASES[phaseIndex];
   const phaseElapsed = performance.now() - phaseStartTime;
@@ -79,9 +70,8 @@ export function Zone5BossGrid() {
       setPhaseIndex(p => p + 1);
       setPhaseStartTime(performance.now());
       setPhaseProgress(0);
-      playSfx('level-up');
     }
-  }, [phaseProgressNormalized, phaseIndex, playSfx]);
+  }, [phaseProgressNormalized, phaseIndex]);
   
   useEffect(() => {
     if (phaseIndex === 3 && !bootSequenceActive) {
@@ -165,8 +155,6 @@ export function Zone5BossGrid() {
         for (const event of recentEvents) {
           if (event.type !== 'keydown' || !event.code) continue;
           if (event.code === nextChar && event.correct) {
-            playSfx('target-destroy');
-            playKeySound(event.code, 'lead', KEY_LAYOUT.find(k => k.code === event.code)?.musicalNote || 'C4');
             
             const target = targetsRef.current.find(t => t.code === event.code);
             if (target) {
@@ -181,7 +169,6 @@ export function Zone5BossGrid() {
             );
             
             if (allTyped) {
-              playSfx('level-up');
               setTimeout(() => {
                 if (currentComponentIndex < COMPONENTS.length - 1) {
                   setCurrentComponentIndex(c => c + 1);
@@ -210,10 +197,8 @@ export function Zone5BossGrid() {
           if (event.type !== 'keydown' || !event.code) continue;
           if (event.correct && biosString[biosProgress] === event.key) {
             setBiosProgress(p => p + 1);
-            playKeySound(event.code, 'sfx', KEY_LAYOUT.find(k => k.code === event.code)?.musicalNote || 'C3');
             
             if (biosProgress + 1 >= biosString.length) {
-              playSfx('target-destroy');
               if (currentBiosIndex < BIOS_STRINGS.length - 1) {
                 setCurrentBiosIndex(c => c + 1);
                 setBiosProgress(0);
@@ -229,7 +214,7 @@ export function Zone5BossGrid() {
     }, 50);
     
     return () => clearInterval(checkInterval);
-  }, [state.isPlaying, state.isPaused, state.sessionEvents, phaseIndex, currentComponentIndex, currentBiosIndex, biosProgress, dispatch, unregisterTarget, playSfx, playKeySound]);
+  }, [state.isPlaying, state.isPaused, state.sessionEvents, phaseIndex, currentComponentIndex, currentBiosIndex, biosProgress, dispatch, unregisterTarget]);
   
   useEffect(() => {
     if (phaseIndex === 3 && bootSequenceActive) {

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useGameEngine, useTargetQueue } from '../GameEngine';
-import { useAudioManager } from '../AudioManager';
 import { getZoneConfig, getPrimaryKeysForZone } from '@/lib/typing-game/zone-config';
 import type { Target } from '@/lib/typing-game/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -12,7 +11,6 @@ import { GAME_CONSTANTS } from '@/lib/typing-game/constants';
 export function Zone2AlphaAsteroid() {
   const { state, dispatch } = useGameEngine();
   const { registerTarget, unregisterTarget } = useTargetQueue();
-  const { playSfx, playKeySound, startZoneMusic, updateStemMix } = useAudioManager();
   const zoneConfig = getZoneConfig(2);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>();
@@ -22,18 +20,6 @@ export function Zone2AlphaAsteroid() {
   const comboRef = useRef(0);
   
   const primaryKeys = getPrimaryKeysForZone(2);
-  
-  useEffect(() => {
-    if (state.currentZone === 2 && state.isPlaying) {
-      startZoneMusic(zoneConfig.musicStems);
-    }
-  }, [state.currentZone, state.isPlaying, startZoneMusic, zoneConfig.musicStems]);
-  
-  useEffect(() => {
-    if (state.currentZone === 2 && state.isPlaying) {
-      updateStemMix(state.ddaSnapshot);
-    }
-  }, [state.currentZone, state.isPlaying, state.ddaSnapshot, updateStemMix]);
   
   const spawnAsteroid = useCallback(() => {
     if (state.currentZone !== 2 || !state.isPlaying || state.isPaused) return;
@@ -62,8 +48,7 @@ export function Zone2AlphaAsteroid() {
     targetsRef.current.push(target);
     registerTarget(target.id, code, target.spawnTime);
     dispatch({ type: 'SPAWN_TARGETS', payload: [target] });
-    playSfx('target-spawn');
-  }, [primaryKeys, zoneConfig.maxTargets, state.isPlaying, state.isPaused, state.ddaSnapshot.speedMultiplier, registerTarget, dispatch, playSfx]);
+  }, [primaryKeys, zoneConfig.maxTargets, state.isPlaying, state.isPaused, state.ddaSnapshot.speedMultiplier, registerTarget, dispatch]);
   
   useEffect(() => {
     if (!state.isPlaying || state.isPaused) return;
@@ -100,9 +85,6 @@ export function Zone2AlphaAsteroid() {
           const target = targetsRef.current[targetIndex];
           
           if (event.correct) {
-            playSfx('target-destroy');
-            const keyPos = KEY_LAYOUT.find(k => k.code === event.code);
-            playKeySound(event.code, 'bass', keyPos?.musicalNote || 'C3');
             
             for (let i = 0; i < 8; i++) {
               const angle = Math.random() * Math.PI * 2;
@@ -121,19 +103,13 @@ export function Zone2AlphaAsteroid() {
             if (comboRef.current > state.stats.maxCombo) {
               dispatch({ type: 'UPDATE_STATS', payload: { maxCombo: comboRef.current } });
             }
-            if (comboRef.current % 10 === 0) playSfx('combo-up');
             
             unregisterTarget(target.id);
             dispatch({ type: 'REMOVE_TARGET', payload: target.id });
             targetsRef.current.splice(targetIndex, 1);
             
-            if (comboRef.current >= 15 && !state.ddaSnapshot.grooveActive) {
-              playSfx('groove-enter');
-            }
           } else {
-            playSfx('target-miss');
             comboRef.current = 0;
-            playSfx('combo-break');
             screenShakeRef.current = 10;
           }
         }
@@ -141,7 +117,7 @@ export function Zone2AlphaAsteroid() {
     }, 50);
     
     return () => clearInterval(checkInterval);
-  }, [state.sessionEvents, state.stats.maxCombo, state.ddaSnapshot.grooveActive, dispatch, unregisterTarget, playSfx, playKeySound]);
+  }, [state.sessionEvents, state.stats.maxCombo, state.ddaSnapshot.grooveActive, dispatch, unregisterTarget]);
   
   useEffect(() => {
     const updateInterval = setInterval(() => {
@@ -152,9 +128,7 @@ export function Zone2AlphaAsteroid() {
         target.y += target.vy * GAME_CONSTANTS.PHYSICS_STEP_MS;
         
         if (target.y > 1.1) {
-          playSfx('target-miss');
           comboRef.current = 0;
-          playSfx('combo-break');
           screenShakeRef.current = 8;
           
           unregisterTarget(target.id);
@@ -178,7 +152,7 @@ export function Zone2AlphaAsteroid() {
     }, GAME_CONSTANTS.PHYSICS_STEP_MS);
     
     return () => clearInterval(updateInterval);
-  }, [dispatch, unregisterTarget, playSfx]);
+  }, [dispatch, unregisterTarget]);
   
   useEffect(() => {
     const canvas = canvasRef.current;

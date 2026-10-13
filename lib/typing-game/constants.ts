@@ -18,11 +18,6 @@ export const GAME_CONSTANTS = {
     2: { wpm: 25, accuracy: 0.9, fluency: 0.75 },
     3: { wpm: 35, accuracy: 0.95, fluency: 0.85 },
   } as const,
-  AUDIO_FADE_MS: 300,
-  MAX_CONCURRENT_SFX: 8,
-  MASTER_VOLUME_DEFAULT: 0.7,
-  MUSIC_VOLUME_DEFAULT: 0.5,
-  SFX_VOLUME_DEFAULT: 0.8,
   PARTICLE_MAX_COUNT: 200,
   GHOST_RACER_OPACITY: 0.3,
   GHOST_RACER_SCALE: 1.1,
@@ -50,60 +45,6 @@ export const GAME_CONSTANTS = {
   REDUCED_MOTION_MEDIA_QUERY: '(prefers-reduced-motion: reduce)',
   HIGH_CONTRAST_MEDIA_QUERY: '(prefers-contrast: high)',
   COLOR_SCHEME_MEDIA_QUERY: '(prefers-color-scheme: dark)',
-} as const;
-
-export const AUDIO_MANIFEST = {
-  sfx: {
-    'key-correct': { url: '/audio/sfx/key-correct.mp3', volume: 0.6, variants: 4 },
-    'key-incorrect': { url: '/audio/sfx/key-incorrect.mp3', volume: 0.7, variants: 2 },
-    'key-modifier': { url: '/audio/sfx/key-modifier.mp3', volume: 0.5, variants: 2 },
-    'click': { url: '/audio/sfx/click.mp3', volume: 0.5, variants: 3 },
-    'drag-start': { url: '/audio/sfx/drag-start.mp3', volume: 0.4 },
-    'drag-end': { url: '/audio/sfx/drag-end.mp3', volume: 0.4 },
-    'target-spawn': { url: '/audio/sfx/target-spawn.mp3', volume: 0.3, variants: 3 },
-    'target-destroy': { url: '/audio/sfx/target-destroy.mp3', volume: 0.6, variants: 4 },
-    'target-miss': { url: '/audio/sfx/target-miss.mp3', volume: 0.5 },
-    'combo-up': { url: '/audio/sfx/combo-up.mp3', volume: 0.7 },
-    'combo-break': { url: '/audio/sfx/combo-break.mp3', volume: 0.5 },
-    'groove-enter': { url: '/audio/sfx/groove-enter.mp3', volume: 0.8 },
-    'groove-exit': { url: '/audio/sfx/groove-exit.mp3', volume: 0.4 },
-    'level-up': { url: '/audio/sfx/level-up.mp3', volume: 0.8 },
-    'level-down': { url: '/audio/sfx/level-down.mp3', volume: 0.5 },
-    'zone-complete': { url: '/audio/sfx/zone-complete.mp3', volume: 0.9 },
-    'game-complete': { url: '/audio/sfx/game-complete.mp3', volume: 1.0 },
-    'cooldown-start': { url: '/audio/sfx/cooldown-start.mp3', volume: 0.6 },
-    'cooldown-end': { url: '/audio/sfx/cooldown-end.mp3', volume: 0.5 },
-    'achievement': { url: '/audio/sfx/achievement.mp3', volume: 0.8 },
-    'menu-open': { url: '/audio/sfx/menu-open.mp3', volume: 0.4 },
-    'menu-close': { url: '/audio/sfx/menu-close.mp3', volume: 0.4 },
-    'button-hover': { url: '/audio/sfx/button-hover.mp3', volume: 0.2 },
-    'button-click': { url: '/audio/sfx/button-click.mp3', volume: 0.4 },
-  },
-  stems: {
-    ambience: { url: '/audio/music/stem-ambience.mp3', loop: true, volume: 0.3 },
-    bass: { url: '/audio/music/stem-bass.mp3', loop: true, volume: 0.5 },
-    drums: { url: '/audio/music/stem-drums.mp3', loop: true, volume: 0.4 },
-    hihat: { url: '/audio/music/stem-hihat.mp3', loop: true, volume: 0.3 },
-    lead: { url: '/audio/music/stem-lead.mp3', loop: true, volume: 0.35 },
-  },
-  keySamples: {
-    bass: {
-      notes: ['C2', 'D2', 'E2', 'F2', 'G2', 'A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G3'],
-      urls: (note: string) => `/audio/synth/bass-${note.toLowerCase()}.mp3`,
-    },
-    hihat: {
-      notes: ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4'],
-      urls: (note: string) => `/audio/synth/hihat-${note.toLowerCase()}.mp3`,
-    },
-    lead: {
-      notes: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5'],
-      urls: (note: string) => `/audio/synth/lead-${note.toLowerCase()}.mp3`,
-    },
-    sfx: {
-      notes: ['C2', 'D2', 'E2', 'F2', 'G2', 'A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4'],
-      urls: (note: string) => `/audio/synth/sfx-${note.toLowerCase()}.mp3`,
-    },
-  },
 } as const;
 
 export const KEYBOARD_CODES = {

@@ -35,8 +35,6 @@ export interface ZoneConfig {
   forbiddenKeys: KeyCode[];
   mouseEnabled: boolean;
   mouseTasks?: MouseTaskConfig[];
-  musicStems: string[];
-  keySoundMapping: Record<KeyCode, string>;
   particleTheme: 'asteroid' | 'debris' | 'energy' | 'data' | 'circuit';
   backgroundLayers: string[];
   ddaOverrides: Record<string, number>;
@@ -75,8 +73,6 @@ export const ZONE_CONFIGS: Record<ZoneId, ZoneConfig> = {
       { type: 'hover_hold', targetCount: 3, difficulty: 1, holdDurationMs: 1500 },
       { type: 'drag_drop', targetCount: 4, difficulty: 3, dragDistance: 0.6, pathComplexity: 'complex' },
     ],
-    musicStems: ['ambience', 'bass'],
-    keySoundMapping: {} as Record<KeyCode, string>,
     particleTheme: 'debris',
     backgroundLayers: ['stars-bg', 'nebula-mid', 'station-fg'],
     ddaOverrides: { BASE_SPAWN_RATE: 1.0, BASE_SPEED: 0.8 },
@@ -108,10 +104,6 @@ export const ZONE_CONFIGS: Record<ZoneId, ZoneConfig> = {
     secondaryKeys: ['ShiftLeft', 'ShiftRight'],
     forbiddenKeys: [],
     mouseEnabled: false,
-    musicStems: ['ambience', 'bass', 'hihat'],
-    keySoundMapping: Object.fromEntries(
-      KEY_LAYOUT.filter(k => k.zone === 2).map(k => [k.code, k.audioCategory])
-    ) as Record<KeyCode, string>,
     particleTheme: 'asteroid',
     backgroundLayers: ['stars-bg', 'asteroid-field-mid', 'ship-fg'],
     ddaOverrides: {},
@@ -143,10 +135,6 @@ export const ZONE_CONFIGS: Record<ZoneId, ZoneConfig> = {
     secondaryKeys: ['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'],
     forbiddenKeys: [],
     mouseEnabled: false,
-    musicStems: ['ambience', 'bass', 'lead'],
-    keySoundMapping: Object.fromEntries(
-      KEY_LAYOUT.filter(k => k.zone === 3 || (k.zone === 2 && k.isFringe)).map(k => [k.code, k.audioCategory])
-    ) as Record<KeyCode, string>,
     particleTheme: 'energy',
     backgroundLayers: ['stars-bg', 'hull-mid', 'earth-fg', 'tether-line'],
     ddaOverrides: { LEVEL_UP_ERROR_THRESHOLD: 0.03, LEVEL_DOWN_ERROR_THRESHOLD: 0.2 },
@@ -182,13 +170,6 @@ export const ZONE_CONFIGS: Record<ZoneId, ZoneConfig> = {
     secondaryKeys: ['NumLock'],
     forbiddenKeys: [],
     mouseEnabled: false,
-    musicStems: ['ambience', 'drums', 'bass'],
-    keySoundMapping: Object.fromEntries([
-      ...['Numpad0','Numpad1','Numpad2','Numpad3','Numpad4','Numpad5','Numpad6','Numpad7','Numpad8','Numpad9'].map(k => [k, 'hihat'] as const),
-      ...['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].map(k => [k, 'lead'] as const),
-      ['NumpadEnter', 'sfx'],
-      ['NumpadAdd', 'sfx'],
-    ]) as Record<KeyCode, string>,
     particleTheme: 'data',
     backgroundLayers: ['stars-bg', 'trench-walls-mid', 'gate-fg', 'hud-overlay'],
     ddaOverrides: { BASE_SPAWN_RATE: 1.5, BASE_SPEED: 1.2 },
@@ -224,10 +205,6 @@ export const ZONE_CONFIGS: Record<ZoneId, ZoneConfig> = {
       { type: 'drag_drop', targetCount: 8, difficulty: 3, dragDistance: 0.5, pathComplexity: 'complex' },
       { type: 'path_follow', targetCount: 3, difficulty: 3, pathComplexity: 'complex' },
     ],
-    musicStems: ['ambience', 'bass', 'drums', 'lead'],
-    keySoundMapping: Object.fromEntries(
-      KEY_LAYOUT.map(k => [k.code, k.audioCategory])
-    ) as Record<KeyCode, string>,
     particleTheme: 'circuit',
     backgroundLayers: ['stars-bg', 'motherboard-mid', 'energy-core-fg', 'system-restore-overlay'],
     ddaOverrides: { BASE_SPAWN_RATE: 2.5, BASE_SPEED: 1.3, LEVEL_UP_ERROR_THRESHOLD: 0.02 },

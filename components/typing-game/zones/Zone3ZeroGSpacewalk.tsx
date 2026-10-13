@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useGameEngine, useTargetQueue } from '../GameEngine';
-import { useAudioManager } from '../AudioManager';
 import { getZoneConfig, getPrimaryKeysForZone } from '@/lib/typing-game/zone-config';
 import type { Target, KeyCode } from '@/lib/typing-game/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -12,7 +11,6 @@ import { GAME_CONSTANTS } from '@/lib/typing-game/constants';
 export function Zone3ZeroGSpacewalk() {
   const { state, dispatch } = useGameEngine();
   const { registerTarget, unregisterTarget } = useTargetQueue();
-  const { playSfx, playKeySound, startZoneMusic, updateStemMix } = useAudioManager();
   const zoneConfig = getZoneConfig(3);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>();
@@ -38,18 +36,6 @@ export function Zone3ZeroGSpacewalk() {
     { id: 'panel-backup', requiredKeys: ['Backslash', 'KeyB'] as KeyCode[], label: 'BACKUP' },
     { id: 'panel-emergency', requiredKeys: ['Backquote', 'KeyE'] as KeyCode[], label: 'SOS' },
   ];
-  
-  useEffect(() => {
-    if (state.currentZone === 3 && state.isPlaying) {
-      startZoneMusic(zoneConfig.musicStems);
-    }
-  }, [state.currentZone, state.isPlaying, startZoneMusic, zoneConfig.musicStems]);
-  
-  useEffect(() => {
-    if (state.currentZone === 3 && state.isPlaying) {
-      updateStemMix(state.ddaSnapshot);
-    }
-  }, [state.currentZone, state.isPlaying, state.ddaSnapshot, updateStemMix]);
   
   useEffect(() => {
     if (!state.isPlaying || state.isPaused) return;
@@ -140,9 +126,6 @@ export function Zone3ZeroGSpacewalk() {
           currentPanel.completed = true;
           currentPanel.progress = 1;
           
-          playSfx('target-destroy');
-          playKeySound(primaryKeyCode!, 'lead', KEY_LAYOUT.find(k => k.code === primaryKeyCode)?.musicalNote || 'C4');
-          
           for (let i = 0; i < 15; i++) {
             particlesRef.current.push({
               x: currentPanel.x, y: currentPanel.y,
@@ -168,7 +151,7 @@ export function Zone3ZeroGSpacewalk() {
     }, 50);
     
     return () => clearInterval(checkInterval);
-  }, [state.isPlaying, state.isPaused, state.sessionEvents, modifierKeys, dispatch, unregisterTarget, playSfx, playKeySound]);
+  }, [state.isPlaying, state.isPaused, state.sessionEvents, modifierKeys, dispatch, unregisterTarget]);
   
   const screenShakeRef = useRef(0);
   

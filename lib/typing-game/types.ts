@@ -40,8 +40,6 @@ export interface KeyPosition {
   zone: ZoneId;
   isModifier: boolean;
   isFringe: boolean;
-  musicalNote?: string;
-  audioCategory: 'bass' | 'hihat' | 'lead' | 'sfx' | 'none';
 }
 
 export interface TelemetryEvent {
@@ -136,14 +134,10 @@ export interface Achievement {
 }
 
 export interface GameSettings {
-  masterVolume: number;
-  musicVolume: number;
-  sfxVolume: number;
   showGhostRacer: boolean;
   showHUD: boolean;
   colorBlindMode: boolean;
   reducedMotion: boolean;
-  keySoundEnabled: boolean;
 }
 
 export interface CoachingInsight {

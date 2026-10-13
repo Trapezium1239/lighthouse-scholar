@@ -81,8 +81,6 @@ import {
   faUsers,
   faUserTie,
   faVideo,
-  faVolumeHigh,
-  faVolumeXmark,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 
@@ -166,8 +164,6 @@ const ICONS = {
   users: faUsers,
   userTie: faUserTie,
   video: faVideo,
-  volumeHigh: faVolumeHigh,
-  volumeXmark: faVolumeXmark,
   xmark: faXmark,
 } satisfies Record<string, IconDefinition>;
 
