@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
 import { getAuthSecret } from '@/lib/api';
@@ -140,12 +140,12 @@ export function CoursesTab({ isSuper }: { isSuper: boolean }) {
             {loading ? (
               <tr><td colSpan={5} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading...</td></tr>
             ) : courses.length === 0 ? (
-              <tr><td colSpan={5} style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No courses yet</td></tr>
+              <tr><td colSpan={5} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>No courses yet</td></tr>
             ) : courses.sort((a, b) => a.order - b.order).map(c => (
               <tr key={c.id} style={{ borderTop: "1px solid #f3f4f6" }}>
                 <td style={{ padding: "10px 12px" }}>
                   <div style={{ fontWeight: 600 }}>{c.title}</div>
-                  <div style={{ fontSize: "0.75rem", color: "#9ca3af" }}>{c.slug}</div>
+                  <div style={{ fontSize: "0.75rem", color: "#6b7280" }}>{c.slug}</div>
                 </td>
                 <td style={{ padding: "10px 12px" }}><span style={{ padding: "2px 8px", borderRadius: "999px", fontSize: "0.65rem", fontWeight: 700, background: c.level === "Basic" ? "#dbeafe" : c.level === "Master" ? "#fef3c7" : "#dcfce7", color: c.level === "Basic" ? "#1e40af" : c.level === "Master" ? "#92400e" : "#166534" }}>{c.level}</span></td>
                 <td style={{ padding: "10px 12px", fontWeight: 600 }}>₦{c.price?.toLocaleString()}</td>

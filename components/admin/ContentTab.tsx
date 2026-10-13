@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
 import { getAuthSecret } from '@/lib/api';
@@ -92,12 +92,12 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
             <label style={labelStyle}>Sections ({editing.sections.length})</label>
             <div style={{ border: "1px solid #e5e7eb", borderRadius: "8px", overflow: "hidden" }}>
               {editing.sections.length === 0 ? (
-                <div style={{ padding: "16px", textAlign: "center", color: "#9ca3af" }}>No sections</div>
+                <div style={{ padding: "16px", textAlign: "center", color: "#6b7280" }}>No sections</div>
               ) : editing.sections.sort((a, b) => a.order - b.order).map((s, i) => (
                 <div key={s.id} style={{ padding: "10px 12px", borderBottom: "1px solid #f3f4f6", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
                     <span style={{ fontWeight: 600, fontSize: "0.85rem" }}>{s.title || `Section ${i + 1}`}</span>
-                    <span style={{ marginLeft: "8px", fontSize: "0.7rem", color: "#9ca3af", background: "#f3f4f6", padding: "2px 6px", borderRadius: "4px" }}>{s.type}</span>
+                    <span style={{ marginLeft: "8px", fontSize: "0.7rem", color: "#6b7280", background: "#f3f4f6", padding: "2px 6px", borderRadius: "4px" }}>{s.type}</span>
                   </div>
                   {isSuper && (
                     <button onClick={() => {
@@ -149,7 +149,7 @@ export function ContentTab({ isSuper }: { isSuper: boolean }) {
             {loading ? (
               <tr><td colSpan={5} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading...</td></tr>
             ) : pages.length === 0 ? (
-              <tr><td colSpan={5} style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No pages yet</td></tr>
+              <tr><td colSpan={5} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>No pages yet</td></tr>
             ) : pages.map(p => (
               <tr key={p.id} style={{ borderTop: "1px solid #f3f4f6" }}>
                 <td style={{ padding: "10px 12px", fontWeight: 600 }}>{p.title}</td>

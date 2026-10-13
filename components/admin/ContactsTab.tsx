@@ -72,7 +72,7 @@ export function ContactsTab() {
       {loading ? (
         <div style={{ padding: 40, textAlign: "center", color: "#6b7280" }}>Loading…</div>
       ) : filtered.length === 0 ? (
-        <div style={{ padding: 40, textAlign: "center", color: "#9ca3af" }}>{items.length === 0 ? "No contact messages yet." : "No matches."}</div>
+        <div style={{ padding: 40, textAlign: "center", color: "#6b7280" }}>{items.length === 0 ? "No contact messages yet." : "No matches."}</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {filtered.map((s) => (
@@ -85,7 +85,7 @@ export function ContactsTab() {
                   </div>
                   {s.subject && <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "#334155", marginTop: 2 }}>{s.subject}</div>}
                   <p style={{ fontSize: "0.85rem", color: "#4b5563", margin: "8px 0 0", whiteSpace: "pre-wrap" }}>{s.message}</p>
-                  <div style={{ fontSize: "0.75rem", color: "#9ca3af", marginTop: 8 }}>{new Date(s.createdAt).toLocaleString()}</div>
+                  <div style={{ fontSize: "0.75rem", color: "#6b7280", marginTop: 8 }}>{new Date(s.createdAt).toLocaleString()}</div>
                 </div>
                 <button onClick={() => remove(s.id)} style={{ padding: "6px 12px", background: "#fee2e2", color: "#991b1b", borderRadius: 6, fontSize: "0.72rem", fontWeight: 700, border: "none", cursor: "pointer", flexShrink: 0 }}>Delete</button>
               </div>

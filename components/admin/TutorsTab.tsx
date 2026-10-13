@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders, getAuthSecret } from "@/lib/api";
 import { DEFAULT_TUTOR_NAMES } from "@/lib/roles";
@@ -120,7 +120,7 @@ export function TutorsTab({ isSuper = false }: { isSuper?: boolean }) {
               {loading ? (
                 <tr><td colSpan={4} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading...</td></tr>
               ) : tutors.length === 0 ? (
-                <tr><td colSpan={4} style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No tutors found</td></tr>
+                <tr><td colSpan={4} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>No tutors found</td></tr>
               ) : tutors.map((t: any, i: number) => (
                 <tr key={i} style={{ borderTop: "1px solid #f3f4f6" }}>
                   <td style={{ padding: "10px 12px", fontWeight: 600 }}>{t.name}</td>

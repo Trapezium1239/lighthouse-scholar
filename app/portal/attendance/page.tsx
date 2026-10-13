@@ -84,7 +84,7 @@ export default function PortalAttendancePage() {
                   <>
                     <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="rounded-xl border border-gray-200 p-4 text-center">
-                        <div className="text-xs uppercase tracking-widest text-gray-400">Attendance Rate</div>
+                        <div className="text-xs uppercase tracking-widest text-gray-500">Attendance Rate</div>
                         <div className="text-2xl font-extrabold mt-1" style={{ color: colorFor(data.percent).text }}>{data.percent}%</div>
                       </div>
                       <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-center">
@@ -92,7 +92,7 @@ export default function PortalAttendancePage() {
                         <div className="text-2xl font-extrabold text-green-700 mt-1">{data.present}</div>
                       </div>
                       <div className="rounded-xl border border-gray-200 p-4 text-center">
-                        <div className="text-xs uppercase tracking-widest text-gray-400">Expected Days</div>
+                        <div className="text-xs uppercase tracking-widest text-gray-500">Expected Days</div>
                         <div className="text-2xl font-extrabold text-primary mt-1">{data.expected}</div>
                       </div>
                     </div>
@@ -107,7 +107,7 @@ export default function PortalAttendancePage() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm border-collapse">
                         <thead>
-                          <tr className="text-left text-xs uppercase tracking-widest text-gray-400 border-b border-gray-200">
+                          <tr className="text-left text-xs uppercase tracking-widest text-gray-500 border-b border-gray-200">
                             <th className="py-2 pr-4">Date</th>
                             <th className="py-2 pr-4">Class / Session</th>
                             <th className="py-2">Status</th>

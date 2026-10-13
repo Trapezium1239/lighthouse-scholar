@@ -122,7 +122,7 @@ export default function MaterialsPage() {
 
             {!loading && !loadError && uploaded.length > 0 && (
               <>
-                <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">
+                <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">
                   Recently shared by tutors
                 </h2>
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-12">
@@ -137,7 +137,7 @@ export default function MaterialsPage() {
                         <span className="text-xs font-bold text-amber-600 uppercase tracking-wider">
                           {m.course || "Class"} · {m.week || ""}
                         </span>
-                        <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                        <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">
                           {m.tutorName ? `by ${m.tutorName}` : m.type}
                         </span>
                       </div>
@@ -174,7 +174,7 @@ export default function MaterialsPage() {
               <p className="text-sm text-gray-500 mb-8">No tutor-shared materials yet.</p>
             )}
 
-            <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">
+            <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">
               Basic Class weekly decks
             </h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -187,7 +187,7 @@ export default function MaterialsPage() {
                 >
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-xs font-bold text-amber-600 uppercase tracking-wider">{m.week}</span>
-                    <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">PPTX</span>
+                    <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">PPTX</span>
                   </div>
                   <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors mb-4">
                     <Icon name="filePowerpoint" className="w-6 h-6" />

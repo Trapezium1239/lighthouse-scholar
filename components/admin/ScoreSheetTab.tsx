@@ -348,7 +348,7 @@ export function ScoreSheetTab() {
           <Icon name="rotate" className="mr-1" />Undo
         </button>
       </div>
-      <p style={{ fontSize: ".78rem", color: "#9ca3af", marginBottom: 12 }}>
+      <p style={{ fontSize: ".78rem", color: "#6b7280", marginBottom: 12 }}>
         Click any mark to edit (Enter saves, Esc cancels). Attendance is computed automatically from weekly attendance records.
       </p>
 
@@ -416,7 +416,7 @@ export function ScoreSheetTab() {
                               >
                                 <div style={{ fontWeight: 700, fontSize: ".8rem", color: "#0B192C", marginBottom: 8 }}>
                                   {subj.name}
-                                  <span style={{ fontWeight: 500, color: "#9ca3af", marginLeft: 4 }}>/{subj.max}</span>
+                                  <span style={{ fontWeight: 500, color: "#6b7280", marginLeft: 4 }}>/{subj.max}</span>
                                 </div>
 
                                 {isAttendance ? (
@@ -475,7 +475,7 @@ export function ScoreSheetTab() {
       </div>
 
       {students.length === 0 && (
-        <p style={{ textAlign: "center", color: "#9ca3af", marginTop: 32 }}>No students found. Run the seed script first.</p>
+        <p style={{ textAlign: "center", color: "#6b7280", marginTop: 32 }}>No students found. Run the seed script first.</p>
       )}
 
       {toast && (

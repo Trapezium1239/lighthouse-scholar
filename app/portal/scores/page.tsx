@@ -66,11 +66,11 @@ export default function PortalScoresPage() {
 
                 <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div className="rounded-xl border border-gray-200 p-4 text-center">
-                    <div className="text-xs uppercase tracking-widest text-gray-400">Average</div>
+                    <div className="text-xs uppercase tracking-widest text-gray-500">Average</div>
                     <div className="text-2xl font-extrabold text-primary mt-1">{data.average}%</div>
                   </div>
                   <div className="rounded-xl border border-gray-200 p-4 text-center">
-                    <div className="text-xs uppercase tracking-widest text-gray-400">Grade</div>
+                    <div className="text-xs uppercase tracking-widest text-gray-500">Grade</div>
                     <div className="mt-1 inline-flex items-center justify-center">
                       <span className="w-9 h-9 rounded-full flex items-center justify-center font-extrabold" style={{ background: data.color?.bg, color: data.color?.text }}>
                         {data.grade}
@@ -78,7 +78,7 @@ export default function PortalScoresPage() {
                     </div>
                   </div>
                   <div className="rounded-xl border border-gray-200 p-4 text-center">
-                    <div className="text-xs uppercase tracking-widest text-gray-400">GPA</div>
+                    <div className="text-xs uppercase tracking-widest text-gray-500">GPA</div>
                     <div className="text-2xl font-extrabold text-primary mt-1">{data.gpa}</div>
                   </div>
                 </div>
@@ -87,7 +87,7 @@ export default function PortalScoresPage() {
                   <div className="mt-6 overflow-x-auto">
                     <table className="w-full text-sm border-collapse">
                       <thead>
-                        <tr className="text-left text-xs uppercase tracking-widest text-gray-400 border-b border-gray-200">
+                        <tr className="text-left text-xs uppercase tracking-widest text-gray-500 border-b border-gray-200">
                           <th className="py-2 pr-4">Subject</th>
                           {data.subjects[0]?.components.map((comp: any, i: number) => (
                             <th key={i} className="py-2 pr-4">{comp.label || comp.name}</th>
@@ -103,10 +103,10 @@ export default function PortalScoresPage() {
                             <td className="py-3 pr-4 font-semibold text-gray-900">{subject.name}</td>
                             {subject.components.map((comp: any, j: number) => (
                               <td key={j} className="py-3 pr-4 text-gray-700">
-                                {comp.earned}<span className="text-gray-400">/{comp.max}</span>
+                                {comp.earned}<span className="text-gray-500">/{comp.max}</span>
                               </td>
                             ))}
-                            <td className="py-3 pr-4 font-semibold text-gray-900">{subject.earned}<span className="text-gray-400">/{subject.max}</span></td>
+                            <td className="py-3 pr-4 font-semibold text-gray-900">{subject.earned}<span className="text-gray-500">/{subject.max}</span></td>
                             <td className="py-3 pr-4 text-gray-700">{subject.percentage}%</td>
                             <td className="py-3">
                               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold" style={{ background: subject.color?.bg, color: subject.color?.text }}>
@@ -122,7 +122,7 @@ export default function PortalScoresPage() {
                   <div className="mt-6 overflow-x-auto">
                     <table className="w-full text-sm border-collapse">
                       <thead>
-                        <tr className="text-left text-xs uppercase tracking-widest text-gray-400 border-b border-gray-200">
+                        <tr className="text-left text-xs uppercase tracking-widest text-gray-500 border-b border-gray-200">
                           <th className="py-2 pr-4">Subject</th>
                           <th className="py-2 pr-4">Score</th>
                           <th className="py-2 pr-4">%</th>
@@ -133,7 +133,7 @@ export default function PortalScoresPage() {
                         {data.subjects.map((subject: any, i: number) => (
                           <tr key={i} className="border-b border-gray-100 last:border-0">
                             <td className="py-3 pr-4 font-semibold text-gray-900">{subject.name}</td>
-                            <td className="py-3 pr-4 text-gray-700">{subject.earned}<span className="text-gray-400">/{subject.max}</span></td>
+                            <td className="py-3 pr-4 text-gray-700">{subject.earned}<span className="text-gray-500">/{subject.max}</span></td>
                             <td className="py-3 pr-4 text-gray-700">{subject.percentage}%</td>
                             <td className="py-3">
                               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold" style={{ background: subject.color?.bg, color: subject.color?.text }}>
@@ -147,7 +147,7 @@ export default function PortalScoresPage() {
                   </div>
                 )}
 
-                <div className="mt-6 flex flex-wrap gap-2 text-xs text-gray-400">
+                <div className="mt-6 flex flex-wrap gap-2 text-xs text-gray-500">
                   <span>A: 70–100</span>·<span>B: 60–69</span>·<span>C: 50–59</span>·<span>D: 40–49</span>·<span>F: 0–39</span>
                 </div>
               </div>

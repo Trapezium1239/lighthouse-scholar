@@ -1,20 +1,7 @@
-﻿"use client";
+"use client";
 import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
-
-interface Review {
-  id: string;
-  authorName: string;
-  authorEmail?: string;
-  rating: number;
-  content: string;
-  courseId?: string;
-  instructorId?: string;
-  editToken: string;
-  isPublished: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+import type { Review } from "@/types";
 
 export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -148,7 +135,7 @@ export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
             {loading ? (
               <tr><td colSpan={6} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading...</td></tr>
             ) : filtered.length === 0 ? (
-              <tr><td colSpan={6} style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No reviews</td></tr>
+              <tr><td colSpan={6} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>No reviews</td></tr>
             ) : filtered.map(r => (
               <tr key={r.id} style={{ borderTop: "1px solid #f3f4f6" }}>
                 <td style={{ padding: "10px 12px", fontWeight: 600 }}>{r.authorName}</td>
@@ -156,7 +143,7 @@ export function ReviewsTab({ isSuper }: { isSuper: boolean }) {
                   <span style={{ color: "#f59e0b", fontSize: "0.9rem" }}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
                 </td>
                 <td style={{ padding: "10px 12px", maxWidth: "300px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.content}</td>
-                <td style={{ padding: "10px 12px", fontSize: "0.8rem", color: "#9ca3af" }}>{r.createdAt ? new Date(r.createdAt).toLocaleDateString() : "—"}</td>
+                <td style={{ padding: "10px 12px", fontSize: "0.8rem", color: "#6b7280" }}>{r.createdAt ? new Date(r.createdAt).toLocaleDateString() : "—"}</td>
                 <td style={{ padding: "10px 12px" }}><span style={{ padding: "2px 8px", borderRadius: "999px", fontSize: "0.65rem", fontWeight: 700, background: r.isPublished ? "#dcfce7" : "#fef3c7", color: r.isPublished ? "#166534" : "#92400e" }}>{r.isPublished ? "Live" : "Hidden"}</span></td>
                 <td style={{ padding: "10px 12px", textAlign: "center" }}>
                   <div style={{ display: "flex", gap: "4px", justifyContent: "center" }}>

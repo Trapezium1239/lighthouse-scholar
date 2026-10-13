@@ -82,7 +82,7 @@ function EditCell({
         title="Click to edit"
         style={{ cursor: "text", borderBottom: "1px dashed #cbd5e1", display: "inline-block", minWidth: 40 }}
       >
-        {numeric ? fmt(Number(value)) : value || <span style={{ color: "#9ca3af" }}>—</span>}
+        {numeric ? fmt(Number(value)) : value || <span style={{ color: "#6b7280" }}>—</span>}
       </span>
     );
   }
@@ -526,7 +526,7 @@ export function RosterPaymentTab() {
       </div>
 
       {visibleStudents.length === 0 && (
-        <p style={{ textAlign: "center", color: "#9ca3af", marginTop: 32 }}>
+        <p style={{ textAlign: "center", color: "#6b7280", marginTop: 32 }}>
           {students.length === 0
             ? "No students found. Add one or run the seed script."
             : "No students match the selected Year / Class filter."}

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect, useCallback } from "react";
 import { getAuthHeaders, getAuthSecret } from "@/lib/api";
 
@@ -96,7 +96,7 @@ export function CodesTab() {
         <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "#0B192C" }}>Unlock Codes Factory</h2>
         <div style={{ display: "flex", gap: "8px" }}>
           <button onClick={() => generateCodes(50, 24)} disabled={generating} style={{ padding: "8px 16px", background: "#0B192C", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>Generate 50 (24h)</button>
-          <button onClick={() => generateCodes(100, 48)} disabled={generating} style={{ padding: "8px 16px", background: "#f59e0b", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>100 (48h)</button>
+          <button onClick={() => generateCodes(100, 48)} disabled={generating} style={{ padding: "8px 16px", background: "#f59e0b", color: "#0B192C", borderRadius: "8px", fontWeight: 600, border: "none" }}>100 (48h)</button>
           <button onClick={() => generateCodes(500, 168)} disabled={generating} style={{ padding: "8px 16px", background: "#3b82f6", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}>500 (7d)</button>
           <button onClick={printCodes} style={{ padding: "8px 16px", background: "#f3f4f6", color: "#374151", borderRadius: "8px", fontWeight: 600, border: "1px solid #e5e7eb" }}>Export CSV</button>
         </div>
@@ -119,7 +119,7 @@ export function CodesTab() {
             </thead>
             <tbody>
               {codes.length === 0 ? (
-                <tr><td colSpan={6} style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No codes found</td></tr>
+                <tr><td colSpan={6} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>No codes found</td></tr>
               ) : codes.map((c: any, i: number) => (
                 <tr key={i} style={{ borderTop: "1px solid #f3f4f6" }}>
                   <td style={{ padding: "10px 12px", fontFamily: "monospace", fontSize: "0.8rem" }}>{c.code}</td>

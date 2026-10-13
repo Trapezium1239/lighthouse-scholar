@@ -154,7 +154,7 @@ export function ScoringPatterns() {
                         <div key={ci} style={{ display: "flex", alignItems: "center", gap: "4px", background: "#fff", border: "1px solid #e5e7eb", borderRadius: "6px", padding: "4px 6px" }}>
                           <input value={c.label || ""} onChange={(e) => setComponent(course, si, ci, "label", e.target.value)} placeholder="Label" style={{ width: 70, padding: "4px 6px", border: "none", fontSize: "0.75rem" }} />
                           <input value={c.max} type="number" min={1} onChange={(e) => setComponent(course, si, ci, "max", Number(e.target.value))} style={{ width: 56, padding: "4px 6px", border: "1px solid #e5e7eb", borderRadius: 6, fontSize: "0.75rem", textAlign: "center" }} />
-                          <span style={{ fontSize: "0.7rem", color: "#9ca3af", fontFamily: "monospace", width: 90 }}>{c.name}</span>
+                          <span style={{ fontSize: "0.7rem", color: "#6b7280", fontFamily: "monospace", width: 90 }}>{c.name}</span>
                           <button onClick={() => removeComponent(course, si, ci)} style={{ border: "none", background: "transparent", color: "#ef4444", fontWeight: 700, cursor: "pointer" }}><Icon name="xmark" /></button>
                         </div>
                       ))}

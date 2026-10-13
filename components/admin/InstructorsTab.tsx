@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
 import { getAuthSecret } from '@/lib/api';
@@ -128,7 +128,7 @@ export function InstructorsTab({ isSuper }: { isSuper: boolean }) {
             {loading ? (
               <tr><td colSpan={5} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading...</td></tr>
             ) : instructors.length === 0 ? (
-              <tr><td colSpan={5} style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No instructors yet</td></tr>
+              <tr><td colSpan={5} style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>No instructors yet</td></tr>
             ) : instructors.sort((a, b) => a.order - b.order).map(inst => (
               <tr key={inst.id} style={{ borderTop: "1px solid #f3f4f6" }}>
                 <td style={{ padding: "10px 12px", fontWeight: 600 }}>{inst.name}</td>

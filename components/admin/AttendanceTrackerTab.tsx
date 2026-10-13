@@ -342,7 +342,7 @@ export function AttendanceTrackerTab() {
           </button>
         </div>
       </div>
-      <p style={{ fontSize: ".78rem", color: "#9ca3af", marginBottom: 12 }}>
+      <p style={{ fontSize: ".78rem", color: "#6b7280", marginBottom: 12 }}>
         Tap <strong>✓ Mark present</strong> to fill unmarked cells, or tap any cell (✓ ⇄ ✗). Attendance counts over 100 in Scores.
       </p>
 
@@ -392,10 +392,10 @@ export function AttendanceTrackerTab() {
       </div>
 
       {students.length === 0 && (
-        <p style={{ textAlign: "center", color: "#9ca3af", marginTop: 32 }}>No students found. Run the seed script first.</p>
+        <p style={{ textAlign: "center", color: "#6b7280", marginTop: 32 }}>No students found. Run the seed script first.</p>
       )}
       {students.length > 0 && visibleStudents.length === 0 && (
-        <p style={{ textAlign: "center", color: "#9ca3af", marginTop: 32 }}>
+        <p style={{ textAlign: "center", color: "#6b7280", marginTop: 32 }}>
           No students in {yearFilter}. Pick another year or “All years”.
         </p>
       )}

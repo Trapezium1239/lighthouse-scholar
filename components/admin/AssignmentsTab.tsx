@@ -213,7 +213,7 @@ export function AssignmentsTab() {
       {loading ? (
         <div style={{ padding: 40, textAlign: "center", color: "#6b7280" }}>Loading…</div>
       ) : assignments.length === 0 ? (
-        <div style={{ padding: 40, textAlign: "center", color: "#9ca3af" }}>
+        <div style={{ padding: 40, textAlign: "center", color: "#6b7280" }}>
           No assignments yet — publish the first one above.
         </div>
       ) : (
@@ -263,7 +263,7 @@ export function AssignmentsTab() {
                 {open && (
                   <div style={{ marginTop: 14, borderTop: "1px solid #f1f5f9", paddingTop: 12 }}>
                     {roster.length === 0 && subs.length === 0 && (
-                      <div style={{ padding: 16, textAlign: "center", color: "#9ca3af", fontSize: "0.85rem" }}>
+                      <div style={{ padding: 16, textAlign: "center", color: "#6b7280", fontSize: "0.85rem" }}>
                         No students registered for {a.course || "any class"} yet.
                       </div>
                     )}

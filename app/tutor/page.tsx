@@ -191,7 +191,7 @@ export default function TutorPage() {
           {(msg || (isTutor && tutorName)) && <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: msgOk ? "#dcfce7" : "#fef3c7", color: msgOk ? "#166534" : "#92400e", fontSize: ".85rem" }}>{msg || `Signed in as ${tutorName}`}</div>}
           {isTutor && !courseLoading && assignedCourses.length === 0 && (
             <div style={{ marginTop: 16, padding: "18px", background: "#fef3c7", border: "1.5px solid #f59e0b", borderRadius: 16, color: "#92400e", fontWeight: 600, lineHeight: 1.6 }}>
-              📌 You don&apos;t have a class assigned yet, so uploading is paused for you.
+              You don&apos;t have a class assigned yet, so uploading is paused for you.
               Ask an administrator to assign your course track (Admin → Tutors) and this area will unlock for your class.
             </div>
           )}

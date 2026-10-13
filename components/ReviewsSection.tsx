@@ -220,7 +220,7 @@ export function ReviewsSection() {
             ) : reviews.length === 0 ? (
               <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-10 text-center">
                 <p className="text-gray-500 mb-2 text-lg font-medium">No reviews yet</p>
-                <p className="text-gray-400 text-sm">Be the first to share your experience with us!</p>
+                <p className="text-gray-500 text-sm">Be the first to share your experience with us!</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -239,7 +239,7 @@ export function ReviewsSection() {
                           <div className="flex justify-end">
                             <Stars value={review.rating} size="w-4 h-4" />
                           </div>
-                          <p className="text-xs text-gray-400 mt-1">{formatDate(review.createdAt)}</p>
+                          <p className="text-xs text-gray-500 mt-1">{formatDate(review.createdAt)}</p>
                         </div>
                       </div>
 
@@ -275,14 +275,14 @@ export function ReviewsSection() {
                             Delete
                           </button>
                           {mine && !isAdmin && left > 0 && (
-                            <span className="text-xs text-gray-400 ml-auto">
+                            <span className="text-xs text-gray-500 ml-auto">
                               {left} min{left !== 1 ? "s" : ""} left to edit
                             </span>
                           )}
                         </div>
                       )}
                       {mine && !isAdmin && expired && (
-                        <p className="text-xs text-gray-400 mt-3 pt-2 border-t border-gray-100">
+                        <p className="text-xs text-gray-500 mt-3 pt-2 border-t border-gray-100">
                           The 15-minute edit &amp; delete window for this review has ended.
                         </p>
                       )}

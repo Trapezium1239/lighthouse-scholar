@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { getAuthSecret } from '@/lib/api';
 import { Icon } from "@/components/ui/icon";
 import { useState, useEffect, useCallback } from "react";
@@ -99,7 +99,7 @@ function ChartCard({ title, data, color, currency = false }: { title: string; da
     <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px" }}>
       <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#0B192C", marginBottom: "12px" }}>{title}</h3>
       {empty ? (
-        <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center", color: "#9ca3af", fontSize: "0.85rem" }}>No data yet</div>
+        <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center", color: "#6b7280", fontSize: "0.85rem" }}>No data yet</div>
       ) : (
         <div style={{ height: "200px", display: "flex", alignItems: "end", justifyContent: "space-around", paddingBottom: "20px" }}>
           {data.data.map((v: number, i: number) => (

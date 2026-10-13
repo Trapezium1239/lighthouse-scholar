@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { getAuthSecret, getAuthHeaders } from '@/lib/api';
 import { Icon } from "@/components/ui/icon";
 import { useState, useCallback, useEffect } from "react";
@@ -149,7 +149,7 @@ export function SettingsTab({ isSuper }: { isSuper: boolean }) {
         <button onClick={() => handleMaintenance(!maintenanceOn)} style={{ padding: "10px 18px", background: maintenanceOn ? "#059669" : "#dc2626", color: "#fff", borderRadius: "8px", fontWeight: 700, border: "none" }}>
           {maintenanceOn ? <><Icon name="powerOff" className="mr-2" />Turn OFF Maintenance</> : <><Icon name="powerOff" className="mr-2" />Turn ON Maintenance</>}
         </button>
-        <div style={{ marginTop: 10, fontSize: "0.75rem", color: "#9ca3af" }}>Current status: <strong>{maintenanceOn ? "ON" : "OFF"}</strong></div>
+        <div style={{ marginTop: 10, fontSize: "0.75rem", color: "#6b7280" }}>Current status: <strong>{maintenanceOn ? "ON" : "OFF"}</strong></div>
       </div>
 
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px", marginBottom: "16px" }}>
@@ -159,7 +159,7 @@ export function SettingsTab({ isSuper }: { isSuper: boolean }) {
           <button onClick={() => handleRevalidate("/")} style={{ padding: "8px 16px", background: "#3b82f6", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}><Icon name="rotate" className="mr-2" />Revalidate All</button>
           <button onClick={() => handleRevalidate("/register")} style={{ padding: "8px 16px", background: "#10b981", color: "#fff", borderRadius: "8px", fontWeight: 600, border: "none" }}><Icon name="rotate" className="mr-2" />Revalidate /register</button>
         </div>
-        <p style={{ fontSize: "0.75rem", color: "#9ca3af", marginTop: 10 }}>Purge only refreshes the cache — it never deletes students, codes, or content.</p>
+        <p style={{ fontSize: "0.75rem", color: "#6b7280", marginTop: 10 }}>Purge only refreshes the cache — it never deletes students, codes, or content.</p>
       </div>
 
       <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px", marginBottom: "16px" }}>

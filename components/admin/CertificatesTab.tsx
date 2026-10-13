@@ -201,7 +201,7 @@ export function CertificatesTab({ isSuper = false }: { isSuper?: boolean }) {
         {loading ? (
           <p style={{ padding: "24px", color: "#6b7280" }}>Loading...</p>
         ) : certificates.length === 0 ? (
-          <p style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No certificates issued yet.</p>
+          <p style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>No certificates issued yet.</p>
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>
@@ -223,7 +223,7 @@ export function CertificatesTab({ isSuper = false }: { isSuper?: boolean }) {
                     <td style={{ padding: "10px 12px" }}>{c.course}</td>
                     <td style={{ padding: "10px 12px" }}>{c.completionDate ? new Date(c.completionDate).toLocaleDateString() : "—"}</td>
                     <td style={{ padding: "10px 12px" }}>
-                      {c.link ? <a href={c.link} target="_blank" rel="noopener noreferrer" style={{ color: "#166534", fontWeight: 600 }}>View</a> : <span style={{ color: "#9ca3af" }}>—</span>}
+                      {c.link ? <a href={c.link} target="_blank" rel="noopener noreferrer" style={{ color: "#166534", fontWeight: 600 }}>View</a> : <span style={{ color: "#6b7280" }}>—</span>}
                     </td>
                     <td style={{ padding: "10px 12px", textAlign: "center" }}>
                       <button onClick={() => navigator.clipboard.writeText(c.certId || c.id)} style={{ padding: "4px 10px", background: "#dcfce7", borderRadius: "6px", fontSize: "0.7rem", fontWeight: 600, border: "none", cursor: "pointer", marginRight: 4 }}>

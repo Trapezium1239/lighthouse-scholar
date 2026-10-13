@@ -207,7 +207,7 @@ export function TranscriptsTab() {
               {loading ? (
                 <tr><td colSpan={10} style={{ padding: 24, textAlign: "center", color: "#6b7280" }}>Loading…</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={10} style={{ padding: 24, textAlign: "center", color: "#9ca3af" }}>No students match.</td></tr>
+                <tr><td colSpan={10} style={{ padding: 24, textAlign: "center", color: "#6b7280" }}>No students match.</td></tr>
               ) : filtered.map((r) => {
                 const gc = gradeColor(r.grade);
                 const isSelected = selected.has(r.phone);
@@ -218,7 +218,7 @@ export function TranscriptsTab() {
                     </td>
                     <td style={{ padding: "10px 12px" }}>
                       <div style={{ fontWeight: 700, color: "#0B192C" }}>{r.name}</div>
-                      <div style={{ fontSize: "0.72rem", color: "#9ca3af", fontFamily: "monospace" }}>{r.phone}</div>
+                      <div style={{ fontSize: "0.72rem", color: "#6b7280", fontFamily: "monospace" }}>{r.phone}</div>
                     </td>
                     <td style={{ padding: "10px 12px", fontFamily: "monospace", fontWeight: 700, color: "#0B192C" }}>{r.serial || "—"}</td>
                     <td style={{ padding: "10px 12px" }}>{r.class || r.courseTitle}</td>

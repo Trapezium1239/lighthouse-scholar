@@ -190,12 +190,12 @@ export default function RegisterPage(){
                 ["Parent",d.parentName||"—"],
                 ["Code",locked.unlockCode||"—"],
               ].map(([k,v])=>(
-                <div key={String(k)} className="flex justify-between gap-4 px-4 py-2.5 bg-white"><span className="text-xs uppercase tracking-widest text-gray-400">{String(k)}</span><span className="font-semibold text-gray-900 text-right max-w-[60%] break-words">{String(v)}</span></div>
+                <div key={String(k)} className="flex justify-between gap-4 px-4 py-2.5 bg-white"><span className="text-xs uppercase tracking-widest text-gray-500">{String(k)}</span><span className="font-semibold text-gray-900 text-right max-w-[60%] break-words">{String(v)}</span></div>
               ))}
             </div>
             {locked.driveUrl
               ? <a href={locked.driveUrl} target="_blank" rel="noopener" className="mt-4 block text-center font-bold text-primary underline">Open saved copy on Drive →</a>
-              : <p className="text-xs text-gray-400 mt-3">Saved to Drive (link appears after script is connected).</p>}
+              : <p className="text-xs text-gray-500 mt-3">Saved to Drive (link appears after script is connected).</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
               <button onClick={directPdfDownload} className="bg-primary text-white font-bold rounded-xl py-3"><Icon name="download" className="mr-1" />Download PDF (2-page A4)</button>
               <button onClick={()=>{
@@ -215,7 +215,7 @@ export default function RegisterPage(){
     <>
       <Header />
       {closed.maintenance && (
-        <div style={{ background: "#d97706", color: "#fff", textAlign: "center", padding: "14px 16px", fontWeight: 700, fontSize: "0.95rem" }}>
+        <div style={{ background: "#d97706", color: "#0B192C", textAlign: "center", padding: "14px 16px", fontWeight: 700, fontSize: "0.95rem" }}>
           <Icon name="powerOff" className="mr-1" />{closed.maintenance}
         </div>
       )}
@@ -269,16 +269,16 @@ export default function RegisterPage(){
                       <input value={unlockCode} onChange={e=>setUnlockCode(e.target.value.replace(/\D/g,"").slice(0,18))} inputMode="numeric" maxLength={18} pattern="\d{18}" placeholder="e.g. 482910573641829034" className="flex-1 px-4 py-2.5 border rounded-lg bg-white border-gray-300 focus:ring-2 focus:ring-primary font-mono tracking-widest" />
                       <button type="button" onClick={verifyCode} disabled={verifying} className="px-5 py-2.5 bg-primary text-white rounded-lg font-semibold disabled:opacity-50 whitespace-nowrap">{verifying?"Verifying…":payVerified?"✓ Unlocked":"Verify & Unlock →"}</button>
                     </div>
-                    <p className="text-xs text-gray-400 mt-1">{unlockCode.length}/18 digits — strictly numeric, exactly 18.</p>
+                    <p className="text-xs text-gray-500 mt-1">{unlockCode.length}/18 digits — strictly numeric, exactly 18.</p>
                   </div>
                   <div className="mt-4">
                     <label className="block text-sm font-medium text-gray-700">Payment Receipt (optional, for audit)</label>
                     <input type="file" accept="image/*,application/pdf" onChange={e=>setReceipt(e.target.files?.[0]||null)} className="mt-1 w-full text-sm file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-primary file:text-white border rounded-lg p-1.5 bg-white" />
                     {receipt&&<span className="text-xs text-green-600">✓ {receipt.name} — {(receipt.size/1024).toFixed(0)} KB</span>}
-                    <p className="text-xs text-gray-400 mt-1">No amount field — just code + optional receipt saved to your Drive folder.</p>
+                    <p className="text-xs text-gray-500 mt-1">No amount field — just code + optional receipt saved to your Drive folder.</p>
                   </div>
                   {payMsg&&<p className={`mt-3 text-sm ${payVerified?"text-green-600 bg-green-50 border-green-200":"text-amber-700 bg-amber-50 border-amber-200"} border rounded-xl px-3 py-2`}>{payMsg}</p>}
-                  {!STUDENT_SCRIPT_URL&&<p className="text-xs text-gray-400 mt-2">Demo: set NEXT_PUBLIC_STUDENT_SCRIPT_URL to verify codes (CreatedAt+24h, single-use, super 999…).</p>}
+                  {!STUDENT_SCRIPT_URL&&<p className="text-xs text-gray-500 mt-2">Demo: set NEXT_PUBLIC_STUDENT_SCRIPT_URL to verify codes (CreatedAt+24h, single-use, super 999…).</p>}
                 </div>
               </div>
             </div>
@@ -294,9 +294,9 @@ export default function RegisterPage(){
                 <div className="p-6">
                   <div className="flex justify-between items-center mb-2">
                     <div className="flex gap-2">{[1,2,3,4,5,6].map(i=>(
-                      <span key={i} className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${i<cur?"bg-amber-400 border-amber-400 text-primary":i===cur?"border-primary text-primary bg-white":"border-gray-300 text-gray-400 bg-white"}`}>{i}</span>
+                      <span key={i} className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${i<cur?"bg-amber-400 border-amber-400 text-primary":i===cur?"border-primary text-primary bg-white":"border-gray-300 text-gray-500 bg-white"}`}>{i}</span>
                     ))}</div>
-                    <span className="text-xs font-bold text-gray-400">{cur<=6?`Step ${cur} of 6`:"Review & Submit"}</span>
+                    <span className="text-xs font-bold text-gray-500">{cur<=6?`Step ${cur} of 6`:"Review & Submit"}</span>
                   </div>
                   <div className="h-2 bg-gray-200 rounded-full mb-6 overflow-hidden"><div className="h-full bg-primary" style={{width:`${(cur/7)*100}%`,background:"#0B192C"}} /></div>
 
@@ -339,7 +339,7 @@ export default function RegisterPage(){
                       <p className="font-bold text-center text-xs mb-2">RULES &amp; REGULATIONS</p>
                       <ol className="list-decimal ml-5 space-y-1.5"><li><b>Congratulations on your induction.</b></li><li><b>Female:</b> No trousers/short skirts, no jewelry, hair fully covered.</li><li><b>Male:</b> No inappropriate dressing; hair well trimmed.</li><li><b>Assignments:</b> Submit at instructor’s time.</li><li><b>Attendance:</b> Part of CA; required for graduation.</li><li><b>Financial:</b> Fees payable regardless of attendance.</li></ol>
                     </div>
-                    <label className="block text-sm font-medium text-gray-700 mt-4">Type the keyword to confirm you read the rules *<input value={kw} onChange={e=>setKw(e.target.value)} placeholder='Type "lighthouse"' className={`mt-1 w-full px-3 py-2.5 border rounded-lg bg-white ${kw&&kw.trim().toLowerCase()===KEYWORD?"border-green-500 ring-2 ring-green-100":kw?"border-red-400":"border-gray-300"}`} /><span className={`text-xs mt-1 block ${kw.trim().toLowerCase()===KEYWORD?"text-green-600":kw?"text-red-600":"text-gray-400"}`}>{kw? (kw.trim().toLowerCase()===KEYWORD?"✓ Keyword confirmed.":'Keyword does not match — type "lighthouse".'):" "}</span></label>
+                    <label className="block text-sm font-medium text-gray-700 mt-4">Type the keyword to confirm you read the rules *<input value={kw} onChange={e=>setKw(e.target.value)} placeholder='Type "lighthouse"' className={`mt-1 w-full px-3 py-2.5 border rounded-lg bg-white ${kw&&kw.trim().toLowerCase()===KEYWORD?"border-green-500 ring-2 ring-green-100":kw?"border-red-400":"border-gray-300"}`} /><span className={`text-xs mt-1 block ${kw.trim().toLowerCase()===KEYWORD?"text-green-600":kw?"text-red-600":"text-gray-500"}`}>{kw? (kw.trim().toLowerCase()===KEYWORD?"✓ Keyword confirmed.":'Keyword does not match — type "lighthouse".'):" "}</span></label>
                     <label className="flex items-start gap-2 mt-2 p-3 rounded-xl border cursor-pointer" style={{borderColor: decl?"#f59e0b":"#e5e7eb", background: decl?"#FFFBEB":"#fff"}}><input type="checkbox" checked={decl} onChange={e=>setDecl(e.target.checked)} className="mt-1" /><span className="text-sm">I have read, understood, and agreed to abide by the rules of <b>Lighthouse Intel Academy</b>.</span></label>
                     <div className="grid gap-4 sm:grid-cols-2 mt-4">
                       <label className="text-sm font-medium text-gray-700">Student Full Name *<input value={f.studentSig} onChange={e=>setF({...f,studentSig:e.target.value})} className="mt-1 w-full px-3 py-2.5 border rounded-lg bg-white border-gray-300" /></label>
@@ -353,12 +353,12 @@ export default function RegisterPage(){
                       {[
                         ["Surname",f.surname],["First Name",f.firstName],["Middle",f.middleName||"—"],["Age",f.age],["Gender",f.gender],["Beginner",f.beginner],["Course",f.course],["Phone (11-digit)",f.phone],["Parent",f.parentName],["Laptop",f.laptop],["Expectation",f.expectations||"—"],["Heard via",f.referral],["Student Sig",f.studentSig],["Parent Sig",f.parentSig],["Date",f.sigDate],["Track",TRACKS[track].label],["Code",unlockCode],
                       ].map(([k,v])=>(
-                        <div key={String(k)} className="flex justify-between gap-4 px-4 py-2.5 bg-white"><span className="text-xs uppercase tracking-widest text-gray-400">{String(k)}</span><span className="font-medium text-gray-900 text-right max-w-[60%] break-words">{String(v)}</span></div>
+                        <div key={String(k)} className="flex justify-between gap-4 px-4 py-2.5 bg-white"><span className="text-xs uppercase tracking-widest text-gray-500">{String(k)}</span><span className="font-medium text-gray-900 text-right max-w-[60%] break-words">{String(v)}</span></div>
                       ))}
                     </div>
                     <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 flex gap-2 items-start mt-4 text-sm text-amber-900"><Icon name="lock" className="mt-0.5" /><b>Locked after Save &amp; Submit.</b> No edits/deletes. PDF opens automatically.</div>
                     <button type="button" disabled={submitting} onClick={submit} className="mt-4 w-full bg-primary text-white font-extrabold rounded-xl py-3.5 disabled:opacity-50">{submitting?"Saving to Drive…":"Save & Submit — Lock & Save to Drive + PDF"}</button>
-                    <p className="text-xs text-gray-400 text-center mt-2">Creates Drive file in <b>Lighthouse Student Registrations</b> + official 2-page PDF.</p>
+                    <p className="text-xs text-gray-500 text-center mt-2">Creates Drive file in <b>Lighthouse Student Registrations</b> + official 2-page PDF.</p>
                   </div>}
 
                   <div className="flex justify-between mt-6">

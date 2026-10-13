@@ -68,7 +68,7 @@ export default function PortalPaymentsPage() {
 
                 <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="rounded-xl border border-gray-200 p-4 text-center">
-                    <div className="text-xs uppercase tracking-widest text-gray-400">Total Fee</div>
+                    <div className="text-xs uppercase tracking-widest text-gray-500">Total Fee</div>
                     <div className="text-xl font-extrabold text-primary mt-1">{fmt(data.totalFee)}</div>
                   </div>
                   <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-center">
@@ -76,7 +76,7 @@ export default function PortalPaymentsPage() {
                     <div className="text-xl font-extrabold text-green-700 mt-1">{fmt(data.paidAmount)}</div>
                   </div>
                   <div className={`rounded-xl border p-4 text-center ${data.outstanding > 0 ? "border-amber-200 bg-amber-50" : "border-gray-200 bg-white"}`}>
-                    <div className={`text-xs uppercase tracking-widest ${data.outstanding > 0 ? "text-amber-600" : "text-gray-400"}`}>Outstanding</div>
+                    <div className={`text-xs uppercase tracking-widest ${data.outstanding > 0 ? "text-amber-600" : "text-gray-500"}`}>Outstanding</div>
                     <div className={`text-xl font-extrabold mt-1 ${data.outstanding > 0 ? "text-amber-700" : "text-green-700"}`}>
                       {data.outstanding > 0 ? fmt(data.outstanding) : "Fully Paid ✓"}
                     </div>
@@ -98,7 +98,7 @@ export default function PortalPaymentsPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm border-collapse">
                       <thead>
-                        <tr className="text-left text-xs uppercase tracking-widest text-gray-400 border-b border-gray-200">
+                        <tr className="text-left text-xs uppercase tracking-widest text-gray-500 border-b border-gray-200">
                           <th className="py-2 pr-4">Date</th>
                           <th className="py-2 pr-4">Amount</th>
                           <th className="py-2">Reference</th>

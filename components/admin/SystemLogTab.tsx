@@ -55,7 +55,7 @@ export function SystemLogTab() {
         {loading && log.length === 0 ? (
           <div style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading...</div>
         ) : log.length === 0 ? (
-          <div style={{ padding: "48px", textAlign: "center", color: "#9ca3af" }}>No activity recorded yet.</div>
+          <div style={{ padding: "48px", textAlign: "center", color: "#6b7280" }}>No activity recorded yet.</div>
         ) : (
           <div style={{ maxHeight: "70vh", overflow: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>

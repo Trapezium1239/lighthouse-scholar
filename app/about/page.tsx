@@ -154,8 +154,8 @@ export default function AboutPage() {
                 ))}
               </div>
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {[...Array(4)].map((_, i) => (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {[...Array(3)].map((_, i) => (
                   <div key={i} className="animate-pulse bg-white rounded-2xl overflow-hidden border border-gray-100">
                     <div className="aspect-[3/4] bg-gray-200" />
                     <div className="p-5 space-y-3">

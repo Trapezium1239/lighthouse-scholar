@@ -94,9 +94,9 @@ export default function ResourcesPage() {
               <div style={{ color: "#0B192C", flexShrink: 0 }}>{ICONS[cat.icon] || ICONS.monitor}</div>
               <div style={{ flex: 1 }}>
                 <h2 style={{ fontSize: "1.05rem", fontWeight: 700, color: "#0B192C", margin: 0 }}>{cat.title}</h2>
-                <p style={{ fontSize: "0.8rem", color: "#94a3b8", margin: "2px 0 0" }}>{cat.description}</p>
+                <p style={{ fontSize: "0.8rem", color: "#475569", margin: "2px 0 0" }}>{cat.description}</p>
               </div>
-              <span style={{ fontSize: "0.75rem", color: "#94a3b8", background: "#f1f5f9", padding: "4px 10px", borderRadius: 8, fontWeight: 600 }}>{cat.materials.length}</span>
+              <span style={{ fontSize: "0.75rem", color: "#475569", background: "#f1f5f9", padding: "4px 10px", borderRadius: 8, fontWeight: 600 }}>{cat.materials.length}</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" style={{ transform: expandedCat === cat.id ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", flexShrink: 0 }}><polyline points="6 9 12 15 18 9"/></svg>
             </button>
 

@@ -118,7 +118,7 @@ export function MaterialsTab() {
         {loading ? (
           <div style={{ padding: 24, textAlign: "center", color: "#6b7280" }}>Loading…</div>
         ) : filtered.length === 0 ? (
-          <div style={{ padding: 24, textAlign: "center", color: "#9ca3af" }}>No materials yet. Add one above.</div>
+          <div style={{ padding: 24, textAlign: "center", color: "#6b7280" }}>No materials yet. Add one above.</div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.82rem" }}>
             <thead>
@@ -136,7 +136,7 @@ export function MaterialsTab() {
                   <td style={{ padding: "10px 12px", fontWeight: 600 }}>{m.name}</td>
                   <td style={{ padding: "10px 12px" }}><span style={{ padding: "2px 8px", borderRadius: 999, background: "#dbeafe", color: "#1e40af", fontSize: "0.68rem", fontWeight: 700 }}>{m.type}</span></td>
                   <td style={{ padding: "10px 12px", color: "#64748b" }}>{m.course}</td>
-                  <td style={{ padding: "10px 12px" }}>{m.link ? <a href={m.link} target="_blank" rel="noopener noreferrer" style={{ color: "#0B192C" }}>{m.link.slice(0, 30)}…</a> : <span style={{ color: "#9ca3af" }}>—</span>}</td>
+                  <td style={{ padding: "10px 12px" }}>{m.link ? <a href={m.link} target="_blank" rel="noopener noreferrer" style={{ color: "#0B192C" }}>{m.link.slice(0, 30)}…</a> : <span style={{ color: "#6b7280" }}>—</span>}</td>
                   <td style={{ padding: "10px 12px", textAlign: "center" }}>
                     <button onClick={() => remove(m.id)} style={{ padding: "4px 10px", background: "#fee2e2", color: "#991b1b", borderRadius: 6, fontSize: "0.7rem", fontWeight: 600, border: "none", cursor: "pointer" }}>Delete</button>
                   </td>

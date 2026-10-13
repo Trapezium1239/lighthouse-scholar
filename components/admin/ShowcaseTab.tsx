@@ -196,7 +196,7 @@ export function ShowcaseTab() {
         {loading ? (
           <p style={{ padding: "24px", color: "#6b7280" }}>Loading...</p>
         ) : items.length === 0 ? (
-          <p style={{ padding: "24px", textAlign: "center", color: "#9ca3af" }}>No showcase items yet.</p>
+          <p style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>No showcase items yet.</p>
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>

@@ -100,7 +100,7 @@ export default function PortalLoginPage() {
                   if (e.key === "Enter") handleLogin();
                 }}
               />
-              <p className="text-xs text-gray-400 mt-1">{phone.length}/11 digits — enter the phone number you registered with.</p>
+              <p className="text-xs text-gray-500 mt-1">{phone.length}/11 digits — enter the phone number you registered with.</p>
 
               {needsName && (
                 <>
@@ -120,7 +120,7 @@ export default function PortalLoginPage() {
                       if (e.key === "Enter") handleLogin();
                     }}
                   />
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-500 mt-1">
                     This phone number is on more than one record — enter your first name so we open the right one.
                     {options.length > 0 && <> Names on file: <strong>{options.join(", ")}</strong>.</>}
                   </p>
@@ -142,7 +142,7 @@ export default function PortalLoginPage() {
                 {loading ? "Signing in…" : "Sign In"}
               </button>
 
-              <div className="mt-5 flex items-center justify-center gap-2 text-xs text-gray-400">
+              <div className="mt-5 flex items-center justify-center gap-2 text-xs text-gray-500">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>

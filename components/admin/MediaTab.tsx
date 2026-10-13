@@ -1,16 +1,7 @@
 ﻿"use client";
 import { getAuthSecret } from '@/lib/api';
 import { useState, useEffect, useCallback } from "react";
-
-interface CloudinaryAsset {
-  public_id: string;
-  secure_url: string;
-  format: string;
-  width: number;
-  height: number;
-  bytes: number;
-  created_at: string;
-}
+import type { CloudinaryAsset } from "@/types";
 
 export function MediaTab({ isSuper }: { isSuper: boolean }) {
   const [assets, setAssets] = useState<CloudinaryAsset[]>([]);
@@ -168,7 +159,7 @@ export function MediaTab({ isSuper }: { isSuper: boolean }) {
       {loading ? (
         <div style={{ padding: "48px", textAlign: "center", color: "#6b7280", background: "#fff", borderRadius: 12, border: "1px solid #e5e7eb" }}>Loading…</div>
       ) : assets.length === 0 ? (
-        <div style={{ padding: "48px", textAlign: "center", color: "#9ca3af", background: "#fff", borderRadius: 12, border: "1px solid #e5e7eb" }}>No media uploaded yet</div>
+        <div style={{ padding: "48px", textAlign: "center", color: "#6b7280", background: "#fff", borderRadius: 12, border: "1px solid #e5e7eb" }}>No media uploaded yet</div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "1rem" }}>
           {assets.map(asset => (

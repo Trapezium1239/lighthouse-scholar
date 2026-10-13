@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { getAuthSecret } from '@/lib/api';
 import { Icon } from "@/components/ui/icon";
 import { useState, useEffect, useCallback } from "react";
@@ -200,7 +200,7 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
             </div>
           </div>
         ) : (
-          <p style={{ color: "#9ca3af", fontStyle: "italic" }}>No active alert</p>
+          <p style={{ color: "#6b7280", fontStyle: "italic" }}>No active alert</p>
         )}
       </div>
 
@@ -222,7 +222,7 @@ export function AlertsTab({ isSuper }: { isSuper: boolean }) {
           style={{ width: "100%", padding: "12px", border: "1.5px solid #e5e7eb", borderRadius: "10px", fontSize: "0.9rem", resize: "vertical" }}
         />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "8px" }}>
-          <span style={{ fontSize: "0.75rem", color: "#9ca3af" }}>{message.length}/500 characters</span>
+          <span style={{ fontSize: "0.75rem", color: "#6b7280" }}>{message.length}/500 characters</span>
           {editing ? (
             <button onClick={saveEdit} disabled={sending || !message.trim()} style={{ padding: "14px 28px", background: "#0B192C", color: "#fff", borderRadius: "10px", fontWeight: 800, fontSize: "1rem", border: "none", opacity: sending || !message.trim() ? 0.5 : 1, cursor: sending || !message.trim() ? "not-allowed" : "pointer" }}>
               {sending ? "Saving..." : <><Icon name="floppyDisk" className="mr-2" />Save Changes</>}
