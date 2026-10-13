@@ -23,13 +23,13 @@ export async function POST(request: NextRequest) {
     // 2) Revalidate the main ISR/public pages so visitors always see fresh data.
     //    NOTE: this intentionally does NOT delete data — a purge must never
     //    be able to wipe registrations/codes/courses.
-    for (const path of ["/", "/courses", "/instructors", "/team", "/reviews", "/community", "/showcase"]) {
+    for (const path of ["/", "/courses", "/team", "/reviews", "/community", "/showcase"]) {
       revalidatePath(path);
     }
 
     await logEvent("cache", "Purged edge cache + revalidated public pages", "super");
 
-    return NextResponse.json({ ok: true, message: "Edge cache purged and pages revalidated", revalidated: ["/", "/courses", "/instructors", "/team", "/reviews", "/community", "/showcase"] });
+    return NextResponse.json({ ok: true, message: "Edge cache purged and pages revalidated", revalidated: ["/", "/courses", "/team", "/reviews", "/community", "/showcase"] });
   } catch (e: any) {
     return Response.json({ error: e.message }, { status: 500 });
   }

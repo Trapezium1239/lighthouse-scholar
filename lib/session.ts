@@ -7,10 +7,19 @@ import { createHmac, timingSafeEqual } from "crypto";
  * the token (Authorization: Bearer) and trust the phone embedded in it.
  */
 
-const SECRET =
-  process.env.PORTAL_SESSION_SECRET ||
-  process.env.UPSTASH_REDIS_REST_TOKEN ||
-  "lighthouse-portal-session-dev-secret";
+const SECRET = getSecret();
+
+function getSecret(): string {
+  const secret =
+    process.env.PORTAL_SESSION_SECRET ||
+    process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!secret) {
+    throw new Error(
+      "Portal sessions are disabled: set PORTAL_SESSION_SECRET (or UPSTASH_REDIS_REST_TOKEN) in the environment."
+    );
+  }
+  return secret;
+}
 
 const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 

@@ -26,11 +26,6 @@ const nextConfig = {
       },
     ];
   },
-  async redirects(){
-    return [
-      { source: "/tutor-upload", destination: "/tutor", permanent: true },
-    ];
-  },
 };
 
 export default nextConfig;
