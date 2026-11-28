@@ -1,0 +1,49 @@
+[
+  {
+    "id": "LIA-2026-00001",
+    "firstName": "Chinedu",
+    "surname": "Okoro",
+    "name": "Chinedu Okoro",
+    "course": "Basic Class",
+    "track": "",
+    "intake": "2026",
+    "phone": "08012345678",
+    "email": "chinedu.okoro@lhs.edu.ng",
+    "totalFee": 50000,
+    "paidAmount": 35000,
+    "payments": [
+      {
+        "id": "pay_001",
+        "amount": 20000,
+        "reference": "PAY-2024-001",
+        "date": "2024-01-15",
+        "paidBy": "staff"
+      }
+    ],
+    "scores": {
+      "Mathematics": { "total": 85 },
+      "English": { "total": 78 }
+    },
+    "attendance": 92,
+    "createdAt": "2024-09-01T00:00:00.000Z",
+    "updatedAt": "2024-12-01T00:00:00.000Z"
+  },
+  {
+    "id": "LIA-2026-00002",
+    "firstName": "Amina",
+    "surname": "Abdul",
+    "name": "Amina Abdul",
+    "course": "Basic Class",
+    "track": "",
+    "intake": "2026",
+    "phone": "08012345679",
+    "email": "amina.abdul@lhs.edu.ng",
+    "totalFee": 50000,
+    "paidAmount": 50000,
+    "payments": [],
+    "scores": {},
+    "attendance": 100,
+    "createdAt": "2024-09-01T00:00:00.000Z",
+    "updatedAt": "2024-12-01T00:00:00.000Z"
+  }
+]

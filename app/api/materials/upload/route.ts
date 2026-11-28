@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
-import { resolveRoleFromToken, getTutorNames } from "@/lib/auth";
+import { resolveRoleFromToken } from "@/lib/auth";
 import { getTutorContext } from "@/lib/tutor";
 import { logEvent } from "@/lib/log";
 
@@ -33,9 +33,7 @@ export async function POST(request: NextRequest) {
   const token = (request.headers.get("Authorization") || "").replace("Bearer ", "").trim();
   if (!token) return NextResponse.json({ error: "Sign in as a tutor first." }, { status: 401 });
   const role = await resolveRoleFromToken(token);
-  const names = await getTutorNames();
-  const isRecognisedTutor = role === "tutor" || role === "admin" || role === "super" || names.includes(token);
-  if (!isRecognisedTutor) {
+  if (!["tutor", "admin", "super"].includes(role)) {
     return NextResponse.json({ error: "Not recognised as a tutor. Contact the school to be added." }, { status: 403 });
   }
 

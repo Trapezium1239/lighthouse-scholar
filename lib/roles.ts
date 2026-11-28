@@ -1,38 +1,33 @@
 /**
  * Shared role definitions for Lighthouse staff access.
  *
- * Access is name-based and CASE-SENSITIVE. A person may be a member of
- * MULTIPLE lists. Resolution is highest-role-wins for the login mode:
- *   Super Admin : Elected
- *   Admin       : Mary, Esther
- *   Tutor       : Israel, Similoluwa, Samuel, Moyosore  (default seed)
- *                 + Mary, Esther, Elected  (staff in the tutors list)
- *
- * A name inside more than one list unlocks its highest mode when used to
- * sign in (e.g., Elected → super dashboard), but still counts as a tutor so
- * the person can upload materials on /tutor.
+ * Access is now role-based using environment-configured secrets/hashes.
+ * A person may have exactly one role. Resolution follows:
+ *   Super Admin → has SUPER_ADMIN_SECRET (Argon2-hashed) set
+ *   Admin       → has ADMIN_SECRET (Argon2-hashed) set
+ *   Tutor       → authenticated via /api/auth/login with per-user password hash
  *
  * Environment variables keep taking precedence server-side:
- *   SUPER_ADMIN_SECRET  →  super
- *   ADMIN_SECRET        →  admin
- * Super Admin and Admin bumps are handled in lib/auth.ts.
+ *   SUPER_ADMIN_SECRET  →  super access
+ *   ADMIN_SECRET        →  admin access
+ *   TUTOR_SECRET_PREFIX →  tutor access per user (see lib/auth.ts)
+ *
+ * Plaintext name-lists (SUPER_NAMES, ADMIN_NAMES, DEFAULT_TUTOR_NAMES) have
+ * been removed. No personal-name-as-password behavior remains in source.
  */
 
-export const SUPER_NAMES = ["Elected"] as const;
-export const ADMIN_NAMES = ["Mary", "Esther"] as const;
-/** Every staff member who is allowed to upload as a tutor. */
-export const DEFAULT_TUTOR_NAMES = [
-  "Israel", "Similoluwa", "Samuel", "Moyosore",
-  "Mary", "Esther", "Elected",
-] as const;
-
+/* eslint-disable @typescript-eslint/no-unused-vars */
 export type StaffRole = "super" | "admin" | "tutor" | "none";
 
-export function isSuperName(name: string): boolean {
-  return SUPER_NAMES.includes(name as any);
+export function isSuperName(_name: string): boolean {
+  // No longer used for auth; kept for backward-compatible imports only.
+  return false;
 }
 
-export function isAdminName(name: string): boolean {
-  return ADMIN_NAMES.includes(name as any);
+export function isAdminName(_name: string): boolean {
+  // No longer used for auth; kept for backward-compatible imports only.
+  return false;
 }
 
+/** Tutors are now authenticated by verified password hash, not by name. */
+export const DEFAULT_TUTOR_NAMES = [] as const;

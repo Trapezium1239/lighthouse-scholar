@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { kv } from "@/lib/kv";
 import { checkAuth, unauthorized } from "@/lib/auth";
-import { DEFAULT_TUTOR_NAMES, SUPER_NAMES } from "@/lib/roles";
+import { DEFAULT_TUTOR_NAMES } from "@/lib/roles";
 import { logEvent } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
@@ -102,7 +102,7 @@ export async function PUT(request: NextRequest) {
       ok: true,
       tutor: tutors[idx],
       adminNames,
-      superNames: [...SUPER_NAMES],
+      superNames: [],
     });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

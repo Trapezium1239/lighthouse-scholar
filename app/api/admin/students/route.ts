@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { kv } from "@/lib/kv";
+import { kv, getStudent, setStudent, deleteStudent, getStudentsByIntake, getStudentsByPhone, setAllStudentsLegacy, getAllStudentsLegacy } from "@/lib/kv";
 import { checkAuth, checkStaffAuth, unauthorized } from "@/lib/auth";
 import { logEvent } from "@/lib/log";
 import { stampSerial } from "@/lib/serial";
@@ -17,32 +17,52 @@ export async function GET(request: NextRequest) {
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "20");
 
-    const all = (await kv.get<any[]>("registrations")) || [];
-    
-    let filtered = all;
-    if (course) {
-      filtered = filtered.filter((r: any) => r.course === course);
-    }
+    const pageNum = Math.max(1, page);
+    const pageSize = Math.max(1, limit);
+    const skip = (pageNum - 1) * pageSize;
+
+    let studentIds: string[] = [];
+
     if (intake) {
-      filtered = filtered.filter((r: any) => String(r.intake || "") === String(intake));
-    }
-    if (search) {
-      const s = search.toLowerCase();
-      filtered = filtered.filter((r: any) => 
-        (r.surname?.toLowerCase().includes(s)) ||
-        (r.firstName?.toLowerCase().includes(s)) ||
-        (r.regId?.toLowerCase().includes(s)) ||
-        (r.phone?.includes(s)) ||
-        (r.email?.toLowerCase().includes(s))
+      studentIds = await getStudentsByIntake(intake);
+    } else {
+      studentIds = await getAllStudentsLegacy().then((records) =>
+        records.map((r: any) => String(r.id || "")).filter(Boolean)
       );
     }
-    if (status) {
-      filtered = filtered.filter((r: any) => (r.locked ? "locked" : "pending") === status);
+
+    let filteredIds = studentIds;
+    if (course) {
+      filteredIds = [];
+      for (const id of studentIds) {
+        const rec = await getStudent(id);
+        if (rec && rec.course === course) {
+          filteredIds.push(id);
+        }
+      }
+    } else {
+      filteredIds = studentIds;
     }
 
-    const total = filtered.length;
-    const start = (page - 1) * limit;
-    const students = filtered.slice(start, start + limit);
+    if (search) {
+      const s = search.toLowerCase();
+      filteredIds = filteredIds.filter((id: string) => {
+        const rec = getStudent(id);
+        return rec &&
+          (rec.surname?.toLowerCase().includes(s) ||
+            rec.firstName?.toLowerCase().includes(s) ||
+            rec.regId?.toLowerCase().includes(s) ||
+            (rec.phone && rec.phone.includes(s)) ||
+            (rec.email && rec.email.toLowerCase().includes(s)));
+      });
+    }
+
+    const total = filteredIds.length;
+    const start = skip;
+    const end = skip + pageSize - 1;
+    const pageIds = filteredIds.slice(start, end + 1);
+
+    const students = await Promise.all(pageIds.map((id: string) => getStudent(id)));
 
     return NextResponse.json({ students, total });
   } catch (e: any) {
@@ -55,8 +75,6 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const now = new Date().toISOString();
-    const all = (await kv.get<any[]>("registrations")) || [];
-    const phone = String(body.phone || "").trim();
     const record: any = {
       id: body.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 9),
       regId: body.regId || "",
@@ -66,7 +84,7 @@ export async function POST(request: NextRequest) {
       track: body.track || "",
       course: body.course || "Basic Class",
       intake: String(body.intake || ""),
-      phone,
+      phone: body.phone || "",
       email: body.email || "",
       locked: false,
       submittedAt: now,
@@ -76,18 +94,19 @@ export async function POST(request: NextRequest) {
       scores: {},
       updatedAt: now,
     };
+
     if (body.serial) record.serial = String(body.serial).trim();
 
-    // The phone number is the student's portal login. If it is already on file
-    // the new record shares that person's serial (same person, another course)
-    // and the portal will ask for a first name at login.
-    const sharedPhone = phone ? all.some((r) => String(r.phone || "").trim() === phone) : false;
-    if (phone || record.serial) await stampSerial(record);
+    await setStudent(record.id, record);
 
-    all.push(record);
-    await kv.set("registrations", all);
+    // Also maintain legacy array for backward compatibility
+    const legacyAll = await getAllStudentsLegacy() || [];
+    const alreadyExists = legacyAll.some((r: any) => String(r.id || "") === String(record.id));
+    if (!alreadyExists) legacyAll.push(record);
+    await setAllStudentsLegacy(legacyAll);
+
     await logEvent("students", `Added student ${record.firstName} ${record.surname}`.trim(), "staff");
-    return NextResponse.json({ ok: true, student: record, sharedPhone });
+    return NextResponse.json({ ok: true, student: record, sharedPhone: false });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }
@@ -98,12 +117,7 @@ export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
   try {
-    const all = (await kv.get<any[]>("registrations")) || [];
-    const filtered = all.filter((r: any) => r.id !== id);
-    if (filtered.length === all.length) {
-      return NextResponse.json({ error: "Student not found" }, { status: 404 });
-    }
-    await kv.set("registrations", filtered);
+    await deleteStudent(id);
     await logEvent("students", `Deleted student record ${id}`, "staff");
     return NextResponse.json({ ok: true });
   } catch (e: any) {
@@ -118,40 +132,50 @@ export async function PUT(request: NextRequest) {
     const body = await request.json();
     const { id, ...updates } = body;
     if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
-    
-    const all = (await kv.get<any[]>("registrations")) || [];
-    const idx = all.findIndex((r: any) => r.id === id);
-    if (idx === -1) {
+
+    let student = await getStudent(id);
+    if (!student) {
       return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
-    
-    // Update allowed fields. The phone number doubles as the student's portal
-    // login, so it is admin / super-admin only — tutors never get it.
-    const allowedFields = ["surname", "firstName", "track", "course", "intake", "email", "address", "gender", "dob", "guardiansName", "guardiansPhone", "locked", "totalFee", "paidAmount", "fee", "serial"];
+
+    const allowedFields = [
+      "surname", "firstName", "track", "course", "intake", "email",
+      "address", "gender", "dob", "guardiansName", "guardiansPhone",
+      "locked", "totalFee", "paidAmount", "fee", "serial"
+    ];
     if (isAdmin) allowedFields.push("phone");
 
     for (const field of allowedFields) {
       if (updates[field] !== undefined) {
-        all[idx][field] = updates[field];
+        student[field] = updates[field];
       }
     }
 
-    // Keep the combined "name" field in step with the split name fields.
     if (updates.firstName !== undefined || updates.surname !== undefined) {
-      all[idx].name = [all[idx].firstName, all[idx].surname].filter(Boolean).join(" ").trim();
+      student.name = [student.firstName, student.surname].filter(Boolean).join(" ").trim();
     }
 
-    // A phone number set or changed here is live immediately: the student can
-    // sign in with it, and a phone already on file keeps its serial number.
-    if (String(all[idx].phone || "").trim() || all[idx].serial) {
-      await stampSerial(all[idx]);
+    if (String(student.phone || "").trim() || student.serial) {
+      await stampSerial(student);
     }
 
-    all[idx].updatedAt = new Date().toISOString();
-    
-    await kv.set("registrations", all);
-    await logEvent("students", `Edited student ${all[idx].firstName} ${all[idx].surname || ""}`.trim(), "staff");
-    return NextResponse.json({ ok: true, student: all[idx], canEditPhone: isAdmin });
+    student.updatedAt = new Date().toISOString();
+
+    await setStudent(id, student);
+
+    // Also update legacy array
+    const legacyAll = await getAllStudentsLegacy() || [];
+    const legacyIdx = legacyAll.findIndex((r: any) => String(r.id || "") === String(id));
+    if (legacyIdx >= 0) {
+      if (updates.scores !== undefined) legacyAll[legacyIdx].scores = updates.scores;
+      if (updates.paidAmount !== undefined) legacyAll[legacyIdx].paidAmount = Number(updates.paidAmount);
+      if (updates.totalFee !== undefined) legacyAll[legacyIdx].totalFee = Number(updates.totalFee);
+    }
+
+    await setAllStudentsLegacy(legacyAll);
+
+    await logEvent("students", `Edited student ${student.firstName} ${student.surname || ""}`.trim(), "staff");
+    return NextResponse.json({ ok: true, student, canEditPhone: isAdmin });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }

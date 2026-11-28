@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { useRouter } from "next/navigation";
 
 export default function VerifyPage() {
   const [certId, setCertId] = useState("");
   const [result, setResult] = useState<{ found: boolean; data?: Record<string, string> } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [shareLink, setShareLink] = useState<string | null>(null);
+  const router = useRouter();
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,6 +23,13 @@ export default function VerifyPage() {
       const res = await fetch(`/api/verify?certId=${encodeURIComponent(certId.trim())}`);
       const data = await res.json();
       setResult(data);
+
+      // Generate shareable link when certificate is found
+      if (data.found && data.data) {
+        const base = router.pathname.split("/").slice(0, -1).join("/") || "/";
+        const share = `${base}/verify?certId=${certId.trim()}`;
+        setShareLink(share);
+      }
     } catch (err) {
       console.error("VerifyPage failed", err);
       setResult({ found: false });
@@ -27,6 +37,13 @@ export default function VerifyPage() {
       setLoading(false);
     }
   };
+
+  // Generate QR code on mount if shareLink exists
+  useEffect(() => {
+    if (shareLink) {
+      generateQRCode(shareLink);
+    }
+  }, [shareLink]);
 
   return (
     <>
@@ -64,6 +81,48 @@ export default function VerifyPage() {
                 {loading ? "Verifying..." : "Verify Certificate"}
               </button>
             </form>
+
+            {shareLink && (
+              <div className="mt-4 mb-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-sm text-slate-500">Share Verification</span>
+                    <a
+                      href={shareLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-primary hover:text-primary/90"
+                      title="Copy verification link"
+                    >
+                      Copy Link
+                    </a>
+                  </div>
+                  <div>
+                    <span className="text-sm text-slate-500">QR Code</span>
+                    <div
+                      ref={qrRef}
+                      className="relative inline-block"
+                      style={{
+                        width: 120,
+                        height: 120,
+                        background: "#fff",
+                        border: "1px solid #e2e8f0",
+                        borderRadius: 6,
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                      }}
+                    >
+                      <canvas
+                        ref={qrRef.current}
+                        width={120}
+                        height={120}
+                        style={{ display: "block" }}
+                        aria-label="QR code for certificate verification"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {result && (
               <div className={`mt-8 p-6 rounded-2xl border ${result.found ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}`}>

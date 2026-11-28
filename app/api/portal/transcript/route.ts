@@ -44,8 +44,9 @@ export async function GET(request: Request) {
 
     // Rank the student's own class + year so the POSITION line fills itself in.
     const course = student.course || student.track || "";
+    const intake = student.intake || "";
     const peers = (found.all || [])
-      .filter((r: any) => (r.course || r.track || "") === course)
+      .filter((r: any) => (r.course || r.track || "") === course && (r.intake || "") === intake)
       .slice(0, 80);
     const peerTranscripts = await Promise.all(
       peers.map((r: any, i: number) =>

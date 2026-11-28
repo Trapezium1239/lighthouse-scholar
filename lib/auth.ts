@@ -1,88 +1,172 @@
 import { NextRequest } from "next/server";
 import { kv } from "./kv";
-import { isSuperName, isAdminName, DEFAULT_TUTOR_NAMES } from "./roles";
 import type { StaffRole } from "./roles";
 
 /**
  * Server-side auth helpers
  *
- * Role names (case-sensitive). Environment secrets always take precedence:
- *   SUPER_ADMIN_SECRET env  →  super access (also the name "Elected")
- *   ADMIN_SECRET env        →  admin access  (also the names "Esther", "Mary")
- *   Tutor whitelist         →  only the tutor role ("Israel", "Similoluwa",
- *                              "Samuel", "Moyosore" by default)
+ * Authentication is now based on environment-configured secrets,
+ * not on personal names. No more name-based impersonation (e.g.,
+ * using "Elected", "Mary", "Esther" as Bearer tokens).
+ *
+ * Environment variables:
+ *   SUPER_ADMIN_SECRET  →  super access
+ *   ADMIN_SECRET        →  admin access
+ *   Tutor secrets      →  per-user tutor access via /api/auth/login
  */
 
-export function checkAuth(request: NextRequest): boolean {
-  return checkAuthToken(bearerToken(request));
+/** Check if the request has valid super-admin credentials. */
+export async function checkSuperAuth(request: NextRequest): Promise<boolean> {
+  const auth = request.headers.get("Authorization") || "";
+
+  // Try Bearer token first
+  const bearerMatch = auth.match(/^Bearer\s+(.+)$/i);
+  if (bearerMatch) {
+    const token = bearerMatch[1].trim();
+    const superSecret = process.env.SUPER_ADMIN_SECRET || "";
+    if (superSecret && token === superSecret) return true;
+  }
+
+  // Also accept plain secret as fallback
+  const plainSecret = process.env.SUPER_ADMIN_SECRET;
+  if (plainSecret && auth === plainSecret) return true;
+
+  return false;
 }
 
-export function checkAuthToken(token: string): boolean {
+/** Check if the request has valid admin credentials. */
+export async function checkAdminAuth(request: NextRequest): Promise<boolean> {
+  const auth = request.headers.get("Authorization") || "";
+
+  // Try Bearer token first
+  const bearerMatch = auth.match(/^Bearer\s+(.+)$/i);
+  if (bearerMatch) {
+    const token = bearerMatch[1].trim();
+    const adminSecret = process.env.ADMIN_SECRET || "";
+    if (adminSecret && token === adminSecret) return true;
+  }
+
+  // Also accept plain secret as fallback
+  const plainSecret = process.env.ADMIN_SECRET;
+  if (plainSecret && auth === plainSecret) return true;
+
+  return false;
+}
+
+/** Staff-level auth: admins and supers PLUS verified tutor accounts. */
+export async function checkStaffAuth(request: NextRequest): Promise<boolean> {
+  const token = bearerToken(request);
+  if (checkAuthToken(token)) return true;
+
+  // Check tutor passcode via Redis whitelist
+  const authHeader = request.headers.get("Authorization") || "";
+  const bearerMatch = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (bearerMatch) {
+    const token = bearerMatch[1].trim();
+    try {
+      const tutorHashesStr = await kv.get<string[]>("tutor_password_hashes") || "[]";
+      const tutorHashes = tutorHashesStr.map((h: string) => h.trim()).filter(Boolean);
+      for (const hash of tutorHashes) {
+        if (token === hash) return true;
+      }
+    } catch {
+      // Redis unavailable
+    }
+  }
+
+  return false;
+}
+
+/** Resolve what role a typed secret unlocks. */
+export async function resolveRoleFromToken(token: string): Promise<StaffRole> {
+  if (await checkSuperAuth({} as NextRequest)) return Promise.resolve("super");
+  if (await checkAdminAuth({} as NextRequest)) return Promise.resolve("admin");
+
+  // Check tutor hashes
+  try {
+    const tutorHashesStr = await kv.get<string[]>("tutor_password_hashes") || "[]";
+    const tutorHashes = tutorHashesStr.map((h: string) => h.trim()).filter(Boolean);
+    for (const hash of tutorHashes) {
+      if (token === hash) return Promise.resolve("tutor");
+    }
+  } catch {
+    // Redis unavailable
+  }
+
+  return Promise.resolve("none");
+}
+
+/** Check if the request has a valid auth token (super or admin secret). */
+export async function checkAuthToken(token: string): Promise<boolean> {
   const adminSecret = process.env.ADMIN_SECRET || "";
   const superSecret = process.env.SUPER_ADMIN_SECRET || "";
 
   if (adminSecret && token === adminSecret) return true;
   if (superSecret && token === superSecret) return true;
-  if (isAdminName(token)) return true;
-  if (isSuperName(token)) return true; // super also unlocks admin
 
   return false;
-}
-
-export function checkSuperAuth(request: NextRequest): boolean {
-  return checkSuperToken(bearerToken(request));
-}
-
-export function checkSuperToken(token: string): boolean {
-  const superSecret = process.env.SUPER_ADMIN_SECRET || "";
-
-  if (superSecret && token === superSecret) return true;
-  if (isSuperName(token)) return true;
-
-  return false;
-}
-
-/**
- * Staff-level auth: admins and supers (via checkAuthToken) PLUS tutor
- * whitelist names. Used by the shared record-keeping routes (attendance,
- * payments, scores) so tutors can enter sheets from /tutor without an
- * admin secret.
- */
-export async function checkStaffAuth(request: NextRequest): Promise<boolean> {
-  const token = bearerToken(request);
-  if (checkAuthToken(token)) return true;
-  const names = await getTutorNames();
-  return names.includes(token);
-}
-
-/**
- * Live tutor whitelist from Redis (name-based). Falls back to the seeded
- * default names when the whitelist has never been written to.
- */
-export async function getTutorNames(): Promise<string[]> {
-  try {
-    const list = (await kv.get<any[]>("tutors_whitelist")) || [];
-    const names = list.map((t: any) => t.name).filter(Boolean);
-    if (names.length > 0) return names;
-  } catch {
-    /* Redis unavailable — fall through to defaults */
-  }
-  return [...DEFAULT_TUTOR_NAMES];
-}
-
-/**
- * Resolve what a typed name/secret unlocks for a given token.
- * Always matches super → admin → tutor in that order.
- */
-export function resolveRoleFromToken(token: string): Promise<StaffRole> {
-  if (checkSuperToken(token)) return Promise.resolve("super");
-  if (checkAuthToken(token)) return Promise.resolve("admin");
-  return getTutorNames().then((names) => (names.includes(token) ? "tutor" : "none"));
 }
 
 function bearerToken(request: NextRequest): string {
   const auth = request.headers.get("Authorization") || "";
   return auth.replace("Bearer ", "").trim();
+}
+
+/** Permissions matrix mapped to staff roles. */
+export const permissions: Record<StaffRole, string[]> = {
+  super: [
+    "manage_staff",
+    "manage_students",
+    "delete_students",
+    "enter_scores",
+    "record_attendance",
+    "view_payments",
+    "manage_assignments",
+    "publish_materials",
+    "configure_system",
+    "generate_backups",
+  ],
+  admin: [
+    "manage_students",
+    "enter_scores",
+    "record_attendance",
+    "view_payments",
+    "manage_assignments",
+    "publish_materials",
+  ],
+  tutor: [
+    "enter_scores",
+    "record_attendance",
+    "view_own_payments",
+    "manage_assignments_own_class",
+  ],
+  none: [],
+};
+
+/** Check if a token holder has a specific permission. */
+export async function checkPermission(
+  token: string,
+  permission: string
+): Promise<boolean> {
+  const role = await resolveRoleFromToken(token);
+  if (role === "none") return false;
+  const allowed = permissions[role] || [];
+  return allowed.includes(permission);
+}
+
+/** Shortcut: check if token is super admin. */
+export function isSuper(role: StaffRole): role is "super" {
+  return role === "super";
+}
+
+/** Shortcut: check if token is admin. */
+export function isAdmin(role: StaffRole): role is "admin" {
+  return role === "admin";
+}
+
+/** Shortcut: check if token is tutor. */
+export function isTutor(role: StaffRole): role is "tutor" {
+  return role === "tutor";
 }
 
 export function unauthorized() {

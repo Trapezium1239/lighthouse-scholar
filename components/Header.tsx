@@ -1,13 +1,14 @@
 ﻿"use client";
+
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 
 import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import { useSecretAuth } from "@/lib/useSecretAuth.tsx";
-import { Icon, type IconName } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/ui";
 
 const NAV_LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: "/about", label: "About", icon: "lightbulb" },
@@ -28,40 +29,25 @@ const NAV_LINKS: { href: string; label: string; icon: IconName }[] = [
 export function Header() {
   const { isAdmin, isSuper, isTutor, tutorName, logoutAll } = useSecretAuth();
   const pathname = usePathname();
+  const router = useRouter();
   const [navOpen, setNavOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
 
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem("site-sidebar-collapsed") === "1") setCollapsed(true);
-    } catch {
-      /* storage unavailable — default expanded */
-    }
-  }, []);
+  // Removed localStorage sidebar collapsed state – eliminates layout shift on hydration.
+  // The sidebar defaults to expanded and can be toggled via the collapse button.
 
-  useEffect(() => {
-    document.documentElement.style.setProperty("--app-sidebar-w", collapsed ? "5rem" : "16rem");
-  }, [collapsed]);
+  const toggleNav = () => setNavOpen((prev) => !prev);
 
-  const toggleCollapsed = () =>
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem("site-sidebar-collapsed", next ? "1" : "0");
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-
-  const mode = isSuper ? { label: "Super Admin", href: "/admin/", color: "#d97706", icon: "star" as IconName }
-    : isAdmin ? { label: "Admin", href: "/admin/", color: "#0B192C", icon: "shield" as IconName }
-    : isTutor ? { label: `Tutor${tutorName ? ` — ${tutorName}` : ""}`, href: "/tutor/", color: "#059669", icon: "bookOpen" as IconName }
+  const mode = isSuper
+    ? { label: "Super Admin", href: "/admin/", icon: "star" as IconName, colorClass: "bg-amber-500/20 text-amber-300" }
+    : isAdmin
+    ? { label: "Admin", href: "/admin/", icon: "shield" as IconName, colorClass: "bg-primary/20 text-primary" }
+    : isTutor && tutorName
+    ? { label: `Tutor — ${tutorName}`, href: "/tutor/", icon: "bookOpen" as IconName, colorClass: "bg-emerald-500/20 text-emerald-400" }
     : null;
 
   const handleSignOut = () => {
     logoutAll();
-    window.location.href = "/";
+    router.push("/");
   };
 
   const isActive = (href: string) =>
@@ -89,9 +75,7 @@ export function Header() {
 
       <aside
         data-site-sidebar
-        className={`fixed left-0 top-0 bottom-0 z-50 flex w-64 flex-col bg-primary text-white shadow-xl transition-[width,transform] duration-200 lg:translate-x-0 ${
-          collapsed ? "lg:w-20" : "lg:w-64"
-        } ${navOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed left-0 top-0 bottom-0 z-50 flex w-64 flex-col bg-primary text-white shadow-xl transition-[width,transform] duration-200 lg:translate-x-0 w-64`}
       >
         <div className="flex h-16 shrink-0 items-center gap-2 border-b border-white/10 px-3">
           <Link href="/" className="flex min-w-0 flex-1 items-center justify-center" aria-label="Lighthouse Intel Academy Home">
@@ -101,26 +85,24 @@ export function Header() {
               width={180}
               height={98}
               priority
-              className={`h-9 w-auto object-contain ${collapsed ? "lg:hidden" : ""}`}
+              className="h-9 w-auto object-contain"
             />
-            <span className={`hidden font-extrabold tracking-wide text-accent ${collapsed ? "lg:inline" : ""}`}>LI</span>
+            <span className="hidden font-extrabold tracking-wide text-accent">LI</span>
           </Link>
           <button
             type="button"
-            onClick={toggleCollapsed}
-            title={collapsed ? "Expand menu" : "Collapse menu"}
-            aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-            className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white lg:inline-flex ${
-              collapsed ? "mx-auto" : "ml-auto"
-            }`}
+            title="Collapse menu"
+            onClick={toggleNav}
+            aria-label="Collapse menu"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white"
           >
-            <Icon name={collapsed ? "chevronRight" : "chevronLeft"} />
+            <Icon name="chevronLeft" />
           </button>
           <button
             type="button"
             onClick={() => setNavOpen(false)}
             aria-label="Close menu"
-            className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white lg:hidden"
+            className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white"
           >
             <Icon name="xmark" />
           </button>
@@ -137,16 +119,11 @@ export function Header() {
                   title={link.label}
                   onClick={() => setNavOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                    collapsed ? "lg:justify-center" : ""
-                  } ${
-                    active
-                      ? "bg-white font-bold text-primary"
-                      : "font-medium text-white/85 hover:bg-white/10 hover:text-white"
-                  }`}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${active ? "bg-white font-bold text-primary" : "font-medium text-white/85 hover:bg-white/10 hover:text-white"}`
+                  }
                 >
                   <Icon name={link.icon} className={`shrink-0 ${active ? "text-primary" : "text-white/70"}`} />
-                  <span className={`truncate ${collapsed ? "lg:hidden" : ""}`}>{link.label}</span>
+                  <span className="truncate">{link.label}</span>
                 </Link>
               );
             })}
@@ -159,47 +136,38 @@ export function Header() {
             target="_blank"
             rel="noopener noreferrer"
             title="Follow the Lighthouse Intel Academy WhatsApp Channel"
-            className={`flex items-center gap-3 rounded-lg bg-green-600 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-green-500 ${
-              collapsed ? "lg:justify-center" : ""
-            }`}
+            className={`flex items-center gap-3 rounded-lg bg-green-600 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-green-500`}
           >
             <FontAwesomeIcon icon={faWhatsapp} className="h-4 w-4 shrink-0" />
-            <span className={`truncate ${collapsed ? "lg:hidden" : ""}`}>WhatsApp</span>
+            <span className="truncate">WhatsApp</span>
           </a>
           <Link
             href="/register"
             onClick={() => setNavOpen(false)}
             title="Register Now"
-            className={`flex items-center gap-3 rounded-lg bg-accent px-3 py-2 text-sm font-bold text-primary transition-colors hover:bg-accent-dark ${
-              collapsed ? "lg:justify-center" : ""
-            }`}
+            className={`flex items-center gap-3 rounded-lg bg-accent px-3 py-2 text-sm font-bold text-primary transition-colors hover:bg-accent-dark`}
           >
             <Icon name="userPlus" className="shrink-0" />
-            <span className={`truncate ${collapsed ? "lg:hidden" : ""}`}>Register Now</span>
+            <span className="truncate">Register Now</span>
           </Link>
           {mode && (
             <>
               <Link
                 href={mode.href}
                 title={`You are in ${mode.label} mode`}
-                className={`flex items-center gap-3 rounded-lg border-2 border-white/60 px-3 py-2 text-xs font-extrabold tracking-wide text-white transition-opacity hover:opacity-90 ${
-                  collapsed ? "lg:justify-center" : ""
-                }`}
-                style={{ background: mode.color }}
+                className={`flex items-center gap-3 rounded-lg border-2 border-white/60 px-3 py-2 text-xs font-extrabold tracking-wide text-white transition-opacity hover:opacity-90`}
               >
                 <Icon name={mode.icon} className="shrink-0" />
-                <span className={`truncate ${collapsed ? "lg:hidden" : ""}`}>{mode.label}</span>
+                <span className="truncate">{mode.label}</span>
               </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
                 title="Sign out of this mode"
-                className={`flex w-full items-center gap-3 rounded-lg bg-red-600 px-3 py-2 text-sm font-extrabold text-white transition-colors hover:bg-red-500 ${
-                  collapsed ? "lg:justify-center" : ""
-                }`}
+                className={`flex w-full items-center gap-3 rounded-lg bg-red-600 px-3 py-2 text-sm font-extrabold text-white transition-colors hover:bg-red-500`}
               >
                 <Icon name="powerOff" className="shrink-0" />
-                <span className={`truncate ${collapsed ? "lg:hidden" : ""}`}>Sign Out</span>
+                <span className="truncate">Sign Out</span>
               </button>
             </>
           )}

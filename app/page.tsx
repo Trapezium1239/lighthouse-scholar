@@ -4,179 +4,180 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Icon, type IconName } from "@/components/ui/icon";
 import React from "react";
-import { useState } from "react";
-import styles from "./page.module.css";
-
-const navLinks = [
-  { href: "/about", label: "About" },
-  { href: "/courses", label: "Courses" },
-  { href: "/register", label: "Register" },
-  { href: "/community", label: "Community" },
-  { href: "/showcase", label: "Showcase" },
-  { href: "/verify", label: "Verify" },
-  { href: "/contact", label: "Contact" },
-];
 
 export default function HomePage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
-    <div style={{ minHeight: "100vh", background: "#f8fafc" }}>
+    <div className="min-h-screen bg-slate-50">
       <Header />
 
       {/* Hero — video background */}
-      <section className={styles.hero}>
+      <section className="relative overflow-hidden">
         <video
-          className={styles.video}
+          className="absolute inset-0 w-full h-full object-cover"
           autoPlay
           muted
           loop
           playsInline
-          preload="auto"
           aria-hidden="true"
         >
           <source src="/lighthouse-hero.mp4" type="video/mp4" />
         </video>
 
-        <div className={styles.grain} aria-hidden="true" />
-        <div className={styles.tint} aria-hidden="true" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.3)_0%,transparent_30%),linear-gradient(to_bottom,rgba(0,0,0,0.3)_70%,transparent_100%)]" aria-hidden="true" />
 
-        <div className={styles.heroContent}>
-          <p className={styles.eyebrow}>
-            ICT · Design · AI · Data — Ibadan
-          </p>
-          <h1 className={styles.heroTitle}>
-            Lighthouse Intel Academy
-          </h1>
-          <p className={styles.heroSubtitle}>
-            Practical computer skills for the real world — from basic literacy to professional development. We train, you transform.
-          </p>
+        <div className="relative min-h-screen flex items-center justify-center px-6 py-12">
+          <div className="max-w-4xl text-center">
+            <p className="inline-block px-2 py-1 text-xs font-medium uppercase tracking-widest text-slate-500 mb-4">
+              ICT · Design · AI · Data — Ibadan
+            </p>
+            <h1 className="text-5xl font-black tracking-tight text-slate-100 mb-6">
+              Lighthouse Intel Academy
+            </h1>
+            <p className="text-lg text-slate-400 max-w-2xl mx-auto mb-8">
+              Practical computer skills for the real world — from basic literacy to professional development. We train, you transform.
+            </p>
 
-          <div className={styles.heroCtas}>
-            <a href="/register" className={styles.ctaPrimary}>
-              Register Now
-            </a>
-            <a href="/courses" className={styles.ctaSecondary}>
-              View Courses
-            </a>
+            <div className="inline-flex gap-4">
+              <a href="/register" className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-slate-100 font-medium text-sm transition-colors hover:bg-primary/90">
+                <span className="iconify iconifi-auto text-current" />Register Now
+              </a>
+              <a href="/courses" className="inline-flex items-center gap-2 rounded-border border px-5 py-3 text-primary font-medium text-sm transition-colors hover:text-slate-200">
+                <span className="iconify iconifi-auto text-current" />View Courses
+              </a>
+            </div>
           </div>
         </div>
-
-        <div className={styles.bottomFade} aria-hidden="true" />
       </section>
 
       {/* Course cards */}
-      <section style={{ maxWidth: 1000, margin: "0 auto", padding: "48px 20px" }}>
-        <h2 style={{ fontSize: "1.4rem", fontWeight: 800, color: "#0B192C", textAlign: "center", marginBottom: 8 }}>Our Courses</h2>
-        <p style={{ textAlign: "center", color: "#64748b", marginBottom: 36, fontSize: "0.95rem" }}>Choose the path that fits your goals</p>
+      <section className="py-24">
+        <div className="max-w-7xl mx-auto px-6">
+          <h2 className="text-2xl font-black text-slate-100 text-center mb-8">Our Courses</h2>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
-          {[
-            {
-              title: "Basic Class",
-              duration: "12 Weeks",
-              fee: "₦15,000",
-              desc: "Computer fundamentals, typing, MS Office, file management. Perfect for beginners.",
-              color: "#0B192C",
-              icon: (
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Basic Class */}
+            <div className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover transition-shadow duration-300">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-5">
+                <svg
+                  className="w-6 h-6 text-primary"
+                  width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+                >
                   <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
                 </svg>
-              ),
-            },
-            {
-              title: "Master Class",
-              duration: "12 Weeks",
-              fee: "₦20,000",
-              desc: "Graphic design, video editing, AI tools, prompt engineering. Level up your creative skills.",
-              color: "#7c3aed",
-              icon: (
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              </div>
+              <h3 className="text-xl font-black text-slate-100 text-center mb-2">Basic Class</h3>
+              <p className="text-sm text-slate-500 text-center mb-4">Computer fundamentals, typing, MS Office, file management. Perfect for beginners.</p>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <span>12 Weeks</span>
+                <span>₦15,000</span>
+                <span></span>
+              </div>
+            </div>
+
+            {/* Master Class */}
+            <div className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:transition-shadow duration-300">
+              <div className="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center mb-5">
+                <svg
+                  className="w-6 h-6 text-amber-400"
+                  width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+                >
                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                 </svg>
-              ),
-            },
-            {
-              title: "Professional Class",
-              duration: "12 Weeks",
-              fee: "₦30,000",
-              desc: "Web development, video production, research methods, SPSS, advanced Excel.",
-              color: "#059669",
-              icon: (
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              </div>
+              <h3 className="text-xl font-black text-slate-100 text-center mb-2">Master Class</h3>
+              <p className="text-sm text-slate-500 text-center mb-4">Graphic design, video editing, AI tools, prompt engineering. Level up your creative skills.</p>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <span>12 Weeks</span>
+                <span>₦20,000</span>
+                <span></span>
+              </div>
+            </div>
+
+            {/* Professional Class */}
+            <div className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:transition-shadow duration-300">
+              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-5">
+                <svg
+                  className="w-6 h-6 text-emerald-400"
+                  width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+                >
                   <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
                 </svg>
-              ),
-            },
-          ].map((c) => (
-            <div key={c.title} style={{
-              background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16,
-              padding: "28px 24px", transition: "box-shadow 0.2s, transform 0.2s",
-            }}>
-              <div style={{
-                width: 44, height: 44, borderRadius: 12, background: c.color + "10", color: c.color,
-                display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16,
-              }}>{c.icon}</div>
-              <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0B192C", margin: 0 }}>{c.title}</h3>
-              <div style={{ display: "flex", gap: 12, marginTop: 8, fontSize: "0.8rem", color: "#64748b" }}>
-                <span>{c.duration}</span>
-                <span style={{ color: "#d1d5db" }}>|</span>
-                <span style={{ fontWeight: 700, color: "#0B192C" }}>{c.fee}</span>
               </div>
-              <p style={{ fontSize: "0.88rem", color: "#64748b", marginTop: 12, lineHeight: 1.6 }}>{c.desc}</p>
+              <h3 className="text-xl font-black text-slate-100 text-center mb-2">Professional Class</h3>
+              <p className="text-sm text-slate-500 text-center mb-4">Web development, video production, research methods, SPSS, advanced Excel.</p>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <span>12 Weeks</span>
+                <span>₦30,000</span>
+                <span></span>
+              </div>
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section style={{ background: "#fff", borderTop: "1px solid #e2e8f0", borderBottom: "1px solid #e2e8f0", padding: "48px 20px" }}>
-        <div style={{ maxWidth: 800, margin: "0 auto" }}>
-          <h2 style={{ fontSize: "1.4rem", fontWeight: 800, color: "#0B192C", textAlign: "center", marginBottom: 36 }}>How to Register</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 24 }}>
-            {[
-              { step: "1", title: "Pay the Fee", desc: "Transfer to OPay: 8162079136. Keep your receipt." },
-              { step: "2", title: "Get Your Code", desc: "Contact us with your receipt to receive your 18-digit unlock code." },
-              { step: "3", title: "Register", desc: "Enter your code on the registration page and complete your form." },
-            ].map((s) => (
-              <div key={s.step} style={{ textAlign: "center" }}>
-                <div style={{
-                  width: 48, height: 48, borderRadius: 14, background: "#0B192C", color: "#f59e0b",
-                  display: "inline-flex", alignItems: "center", justifyContent: "center",
-                  fontWeight: 800, fontSize: "1.1rem", marginBottom: 12,
-                }}>{s.step}</div>
-                <h3 style={{ fontSize: "0.95rem", fontWeight: 700, color: "#0B192C", margin: "0 0 6px" }}>{s.title}</h3>
-                <p style={{ fontSize: "0.85rem", color: "#64748b", lineHeight: 1.5 }}>{s.desc}</p>
+      <section className="py-24 bg-white">
+        <div className="max-w-4xl mx-auto px-6">
+          <h2 className="text-2xl font-black text-slate-100 text-center mb-8">How to Register</h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="text-center">
+              <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-4">
+                <span className="text-primary font-black text-3xl">1</span>
               </div>
-              ))}
+              <h3 className="text-base font-black text-slate-100 mb-2">Pay the Fee</h3>
+              <p className="text-sm text-slate-500">Transfer to OPay: 8162079136. Keep your receipt.</p>
+            </div>
+
+            <div className="text-center">
+              <div className="w-16 h-16 rounded-2xl bg-amber-500/20 flex items-center justify-center mx-auto mb-4">
+                <span className="text-amber-400 font-black text-3xl">2</span>
+              </div>
+              <h3 className="text-base font-black text-slate-100 mb-2">Get Your Code</h3>
+              <p className="text-sm text-slate-500">Contact us with your receipt to receive your 18-digit unlock code.</p>
+            </div>
+
+            <div className="text-center">
+              <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 flex items-center justify-center mx-auto mb-4">
+                <span className="text-emerald-400 font-black text-3xl">3</span>
+              </div>
+              <h3 className="text-base font-black text-slate-100 mb-2">Register</h3>
+              <p className="text-sm text-slate-500">Enter your code on the registration page and complete your form.</p>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
       {/* Quick links */}
-        <section style={{ maxWidth: 800, margin: "0 auto", padding: "48px 20px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 14 }}>
-            {[
-              { href: "/resources/", label: "Learning Resources", icon: "bookOpen" as IconName },
-              { href: "/team/", label: "Meet Our Team", icon: "users" as IconName },
-              { href: "/community/", label: "Community", icon: "comments" as IconName },
-              { href: "/showcase/", label: "Showcase", icon: "palette" as IconName },
-              { href: "/faq/", label: "FAQ", icon: "lightbulb" as IconName },
-              { href: "/contact/", label: "Contact Us", icon: "envelope" as IconName },
-            ].map((l) => (
-              <a key={l.href} href={l.href} style={{
-                display: "flex", alignItems: "center", gap: 10, padding: "14px 16px",
-                background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12,
-                textDecoration: "none", color: "#0B192C", fontWeight: 600, fontSize: "0.88rem",
-                transition: "box-shadow 0.15s",
-              }}>
-                <Icon name={l.icon} size="lg" className="text-primary" /> {l.label}
-              </a>
-            ))}
-          </div>
-        </section>
+      <section className="py-24 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <a href="/resources/" className="flex items-center gap-3 rounded-lg border border-slate-200 p-4 text-slate-700 hover:border-primary hover:text-primary transition-colors">
+              <Icon name="bookOpen" size="lg" className="text-primary" />Learning Resources
+            </a>
 
-      <Footer />
+            <a href="/team/" className="flex items-center gap-3 rounded-lg border border-slate-200 p-4 text-slate-700 hover:border-primary hover:text-primary transition-colors">
+              <Icon name="users" size="lg" className="text-primary" />Meet Our Team
+            </a>
+
+            <a href="/community/" className="flex items-center gap-3 rounded-lg border border-slate-200 p-4 text-slate-700 hover:border-primary hover:text-primary transition-colors">
+              <Icon name="comments" size="lg" className="text-primary" />Community
+            </a>
+
+            <a href="/showcase/" className="flex items-center gap-3 rounded-lg border border-slate-200 p-4 text-slate-700 hover:border-primary hover:text-primary transition-colors">
+              <Icon name="palette" size="lg" className="text-primary" />Showcase
+            </a>
+
+            <a href="/faq/" className="flex items-center gap-3 rounded-lg border border-slate-200 p-4 text-slate-700 hover:border-primary hover:text-primary transition-colors">
+              <Icon name="lightbulb" size="lg" className="text-primary" />FAQ
+            </a>
+
+            <a href="/contact/" className="flex items-center gap-3 rounded-lg border border-slate-200 p-4 text-slate-700 hover:border-primary hover:text-primary transition-colors">
+              <Icon name="envelope" size="lg" className="text-primary" />Contact Us
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

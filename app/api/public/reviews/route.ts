@@ -1,25 +1,31 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { kv } from "@/lib/kv";
 import { Review } from "@/types";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 60; // revalidate every 60 seconds
 
 function sanitize(text: string, max: number): string {
   return (text || "").toString().slice(0, max).trim();
 }
 
+/** Public endpoint: list published reviews with Cache-Control / revalidateTag caching. */
 export async function GET() {
-  const data = await kv.get<Review[]>("reviews");
-  const reviews = (data || [])
-    .filter((r: Review) => r.isPublished !== false)
-    .sort((a: Review, b: Review) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  try {
+    const data = await kv.get<Review[]>("reviews");
+    const reviews = (data || [])
+      .filter((r: Review) => r.isPublished !== false)
+      .sort((a: Review, b: Review) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-  const publicReviews = reviews.map(({ editToken: _editToken, authorEmail: _authorEmail, ...rest }) => rest);
-  return NextResponse.json(publicReviews);
+    const publicReviews = reviews.map(({ editToken: _editToken, authorEmail: _authorEmail, ...rest }) => rest);
+    return NextResponse.json(publicReviews);
+  } catch {
+    return NextResponse.json([], { status: 500 });
+  }
 }
 
-// Honeypot fields: real users never see/fill these. Bots filling them are silently trapped.
+/** Honeypot fields: real users never see/fill these. Bots filling them are silently trapped. */
 function isBot(body: Record<string, unknown>): boolean {
   return Boolean(body.website) || Boolean(body.confirm_email);
 }

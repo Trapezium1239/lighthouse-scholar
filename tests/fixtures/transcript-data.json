@@ -1,0 +1,31 @@
+{
+  "studentId": "LIA-2026-00001",
+  "studentName": "Chinedu Okoro",
+  "course": "Basic Class",
+  "intake": "2026",
+  "overallPercentage": 82,
+  "grade": "A",
+  "subjects": [
+    {
+      "name": "Mathematics",
+      "percentage": 85,
+      "grade": "A"
+    },
+    {
+      "name": "English",
+      "percentage": 78,
+      "grade": "B"
+    },
+    {
+      "name": "Physics",
+      "percentage": 90,
+      "grade": "A"
+    }
+  ],
+  "attendancePercentage": 92,
+  "position": 5,
+  "totalStudents": 45,
+  "certificateId": "LHS-CERT-2026-00001",
+  "certificateIssued": true,
+  "certificateIssuedAt": "2024-12-15T00:00:00.000Z"
+}

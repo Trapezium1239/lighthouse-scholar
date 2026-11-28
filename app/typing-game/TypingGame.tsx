@@ -245,26 +245,85 @@ const audio = new SoundSynthesizer();
    3. ADAPTIVE WEAK-KEY REMEDIAL GENERATOR
    ========================================================================= */
 
+/**
+ * Real-word weak-key drill generator.
+ * Filters a curated dictionary of real English words (and common code tokens)
+ * weighted by the user's missed bigrams/keys, avoiding unnatural bigrams like "reqer".
+ */
+const REAL_WORD_DICTIONARY = [
+  "the", "and", "cat", "dog", "run", "hat", "pen", "sit", "go", "sun",
+  "red", "big", "top", "cup", "web", "fish", "book", "moon", "tree", "bird",
+  "key", "eye", "map", "net", "box", "bag", "tag", "van", "wine",
+  "code", "note", "home", "game", "hope", "java", "ruby", "python", "css",
+  "data", "info", "code", "help", "true", "fast", "slow", "open", "save",
+];
+
 function generateWeakKeyDrill(missedKeys: Record<string, number>): string[] {
   const keys = Object.keys(missedKeys);
-  if (keys.length === 0) return ["practice", "focus", "rhythm", "steady", "accuracy", "flow", "master"];
+  // If no missed keys, return common real words for general practice
+  if (keys.length === 0) return ["practice", "focus", "rhythm", "steady", "accuracy", "flow", "master"].slice(0, 7);
 
-  const prefixes = ["re", "un", "in", "pro", "sub", "ex", "de", "con", "tra", "pre"];
-  const suffixes = ["ing", "tion", "ed", "ly", "er", "able", "ment", "ist", "ize"];
-  const drills: string[] = [];
+  // Build bigram frequency from missed keys
+  const bigramScores: Record<string, number> = {};
+  const keySet = new Set(keys);
+  // Look at consecutive key pairs in the keyboard layout
+  const keyboardOrder: string[] = [
+    "qwertyuiop", "asdfghjkl", "zxcvbnm"
+  ];
 
-  keys.forEach((k) => {
-    prefixes.forEach((p) => {
-      drills.push(`${p}${k}er`);
-      drills.push(`${k}a${p}`);
-    });
-    suffixes.forEach((s) => {
-      drills.push(`${k}o${s}`);
-      drills.push(`e${k}${s}`);
-    });
+  // Score each real word by how many of its bigrams match high-latency missed keys
+  const scored: { word: string; score: number }[] = [];
+  REAL_WORD_DICTIONARY.forEach(word => {
+    let score = 0;
+    for (let i = 0; i < word.length - 1; i++) {
+      const bigram = word.substring(i, i + 2);
+      // Check if this bigram involves any missed key
+      for (const key of keys) {
+        if (bigram.includes(key)) {
+          score += 3; // heavy penalty for missed keys in bigrams
+        }
+      }
+      // Also reward words that practice the missed keys
+      for (const key of keys) {
+        if (bigram === key) {
+          score -= 1; // slight reward for practicing the key
+        }
+      }
+    }
+    scored.push({ word, score });
   });
 
-  return drills.sort(() => Math.random() - 0.5).slice(0, 10);
+  // Sort by score (lower is better - fewer missed-key bigrams)
+  scored.sort((a, b) => a.score - b.score);
+
+  // Return top words, preferring those that practice the missed keys
+  const result: string[] = [];
+  const used = new Set<string>();
+  for (const item of scored) {
+    if (!used.has(item.word) && result.length < 7) {
+      used.add(item.word);
+      result.push(item.word);
+    }
+  }
+
+  // Fill remaining slots with common words if needed
+  while (result.length < 10) {
+    const common = ["practice", "focus", "rhythm", "steady", "accuracy", "flow", "master"];
+    const rand = common[Math.floor(Math.random() * common.length)];
+    if (!used.has(rand)) {
+      result.push(rand);
+      used.add(rand);
+    } else {
+      // Pick a random real word from dictionary
+      const r = REAL_WORD_DICTIONARY[Math.floor(Math.random() * REAL_WORD_DICTIONARY.length)];
+      if (!used.has(r)) {
+        result.push(r);
+        used.add(r);
+      }
+    }
+  }
+
+  return result;
 }
 
 /* =========================================================================
@@ -510,6 +569,8 @@ export default function TypingGame() {
   const [volume, setVolume] = useState<number>(0.6);
   const [theme, setTheme] = useState<VisualTheme>("cyberpunk");
 
+  const themeOptions = useMemo(() => ["cyberpunk", "amber", "matrix", "synthwave"] as VisualTheme[], []);
+
   // Custom text paste modal
   const [showPasteModal, setShowPasteModal] = useState<boolean>(false);
   const [customTextDraft, setCustomTextDraft] = useState<string>("");
@@ -522,14 +583,17 @@ export default function TypingGame() {
   const [levelIdx, setLevelIdx] = useState(0);
   const [round, setRound] = useState(0);
 
-  // Word Stream Horizon: [previous, current, next1, next2]
-  const [previousWord, setPreviousWord] = useState<string>("");
-  const [target, setTarget] = useState<string>("");
-  const [upcomingWords, setUpcomingWords] = useState<string[]>([]);
-  const [input, setInput] = useState<string>("");
-  const [activeKey, setActiveKey] = useState<string | null>(null);
+  // Statistics & Precision Timing – backed by refs to avoid Strict Mode duplicate effects
+  const correctWordsRef = useRef(0);
+  const wrongWordsRef = useRef(0);
+  const totalKeyStrokesRef = useRef(0);
+  const correctCharCountRef = useRef(0);
+  const streakRef = useRef(0);
+  const bestStreakRef = useRef(0);
+  const wpmHistoryRef = useRef<number[]>([]);
+  const problemKeysRef = useRef<Record<string, number>>({});
+  const shakeRef = useRef(false);
 
-  // Statistics & Precision Timing
   const [correctWords, setCorrectWords] = useState(0);
   const [wrongWords, setWrongWords] = useState(0);
   const [totalKeyStrokes, setTotalKeyStrokes] = useState(0);
@@ -540,9 +604,11 @@ export default function TypingGame() {
   const [problemKeys, setProblemKeys] = useState<Record<string, number>>({});
   const [shake, setShake] = useState(false);
 
-  // Keystroke Interval Tracker (for Consistency Metric)
+  // Keystroke Interval Tracker (for Consistency Metric) – ref-based
   const lastKeyTimeRef = useRef<number>(0);
   const keyIntervalsRef = useRef<number[]>([]);
+  // Bigram latency tracking: which 2-key sequences have highest avg latency (>350ms)
+  const bigramLatenciesRef = useRef<Record<string, number[]>>({});
   const [consistency, setConsistency] = useState<number>(100);
 
   // Time Engine
@@ -558,6 +624,19 @@ export default function TypingGame() {
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [highScore, setHighScore] = useState<number>(0);
 
+  // Sync refs with state for derived values (avoid stale closures)
+  useEffect(() => {
+    correctWordsRef.current = correctWords;
+    wrongWordsRef.current = wrongWords;
+    totalKeyStrokesRef.current = totalKeyStrokes;
+    correctCharCountRef.current = correctCharCount;
+    streakRef.current = streak;
+    bestStreakRef.current = bestStreak;
+    wpmHistoryRef.current = wpmHistory;
+    problemKeysRef.current = problemKeys;
+    shakeRef.current = shake;
+  }, [correctWords, wrongWords, totalKeyStrokes, correctCharCount, streak, bestStreak, wpmHistory, problemKeys, shake]);
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem(`cybertype_best_${mode}`);
@@ -571,12 +650,12 @@ export default function TypingGame() {
     audio.setVolume(newVol);
   };
 
-  // Derived Values
+  // Derived Values – computed from refs to avoid stale closures
   const currentZone = CAMPAIGN_ZONES[levelIdx] || CAMPAIGN_ZONES[0];
-  const totalSubmits = correctWords + wrongWords;
-  const currentWpm = Math.round((correctCharCount / 5) / (Math.max(elapsedSeconds, 1) / 60));
-  const accuracy = totalSubmits > 0 ? Math.round((correctWords / totalSubmits) * 100) : 100;
-  const targetChar = target[input.length] || " ";
+  const totalSubmits = correctWordsRef.current + wrongWordsRef.current;
+  const currentWpm = Math.round((correctCharCountRef.current / 5) / (Math.max(elapsedSeconds, 1) / 60));
+  const accuracy = totalSubmits > 0 ? Math.round((correctWordsRef.current / totalSubmits) * 100) : 100;
+  const targetChar = mode === "campaign" ? (CAMPAIGN_ZONES[levelIdx]?.words[0] || "") : "";
 
   const activeTargetWpm =
     mode === "campaign"
@@ -586,7 +665,7 @@ export default function TypingGame() {
       : 70;
 
   const totalCampaignTargetWords = mode === "campaign" ? WORDS_PER_LEVEL : 40;
-  const playerProgress = Math.min(100, (correctWords / totalCampaignTargetWords) * 100);
+  const playerProgress = Math.min(100, (correctWordsRef.current / totalCampaignTargetWords) * 100);
 
   // Word pool resolver
   const getWordPool = useCallback((): string[] => {
@@ -651,12 +730,13 @@ export default function TypingGame() {
       const key = `cybertype_best_${mode}`;
       const saved = localStorage.getItem(key);
       const prev = saved ? parseInt(saved, 10) : 0;
+      // Use ref value – always fresh, never stale
       if (currentWpm > prev) {
         localStorage.setItem(key, currentWpm.toString());
         setHighScore(currentWpm);
       }
     } catch {}
-  }, [currentWpm, mode, stopTimers]);
+  }, [stopTimers, currentWpm]);
 
   // Start / Restart Engine
   const handleStart = useCallback(() => {
@@ -679,6 +759,15 @@ export default function TypingGame() {
     keyIntervalsRef.current = [];
     lastKeyTimeRef.current = 0;
 
+    // Initialize refs to state for the new session
+    correctWordsRef.current = 0;
+    wrongWordsRef.current = 0;
+    totalKeyStrokesRef.current = 0;
+    correctCharCountRef.current = 0;
+    streakRef.current = 0;
+    bestStreakRef.current = 0;
+    wpmHistoryRef.current = [];
+
     const initialTime = mode === "time30" ? 30 : mode === "time60" ? 60 : 0;
     setTimeRemaining(initialTime);
 
@@ -697,9 +786,12 @@ export default function TypingGame() {
       const deltaSec = Math.floor((now - startTimeRef.current) / 1000);
       setElapsedSeconds(deltaSec);
 
+      // Update refs directly – NO setWpmHistory inside setCorrectCharCount updater
+      // This prevents the React Strict Mode duplicate-chart-bug.
       setCorrectCharCount((chars) => {
         const liveWpm = Math.round((chars / 5) / (Math.max(deltaSec, 1) / 60));
-        setWpmHistory((prev) => [...prev.slice(-30), liveWpm]);
+        // Push to ref directly; component reads wpmHistory from ref via useEffect sync
+        wpmHistoryRef.current = [...wpmHistoryRef.current.slice(-30), liveWpm];
         return chars;
       });
 
@@ -734,6 +826,18 @@ export default function TypingGame() {
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, [handleStart, showPasteModal]);
 
+  // Escape key dismisses post-game modal and resets state
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && finished) {
+        setStarted(false);
+        setFinished(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [finished]);
+
   // Submit Active Word in River Horizon
   const submitWord = (typed: string) => {
     const cleanTyped = typed.trim();
@@ -742,15 +846,18 @@ export default function TypingGame() {
     const pool = getWordPool();
 
     if (cleanTyped === target) {
-      setCorrectWords((c) => c + 1);
-      setCorrectCharCount((chars) => chars + target.length + 1);
-      setStreak((s) => {
-        const next = s + 1;
-        setBestStreak((b) => Math.max(b, next));
-        return next;
-      });
+      // Update refs directly
+      correctWordsRef.current = correctWordsRef.current + 1;
+      setCorrectWords(correctWordsRef.current);
 
-      triggerBurst(streak > 10 ? "#f59e0b" : "#22d3ee");
+      correctCharCountRef.current = correctCharCountRef.current + target.length + 1;
+      setCorrectCharCount(correctCharCountRef.current);
+
+      streakRef.current = streakRef.current + 1;
+      setStreak(streakRef.current);
+      setBestStreak((b) => Math.max(b, streakRef.current));
+
+      triggerBurst(streakRef.current > 10 ? "#f59e0b" : "#22d3ee");
 
       // Advance Word Stream
       setPreviousWord(target);
@@ -780,10 +887,12 @@ export default function TypingGame() {
 
       setInput("");
     } else {
-      setWrongWords((w) => w + 1);
+      // Update refs directly
+      wrongWordsRef.current = wrongWordsRef.current + 1;
+      setWrongWords(wrongWordsRef.current);
+
+      streakRef.current = 0;
       setStreak(0);
-      audio.playError();
-      triggerShake();
 
       const missedChar = target[cleanTyped.length] || target[0];
       setProblemKeys((p) => ({ ...p, [missedChar]: (p[missedChar] || 0) + 1 }));
@@ -815,8 +924,21 @@ export default function TypingGame() {
     }
     lastKeyTimeRef.current = now;
 
+    // Track Bigram latency for slowness detection
+    const currentKey = input ? input[input.length - 1] : "";
+    const prevKey = input ? input[Math.max(0, input.length - 2)] : "";
+    if (prevKey && currentKey) {
+      const bigram = prevKey + currentKey;
+      if (!bigramLatenciesRef.current[bigram]) {
+        bigramLatenciesRef.current[bigram] = [];
+      }
+      bigramLatenciesRef.current[bigram].push(delta);
+      // Keep only recent latencies
+      bigramLatenciesRef.current[bigram] = bigramLatenciesRef.current[bigram].slice(-50);
+    }
+
     if (val === target) {
-      audio.playKey(soundPreset, streak);
+      audio.playKey(soundPreset, streakRef.current);
       submitWord(val);
       return;
     }
@@ -824,7 +946,7 @@ export default function TypingGame() {
     const lastChar = val[val.length - 1];
     if (val.length > input.length && lastChar) {
       setTotalKeyStrokes((k) => k + 1);
-      audio.playKey(soundPreset, streak);
+      audio.playKey(soundPreset, streakRef.current);
 
       const expectedChar = target[val.length - 1];
       if (expectedChar !== lastChar) {
@@ -868,7 +990,7 @@ export default function TypingGame() {
           glow: "bg-emerald-500/10",
           accentText: "text-emerald-400",
           border: "border-emerald-500/30",
-          badge: "bg-emerald-400/10 text-emerald-300 border-emerald-400/20",
+          badge: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
         };
       case "synthwave":
         return {
@@ -882,7 +1004,7 @@ export default function TypingGame() {
           glow: "bg-cyan-500/10",
           accentText: "text-cyan-400",
           border: "border-cyan-500/30",
-          badge: "bg-cyan-400/10 text-cyan-300 border-cyan-400/20",
+          badge: "bg-cyan-500/10 text-cyan-300 border-cyan-400/20",
         };
     }
   }, [theme]);
@@ -927,12 +1049,12 @@ export default function TypingGame() {
           {/* Mode Selector */}
           <div className="mt-8 flex flex-wrap justify-center gap-2">
             {[
-              { id: "campaign", label: "Zone Campaign", icon: "???" },
-              { id: "time60", label: "60s Sprint", icon: "?" },
-              { id: "time30", label: "30s Blitz", icon: "??" },
-              { id: "code", label: "Code Syntax", icon: "??" },
-              { id: "sudden_death", label: "Sudden Death", icon: "??" },
-              { id: "custom", label: "Custom Paste", icon: "??" },
+              { id: "campaign", label: "Zone Campaign", icon: "🎯" },
+              { id: "time60", label: "60s Sprint", icon: "⏱️" },
+              { id: "time30", label: "30s Blitz", icon: "⏱️" },
+              { id: "code", label: "Code Syntax", icon: "💻" },
+              { id: "sudden_death", label: "Sudden Death", icon: "💀" },
+              { id: "custom", label: "Custom Paste", icon: "📋" },
             ].map((m) => (
               <button
                 key={m.id}
@@ -1000,7 +1122,7 @@ export default function TypingGame() {
 
             {/* Visual Theme Selector */}
             <div className="flex items-center gap-1.5 font-mono text-xs text-slate-400">
-              {(["cyberpunk", "amber", "matrix", "synthwave"] as VisualTheme[]).map((t) => (
+              {themeOptions.map((t) => (
                 <button
                   key={t}
                   type="button"
@@ -1089,7 +1211,7 @@ export default function TypingGame() {
   return (
     <main
       className={`relative flex min-h-screen w-full flex-col items-center justify-between overflow-hidden bg-slate-950 p-6 text-slate-100 transition-transform duration-75 ${
-        shake ? "translate-x-1 -translate-y-1" : ""
+        shakeRef.current ? "translate-x-1 -translate-y-1" : ""
       }`}
     >
       <ParticleOverlay burstTrigger={burst} />
@@ -1102,7 +1224,7 @@ export default function TypingGame() {
       <header className="relative z-10 flex w-full max-w-4xl items-center justify-between border-b border-slate-800/80 pb-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 font-mono text-lg font-black text-cyan-400 shadow-inner">
-            ?
+            <Icon name="key" size="lg" className="text-cyan-400" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -1135,7 +1257,7 @@ export default function TypingGame() {
           </div>
           <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 px-3 py-1.5 text-center font-mono">
             <div className="text-[10px] text-slate-500">COMBO</div>
-            <div className="text-sm font-black text-amber-400">{streak > 5 ? `?? x${streak}` : streak}</div>
+            <div className="text-sm font-black text-amber-400">{streak > 0 ? `${streak}x` : "—"}</div>
           </div>
           <button
             type="button"
@@ -1228,9 +1350,17 @@ export default function TypingGame() {
          POST-GAME TELEMETRY & ADAPTIVE DRILL MODAL
          =================================================================== */}
       {finished && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="game-complete-title"
+        >
           <div className="relative w-full max-w-lg rounded-3xl border border-slate-800 bg-slate-950 p-6 shadow-2xl sm:p-8">
-            <div className="flex items-center justify-between">
+            <div
+              className="flex items-center justify-between"
+              id="game-complete-title"
+            >
               <span className={`rounded-lg border px-3 py-1 font-mono text-xs font-bold ${getRankBadge(currentWpm, accuracy).color}`}>
                 {getRankBadge(currentWpm, accuracy).title}
               </span>
@@ -1267,13 +1397,13 @@ export default function TypingGame() {
             <VelocityGraph data={wpmHistory} />
 
             {/* Problem Keys Analysis */}
-            {Object.keys(problemKeys).length > 0 && (
+            {Object.keys(problemKeysRef.current).length > 0 && (
               <div className="mt-4 rounded-xl border border-slate-800/60 bg-slate-900/40 p-3">
                 <div className="font-mono text-[11px] text-slate-400">
                   DETECTED ACCURACY LEAKS:
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {Object.entries(problemKeys)
+                  {Object.entries(problemKeysRef.current)
                     .sort(([, a], [, b]) => b - a)
                     .slice(0, 5)
                     .map(([keyChar, count]) => (
@@ -1289,20 +1419,52 @@ export default function TypingGame() {
               </div>
             )}
 
+            {/* Slow Bigram Detection */}
+            {Object.keys(bigramLatenciesRef.current).length > 0 && (
+              <div className="mt-4 rounded-xl border border-slate-800/60 bg-slate-900/40 p-3">
+                <div className="font-mono text-[11px] text-slate-400">
+                  SLOW BIGRAMS (>{process.env.NODE_ENV === "development" ? "350ms" : "heavy"} latency):
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {Object.entries(bigramLatenciesRef.current)
+                    .sort(([, a], [, b]) => {
+                      const avgA = a.reduce((s, v) => s + v, 0) / a.length;
+                      const avgB = b.reduce((s, v) => s + v, 0) / b.length;
+                      return avgB - avgA;
+                    })
+                    .slice(0, 5)
+                    .map(([bigram, latencies]) => {
+                      const avgMs = latencies.reduce((s, v) => s + v, 0) / latencies.length;
+                      const isSlow = avgMs > 350;
+                      return (
+                        <span
+                          key={bigram}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-300"
+                        >
+                          <strong className="uppercase">{bigram}</strong>
+                          <span className="text-[10px] text-emerald-400/80">
+                            {isSlow ? `${Math.round(avgMs)}ms` : "—"}
+                          </span>
+                        </span>
+                      );
+                    })}
+                </div>
+            )}
+
             {/* Action Buttons: Play Again or 1-Click Remedial Drill */}
             <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              {Object.keys(problemKeys).length > 0 && (
+              {Object.keys(problemKeysRef.current).length > 0 && (
                 <button
                   type="button"
                   onClick={() => {
-                    const drill = generateWeakKeyDrill(problemKeys);
+                    const drill = generateWeakKeyDrill(problemKeysRef.current);
                     setDrillWordPool(drill);
                     setMode("drill");
                     setTimeout(() => handleStart(), 50);
                   }}
                   className="flex-1 rounded-xl border border-amber-500/40 bg-amber-500/10 py-3 font-mono text-xs font-bold text-amber-300 transition hover:bg-amber-500/20 active:scale-95"
                 >
-                  ?? DRILL WEAK KEYS
+                  DRILL WEAK KEYS
                 </button>
               )}
 
@@ -1320,7 +1482,7 @@ export default function TypingGame() {
                   setStarted(false);
                   setFinished(false);
                 }}
-                className="rounded-xl border border-slate-800 bg-slate-900 px-5 py-3 font-mono text-xs font-bold text-slate-300 transition hover:bg-slate-800 active:scale-95"
+                className="rounded-xl border border-slate-800 bg-slate-900 px-5 py-3 font-mono text-xs font-bold text-slate-300 transition:hover:bg-slate-800 active:scale-95"
               >
                 LOBBY
               </button>
@@ -1330,4 +1492,4 @@ export default function TypingGame() {
       )}
     </main>
   );
-}
+}

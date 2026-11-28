@@ -49,7 +49,7 @@ async function resolveStudent(
 function materialForStudent(student: any, store: any[]): any[] {
   const course = student.course || student.track || "";
   const intake = student.intake || student.regId || "";
-  if (!course) return store;
+  if (!course) return [];
 
   const courseOnFile = store.filter((m) => {
     const cm = (m?.course || "").trim();
@@ -57,7 +57,7 @@ function materialForStudent(student: any, store: any[]): any[] {
     return cm === course && (!ci || ci === intake);
   });
 
-  return courseOnFile.length > 0 ? courseOnFile : store;
+  return courseOnFile.length > 0 ? courseOnFile : [];
 }
 
 // ─── route ─────────────────────────────────────────────────────────────────────

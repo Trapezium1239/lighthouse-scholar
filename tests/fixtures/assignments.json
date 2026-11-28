@@ -1,0 +1,37 @@
+[
+  {
+    "id": "asg_001",
+    "title": "Mathematics Assignment - Algebra",
+    "instructions": "Solve the following algebra problems and show your work",
+    "course": "Basic Class",
+    "dueDate": "2024-12-15",
+    "maxScore": 100,
+    "archived": false,
+    "rubric": [
+      {
+        "id": "criterion_001",
+        "name": "Correct Answers",
+        "maxScore": 50
+      },
+      {
+        "id": "criterion_002",
+        "name": "Work Showing",
+        "maxScore": 30
+      },
+      {
+        "id": "criterion_003",
+        "name": "Problem Solving Approach",
+        "maxScore": 20
+      }
+    ]
+  },
+  {
+    "id": "asg_002",
+    "title": "English Essay - descriptive",
+    "instructions": "Write a 500-word essay on the given topic",
+    "course": "English Language",
+    "dueDate": "2024-12-20",
+    "maxScore": 100,
+    "archived": false
+  }
+]

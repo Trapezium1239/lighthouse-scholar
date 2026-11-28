@@ -1,0 +1,26 @@
+[
+  {
+    "id": "pay_001",
+    "studentId": "LIA-2026-00001",
+    "amount": 20000,
+    "reference": "PAY-2024-001",
+    "date": "2024-01-15T00:00:00.000Z",
+    "paidBy": "staff"
+  },
+  {
+    "id": "pay_002",
+    "studentId": "LIA-2026-00001",
+    "amount": 15000,
+    "reference": "PAY-2024-002",
+    "date": "2024-02-20T00:00:00.000Z",
+    "paidBy": "staff"
+  },
+  {
+    "id": "pay_003",
+    "studentId": "LIA-2026-00002",
+    "amount": 50000,
+    "reference": "PAY-2024-003",
+    "date": "2024-01-15T00:00:00.000Z",
+    "paidBy": "staff"
+  }
+]
