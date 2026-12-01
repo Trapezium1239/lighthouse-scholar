@@ -6,7 +6,7 @@ import { Icon, type IconName } from "@/components/ui/ui";
 import { useRouter } from "next/navigation";
 
 /** Game modes available in the typing game. */
-export type GameMode = "campaign" | "time30" | "time60" | "code";
+export type GameMode = "campaign" | "time30" | "time60" | "code" | "paragraph" | "sudden_death";
 
 /** Word pool types for the typing game. */
 export type WordPool = string[];
@@ -34,6 +34,13 @@ const problemKeysRef = useRef<Record<string, number>>({});
 const bigramLatenciesRef = useRef<Record<string, number[]>>({});
 const shakeRef = useRef(false);
 const activeKeyRef = useRef<string | null>(null);
+const fingerColorMapRef = useRef<Record<string, string>>({
+  q: "#0284C7", w: "#D97706", e: "#059669", r: "#0284C7", t: "#0284C7",
+  y: "#0891B2", u: "#0D9488", i: "#4338CA", o: "#4338CA", p: "#EA580C",
+  a: "#475569", s: "#475569", d: "#475569", f: "#475569", g: "#475569",
+  h: "#0D9488", j: "#0D9488", k: "#0D9488", l: "#EA580C", z: "#475569",
+  x: "#475569", c: "#475569", v: "#475569", b: "#475569", n: "#0891B2", m: "#EA580C"
+});
 
 /* =========================================================================
    3. REAL ENGLISH WORD DICTIONARY (REPLACES PSUEDO-WORDS)
@@ -96,7 +103,7 @@ function generateWeakKeyDrill(missedKeys: Record<string, number>): string[] {
       used.add(item.word);
       result.push(item.word);
     }
-  }
+  });
 
   // Fill remaining slots with common real words if needed
   while (result.length < 10) {
@@ -125,7 +132,7 @@ function generateWeakKeyDrill(missedKeys: Record<string, number>): string[] {
 export default function TypingGame() {
   // Configuration State
   const [mode, setMode] = useState<GameMode>("campaign");
-  const [touchMode, setTouchMode] = useState(false);
+  const [soundPreset, setSoundPreset] = useState<SoundPreset>("thock");
   const [volume, setVolume] = useState(80);
 
   // Core Game State (ref-based to prevent Strict Mode bugs)
@@ -215,8 +222,6 @@ export default function TypingGame() {
       const cleanTyped = typed.trim();
       if (!cleanTyped) return;
 
-      const pool = getWordPool();
-
       if (cleanTyped === targetWord) {
         // Update refs directly - never stale
         correctWordsRef.current = correctWordsRef.current + 1;
@@ -239,7 +244,7 @@ export default function TypingGame() {
           x: 0, // would be cursor position
           y: 0,
           count: targetWord.length,
-          color: "rgba(0, 255, 255, 0.3)",
+          color: "cyan",
         });
 
         // Set next word
@@ -277,9 +282,9 @@ export default function TypingGame() {
         if (!bigramLatenciesRef.current[bigram]) {
           bigramLatenciesRef.current[bigram] = [];
         }
-        bigramLatenciesRef.current[bigram].push(performance.now() - lastKeyTimeTime);
-        // Keep only recent latencies (last 50)
-        bigramLatenciesRef.current[bigram] = bigramLatenciesRef.current[bigram].slice(-50);
+        bigramLatenciesRef.current[bigram].push(performance.now() - lastKeyTimeRef);
+        // Keep only recent latencies (last 30)
+        bigramLatenciesRef.current[bigram] = bigramLatenciesRef.current[bigram].slice(-30);
       }
     },
     []
@@ -369,15 +374,41 @@ export default function TypingGame() {
         localStorage.setItem(bestKey, wpm.toString());
       }
     } catch (error) {
-        console.error("Failed to save typing best score:", error);
-      }
+      console.error("Failed to save typing best score:", error);
+    }
 
     // Show modal with results
     setShowModal(true);
   }, [wpm, mode]);
 
   /* =========================================================================
-     15. KEYBOARD LAYOUT COMPONENT (SIMPLIFIED)
+     15. ENHANCED HELPER: SLOW BIGRAMS display
+     ========================================================================= */
+  const getSlowBigramsDisplay = useCallback((): React.ReactNode => {
+    const slowBigrams: Array<{ bigram: string; avgLatency: number }> = [];
+    for (const [bigram, latencies] of Object.entries(bigramLatenciesRef.current)) {
+      if (latencies.length > 0) {
+        const avg = latencies.reduce((a, b) => a + b, 0) / latencies.length;
+        if (avg > 350) {
+          slowBigrams.push({ bigram, avgLatency: Math.round(avg) });
+        }
+      }
+    }
+    return slowBigrams.length > 0 ? (
+      <div className="mt-4 text-sm text-slate-400">
+        <p className="font-medium text-slate-500">Slow bigrams:</p>
+        {slowBigrams.map((sb, idx) => (
+          <div key={idx} className="mb-1">
+            <span className="text-slate-300">{sb.bigram}</span>
+            <span className="text-emerald-400"> {sb.avgLatency}ms</span>
+          </div>
+        ))}
+      </div>
+    ) : null);
+  }, []);
+
+  /* =========================================================================
+     15. KEYBOARD LAYOUT COMPONENT (ENHANCED WITH FINGER COLORS)
      ========================================================================= */
   const keyboardLayout = useMemo(
     () => [
@@ -460,6 +491,8 @@ export default function TypingGame() {
                 <option value="time30">30s Sprint</option>
                 <option value="time60">60s Blitz</option>
                 <option value="code">Code Mode</option>
+                <option value="paragraph">Paragraph Flow</option>
+                <option value="sudden_death">Sudden Death</option>
               </select>
             </div>
           )}
@@ -479,6 +512,24 @@ export default function TypingGame() {
                 <Icon name="keyboard" className="h-5 w-5 mr-1" /> Keyboard Mode
               )}
             </button>
+          )}
+
+          {/* Mode badges for desktop */}
+          {typeof window !== "undefined" && window.innerWidth >= 640 && (
+            <div className="flex items-center gap-2 mt-2">
+              {modeOptions.map((m) => (
+                <Button
+                  key={m.id}
+                  onClick={() => setMode(m.id)}
+                  className={cn(
+                    "rounded-lg border border-slate-800/80 bg-slate-900/40 px-3 py-1.5 text-xs font-medium transition-colors hover:border-slate-700 hover:text-slate-200",
+                    selected && "bg-cyan-600 text-white"
+                  )}
+                >
+                  {m.label}
+                </Button>
+              ))}
+            </div>
           )}
         </div>
       </header>
@@ -546,13 +597,17 @@ export default function TypingGame() {
                     }
                   }}
                   className`
-                    rounded-xl border border-slate-800/80 bg-slate-900/40 text-sm font-medium transition-colors hover:border-slate-700 hover:text-slate-200 ${
+                    rounded-xl border border-slate-800/80 bg-slate-900/40 text-sm font-medium transition-colors hover:border-slate-700 hover:text-slate-200 ${`
                       /* Active key styling */
                       activeKeyRef.current === key
-                        ? "bg-cyan-500/20 text-cyan-400 shadow-lg"
+                        ? "bg-cyan-500/20 text-cyan-400 shadow-lg ${
+                            fingerColorMapRef.current[key] &&
+                            `border-bottom: 3px solid ${fingerColorMapRef.current[key]}`
+                          }`
                         : ""
                     }
                   `
+                  )
                   disabled={started === false || finished === true}
                 >
                   {key === "SPACE" && <kbd>SPACE</kbd>}
@@ -599,6 +654,16 @@ export default function TypingGame() {
               <p className="text-2xl font-bold text-amber-400">{bestStreak}</p>
             </div>
 
+            {/* Enhanced stats: Consistency + Slow bigrams */}
+            {consistency !== undefined && (
+              <div className="mt-4 text-sm text-slate-400">
+                <p className="font-medium text-slate-500">Consistency:</p>
+                <p className="text-xl font-bold text-sky-400">{consistency}%</p>
+              </div>
+            )}
+
+            {getSlowBigramsDisplay()}
+
             <div className="mt-8">
               <button
                 onClick={handleStart}
@@ -620,7 +685,7 @@ export default function TypingGame() {
             top: burst.y,
             width: `${burst.count * 10}px`,
             height: `${burst.count * 10}px`,
-            backgroundColor: burst.color,
+            background: `rgba${burst.color}`,
             borderRadius: "50%",
             animation: "burstEffect 0.5s ease-out forwards",
             WebkitAnimation: "burstEffect 0.5s ease-out forwards",
@@ -645,6 +710,18 @@ function getRankBadge(wpm: number, accuracy: number) {
 }
 
 /* =========================================================================
-   19. EXPORT TYPES
+   19. GAME MODE OPTIONS (ENHANCED)
+   ========================================================================= */
+const modeOptions = [
+  { id: "campaign", label: "Campaign" },
+  { id: "time30", label: "30s Sprint" },
+  { id: "time60", label: "60s Blitz" },
+  { id: "code", label: "Code Mode" },
+  { id: "paragraph", label: "Paragraph Flow", detail: "Natural prose reading" },
+  { id: "sudden_death", label: "Sudden Death", detail: "Zero-mistake precision" },
+];
+
+/* =========================================================================
+   20. EXPORT TYPES
    ========================================================================= */
 export type { GameMode, GameConfig, WordPool };
